@@ -5,7 +5,7 @@ Talk to me in English. Write docs and UI in Vietnamese, and code names in Englis
 READ IN ORDER
 1. CLAUDE.md
 2. docs/ban-giao/HANDOFF.md
-3. The NM-2 row in docs/backlog.md
+3. The NM-3 row in docs/backlog.md
 Open other documents only when you need them; CLAUDE.md lists what is where.
 
 CHECK BEFORE CHANGING ANYTHING
@@ -15,14 +15,16 @@ CHECK BEFORE CHANGING ANYTHING
 - If reality differs from the handoff, trust reality, tell me what differs, and stop if work could be lost.
 
 NEXT TASK
-NM-2: full phase 1 specification and a clickable sketch.
-Start by creating branch task/nm-2-dac-ta from develop. Then:
-1. Extend docs/dac-ta.md with testable criteria for the hard cases: cancel or refund after payment, an item running out mid-order, a shift closing with a cash difference, the network dropping mid-sale, and the same order sent twice.
-2. Build a throwaway clickable sketch of the POS, kitchen display and order-number screens, following docs/man-hinh.md. Keep it out of the product code.
-Done when: all 10 phase 1 items in the brief trace to requirements, the hard cases have criteria, the evaluator agent passes the task, and I have agreed to the tap flow. My agreement is required, so show me the sketch and wait for my answer on that point only.
+NM-3: architecture, data model and API contract.
+Start by creating branch task/nm-3-kien-truc from develop. Then:
+1. Extend docs/du-lieu-api.md: columns, types, keys, constraints, indexes, tenant and store separation, endpoints, error codes, realtime events, and a table mapping every requirement in docs/dac-ta.md to its tables and endpoints. Describe the sample data set.
+2. Extend docs/kien-truc.md: component and module boundaries, and the data flow of one order from tap to completed.
+3. Design the case where the server saved an order but the POS lost the reply and already printed the ticket, so the drink is not made twice (QD-20, OF-2b). Also check BH-7e, BH-8d, HT-2c, CA-2e, CA-3b and OF-1b against the model.
+Done when: every requirement has a table and an API that serve it with no extra table needed, the lost-reply case has a design, and the evaluator agent passes the task.
 
 UNFINISHED / RISKS
-- No unfinished code. NM-1 is merged.
+- No unfinished code. NM-1 and NM-2 are merged.
+- I approved the tap flow (QD-28), not the look. Real screens follow QD-29 from T-003. The sketch in spikes/ is throwaway.
 - There is no CI until NM-5, so run the checks yourself before merging.
 - Cloudflare Containers may not suit us (QD-21). It gets tested in NM-6.
 - The invoice and tax rules still need an accountant to confirm them.
