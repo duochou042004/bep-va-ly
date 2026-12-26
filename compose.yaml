@@ -1,0 +1,19 @@
+# PostgreSQL cho máy dev. Giá trị lấy từ .env, mẫu ở .env.example.
+name: bep-va-ly
+services:
+  db:
+    image: docker.io/library/postgres:18.7-trixie
+    environment:
+      POSTGRES_DB: bvl
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Thiếu trong .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:?Thiếu trong .env}:5432"
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      # Qua TCP, vì lúc khởi tạo PostgreSQL chỉ nghe socket nội bộ
+      test: pg_isready -h 127.0.0.1 -U postgres -d bvl
+      interval: 1s
+      retries: 60
+volumes:
+  db:

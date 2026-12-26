@@ -1,7 +1,8 @@
 // Kiểm tra tài liệu, backlog, bằng chứng và bản bàn giao.
 // Dùng: node scripts/check-docs.mjs [--handoff]
-import { readFileSync, existsSync } from "node:fs";
+
 import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 process.chdir(fileURLToPath(new URL("..", import.meta.url)));
@@ -19,7 +20,15 @@ const git = (...a) => {
   }
 };
 const hang = (s) =>
-  s.split("\n").filter((l) => l.startsWith("|")).map((l) => l.split("|").slice(1, -1).map((c) => c.trim()));
+  s
+    .split("\n")
+    .filter((l) => l.startsWith("|"))
+    .map((l) =>
+      l
+        .split("|")
+        .slice(1, -1)
+        .map((c) => c.trim()),
+    );
 const muc = (s, ten) => {
   const p = s.split(/^## /m).find((x) => x.split("\n")[0].trim() === ten);
   return p === undefined ? null : p.split("\n").slice(1).join("\n").trim();
@@ -29,7 +38,14 @@ const muc = (s, ten) => {
 const prompt = doc("docs/ban-giao/PROMPT.md");
 const soKyTu = [...prompt].length;
 if (soKyTu >= 4000) loi.push(`PROMPT.md dài ${soKyTu} ký tự, phải dưới 4000`);
-const MUC_PROMPT = ["READ IN ORDER", "CHECK BEFORE CHANGING ANYTHING", "NEXT TASK", "UNFINISHED / RISKS", "DO NOT", "ASK ME"];
+const MUC_PROMPT = [
+  "READ IN ORDER",
+  "CHECK BEFORE CHANGING ANYTHING",
+  "NEXT TASK",
+  "UNFINISHED / RISKS",
+  "DO NOT",
+  "ASK ME",
+];
 const dongPrompt = prompt.split("\n");
 const laTieuDe = (l) => MUC_PROMPT.some((h) => l.trim() === h);
 for (const h of MUC_PROMPT) {
@@ -46,8 +62,16 @@ if (/\/(home|Users)\//.test(prompt)) loi.push("PROMPT.md có đường dẫn ri�
 
 // 2. Bản bàn giao
 const handoff = doc("docs/ban-giao/HANDOFF.md");
-for (const h of ["Mục tiêu hiện tại", "Trạng thái tác vụ", "Nhánh và commit", "Chưa commit, chưa push, chưa merge",
-  "Quyết định mới", "Kết quả kiểm tra", "Rủi ro và điều chưa kiểm chứng", "Bước tiếp theo"])
+for (const h of [
+  "Mục tiêu hiện tại",
+  "Trạng thái tác vụ",
+  "Nhánh và commit",
+  "Chưa commit, chưa push, chưa merge",
+  "Quyết định mới",
+  "Kết quả kiểm tra",
+  "Rủi ro và điều chưa kiểm chứng",
+  "Bước tiếp theo",
+])
   if (!muc(handoff, h)) loi.push(`HANDOFF.md thiếu hoặc bỏ trống mục "${h}"`);
 const commitViec = handoff.match(/Commit công việc: `([0-9a-f]{7,40})`/)?.[1];
 if (!commitViec) loi.push('HANDOFF.md thiếu dòng "Commit công việc: `<mã>`"');
@@ -60,8 +84,16 @@ if (!viecDo) loi.push('HANDOFF.md thiếu dòng "- Việc dở: không có" ho�
 
 // 3. Truy vết yêu cầu
 const dacTa = doc("docs/dac-ta.md");
-const yeuCau = new Map(hang(dacTa).filter((r) => /^[A-Z]{2}-\d+$/.test(r[0])).map((r) => [r[0], r[3]]));
-const quyetDinh = new Set(hang(doc("docs/quyet-dinh.md")).map((r) => r[0]).filter((m) => /^QD-\d+$/.test(m)));
+const yeuCau = new Map(
+  hang(dacTa)
+    .filter((r) => /^[A-Z]{2}-\d+$/.test(r[0]))
+    .map((r) => [r[0], r[3]]),
+);
+const quyetDinh = new Set(
+  hang(doc("docs/quyet-dinh.md"))
+    .map((r) => r[0])
+    .filter((m) => /^QD-\d+$/.test(m)),
+);
 const nguon = [...yeuCau.values()].flatMap((s) => s.split(",").map((x) => x.trim()));
 for (let i = 1; i <= 10; i++) if (!nguon.includes(String(i))) loi.push(`Brief §4 mục ${i} chưa có yêu cầu nào`);
 
@@ -102,7 +134,8 @@ for (const m of yeuCau.keys()) if (!daDung.has(m)) loi.push(`Yêu cầu ${m} ch�
 
 // 5. Chỉ khi bàn giao: mọi thứ phải lấy được từ máy khác
 if (process.argv.includes("--handoff")) {
-  if (git("fetch", "origin", "--prune", "--quiet") === null) loi.push("Không fetch được origin, chưa kiểm tra được bàn giao");
+  if (git("fetch", "origin", "--prune", "--quiet") === null)
+    loi.push("Không fetch được origin, chưa kiểm tra được bàn giao");
   for (const l of (git("worktree", "list", "--porcelain") ?? "").split("\n")) {
     if (!l.startsWith("worktree ")) continue;
     const w = l.slice(9);
@@ -110,8 +143,17 @@ if (process.argv.includes("--handoff")) {
   }
   if (git("diff", "--quiet", "refs/remotes/origin/develop", "--", "docs/ban-giao") === null)
     loi.push("Bản bàn giao chưa có trên origin/develop");
-  for (const n of (git("for-each-ref", "--format=%(refname:lstrip=3)", "--no-merged=refs/remotes/origin/develop",
-    "refs/remotes/origin/task", "refs/remotes/origin/hotfix") ?? "").split("\n").filter(Boolean))
+  for (const n of (
+    git(
+      "for-each-ref",
+      "--format=%(refname:lstrip=3)",
+      "--no-merged=refs/remotes/origin/develop",
+      "refs/remotes/origin/task",
+      "refs/remotes/origin/hotfix",
+    ) ?? ""
+  )
+    .split("\n")
+    .filter(Boolean))
     if (!handoff.includes(`\`${n}\``)) loi.push(`Nhánh ${n} chưa merge mà HANDOFF không nhắc tới`);
   if (git("stash", "list")) loi.push("Còn thay đổi trong stash");
   if (git("rev-list", "--count", "HEAD", "--not", "--remotes=origin") !== "0") loi.push("HEAD có commit chưa push");
@@ -121,7 +163,9 @@ if (process.argv.includes("--handoff")) {
   if (viecDo?.[1] && git("merge-base", "--is-ancestor", viecDo[2], `refs/remotes/origin/${viecDo[1]}`) === null)
     loi.push(`Việc dở: origin/${viecDo[1]} không có commit ${viecDo[2]}`);
   if (commitViec) {
-    const khac = (git("diff", "--name-only", commitViec, "HEAD") ?? "").split("\n").filter((f) => f && !f.startsWith("docs/"));
+    const khac = (git("diff", "--name-only", commitViec, "HEAD") ?? "")
+      .split("\n")
+      .filter((f) => f && !f.startsWith("docs/"));
     if (khac.length) loi.push(`HANDOFF cũ: sau commit công việc còn đổi ${khac.join(", ")}`);
   }
   for (const r of backlog)
