@@ -31,6 +31,8 @@ Ngoài danh sách này, Claude tự quyết và làm tiếp.
 - Phát hành vào `main`.
 - Tốn tiền, tạo tài nguyên cloud, đăng ký tài khoản, tạo khóa truy cập.
 - Xóa dữ liệu không khôi phục được, hoặc ghi đè lịch sử Git đã push.
+- Đổi cấu hình máy hoặc tài khoản ngoài thư mục dự án.
+- Phát hiện điều làm thay đổi thiết kế đã duyệt. Bổ sung chi tiết cho thiết kế thì không cần hỏi.
 - Đổi mục [Chốt], hoặc thêm tính năng không có mã yêu cầu.
 - Luồng thao tác màn hình lần đầu (NM-2), vì chủ dự án cần xem trước.
 - Đánh giá không đạt sau 2 vòng sửa.
@@ -53,12 +55,12 @@ Ngoài danh sách này, Claude tự quyết và làm tiếp.
 |---|---|
 | Dưới 250K | Làm bình thường, ghi mức context sau mỗi lần merge |
 | 250K – dưới 300K | Làm xong vòng tác vụ hiện tại rồi bàn giao |
-| Từ 300K | Không nhận tác vụ mới |
-| Từ 400K | Bàn giao phải đã xong |
+| Từ 300K (giới hạn mềm) | Không nhận tác vụ mới. Hoàn thành hoặc tạm dừng an toàn bước đang làm, rồi bàn giao |
+| Từ 400K (giới hạn cứng) | Bàn giao phải đã xong. Không làm thêm gì |
 
 - **Đo:** công cụ `get_usage` trên ứng dụng desktop, `/context` trong terminal. NM-7 thêm hook tự nhắc.
 - `.claude/settings.json` ghim điểm tự nén ở 1M, vì mặc định là khoảng 367K, thấp hơn giới hạn cứng.
-- **Đổi máy an toàn:** bàn giao chỉ đạt khi mọi thứ đã push. Việc dở nằm ở commit `wip` trên nhánh tác vụ đã push, không để trong stash hay file chưa commit. `node scripts/check-docs.mjs --handoff` kiểm tra điều này.
+- **Đổi máy an toàn:** bàn giao chỉ đạt khi mọi thứ đã push. Việc dở nằm ở commit `wip` trên nhánh tác vụ đã push, **không merge vào `develop`**, không để trong stash hay file chưa commit. Bản bàn giao luôn nằm trên `develop` và ghi tên nhánh dở, nên máy mới clone về là thấy. `node scripts/check-docs.mjs --handoff` kiểm tra điều này.
 - Máy nhận chạy `sh scripts/setup-clone.sh` một lần, rồi làm theo `PROMPT.md`.
 - **Hai phiên song song:** mỗi phiên một worktree và một tác vụ. Chỉ một phiên được ghi `docs/ban-giao/`.
 - **Phiên đứt đột ngột:** phiên sau dựng lại từ nhánh đã push, backlog và PR. Thực tế khác bản bàn giao thì tin thực tế và báo lại.

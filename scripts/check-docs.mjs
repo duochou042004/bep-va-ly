@@ -29,8 +29,19 @@ const muc = (s, ten) => {
 const prompt = doc("docs/ban-giao/PROMPT.md");
 const soKyTu = [...prompt].length;
 if (soKyTu >= 4000) loi.push(`PROMPT.md dài ${soKyTu} ký tự, phải dưới 4000`);
-for (const h of ["READ IN ORDER", "CHECK BEFORE CHANGING ANYTHING", "NEXT TASK", "UNFINISHED / RISKS", "DO NOT", "ASK ME"])
-  if (!prompt.split("\n").some((l) => l.startsWith(h))) loi.push(`PROMPT.md thiếu mục "${h}"`);
+const MUC_PROMPT = ["READ IN ORDER", "CHECK BEFORE CHANGING ANYTHING", "NEXT TASK", "UNFINISHED / RISKS", "DO NOT", "ASK ME"];
+const dongPrompt = prompt.split("\n");
+const laTieuDe = (l) => MUC_PROMPT.some((h) => l.trim() === h);
+for (const h of MUC_PROMPT) {
+  const i = dongPrompt.findIndex((l) => l.trim() === h);
+  if (i < 0) {
+    loi.push(`PROMPT.md thiếu mục "${h}"`);
+    continue;
+  }
+  const sau = dongPrompt.slice(i + 1);
+  const het = sau.findIndex(laTieuDe);
+  if (!(het < 0 ? sau : sau.slice(0, het)).some((l) => l.trim())) loi.push(`PROMPT.md bỏ trống mục "${h}"`);
+}
 if (/\/(home|Users)\//.test(prompt)) loi.push("PROMPT.md có đường dẫn riêng của máy");
 
 // 2. Bản bàn giao
@@ -42,6 +53,10 @@ const commitViec = handoff.match(/Commit công việc: `([0-9a-f]{7,40})`/)?.[1]
 if (!commitViec) loi.push('HANDOFF.md thiếu dòng "Commit công việc: `<mã>`"');
 else if (git("merge-base", "--is-ancestor", commitViec, "HEAD") === null)
   loi.push(`HANDOFF.md ghi commit ${commitViec}, không có trong lịch sử của HEAD`);
+
+// Việc dở nằm trên nhánh tác vụ, không nằm trên develop
+const viecDo = handoff.match(/^- Việc dở: (?:không có|`([^`\s]+)` tại `([0-9a-f]{7,40})`)\s*$/m);
+if (!viecDo) loi.push('HANDOFF.md thiếu dòng "- Việc dở: không có" hoặc "- Việc dở: `<nhánh>` tại `<mã>`"');
 
 // 3. Truy vết yêu cầu
 const dacTa = doc("docs/dac-ta.md");
@@ -72,6 +87,7 @@ for (const r of backlog) {
     loi.push(`${ma}: ghi xong nhưng thiếu ${f}`);
     continue;
   }
+  if (!git("ls-files", f)) loi.push(`${f}: chưa được git add`);
   const b = doc(f);
   const c = b.match(/^- Commit: `?([0-9a-f]{7,40})/m)?.[1];
   if (!c) loi.push(`${f}: thiếu mã commit`);
@@ -88,9 +104,12 @@ for (const m of yeuCau.keys()) if (!daDung.has(m)) loi.push(`Yêu cầu ${m} ch�
 if (process.argv.includes("--handoff")) {
   if (git("status", "--porcelain") !== "") loi.push("Còn file chưa commit");
   if (git("stash", "list")) loi.push("Còn thay đổi trong stash");
+  if (git("rev-list", "--count", "HEAD", "--not", "--remotes=origin") !== "0") loi.push("HEAD có commit chưa push");
   const nhanh = (git("for-each-ref", "--format=%(refname:short)", "refs/heads") ?? "").split("\n").filter(Boolean);
   for (const n of nhanh)
     if (git("rev-list", "--count", n, "--not", "--remotes=origin") !== "0") loi.push(`Nhánh ${n} có commit chưa push`);
+  if (viecDo?.[1] && git("merge-base", "--is-ancestor", viecDo[2], `refs/remotes/origin/${viecDo[1]}`) === null)
+    loi.push(`Việc dở: origin/${viecDo[1]} không có commit ${viecDo[2]}`);
   if (commitViec) {
     const khac = (git("diff", "--name-only", commitViec, "HEAD") ?? "").split("\n").filter((f) => f && !f.startsWith("docs/"));
     if (khac.length) loi.push(`HANDOFF cũ: sau commit công việc còn đổi ${khac.join(", ")}`);

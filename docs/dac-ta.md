@@ -5,7 +5,7 @@
 
 ## Yêu cầu
 
-**Quy tắc truy vết:** mỗi tác vụ phải ghi mã yêu cầu hoặc mã quyết định (`QD-xx`) trong [nhật ký quyết định](quyet-dinh.md). Không có mã thì không làm. `scripts/check-docs.mjs` kiểm tra điều này.
+**Quy tắc truy vết:** mỗi tác vụ `T-xxx` phải ghi mã yêu cầu hoặc mã quyết định (`QD-xx`) trong [nhật ký quyết định](quyet-dinh.md). Không có mã thì không làm. `scripts/check-docs.mjs` kiểm tra điều này.
 
 | Mã | Yêu cầu | Tiêu chí nghiệm thu | Nguồn |
 |---|---|---|---|

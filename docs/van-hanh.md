@@ -10,7 +10,7 @@
 | Lộ dữ liệu giữa quán | Bộ lọc + khóa ngoại kép + test CH-1 |
 | Xóa lịch sử | Không có API xóa, tài khoản ứng dụng không có quyền `DELETE` |
 
-- **Secret:** gitleaks chạy trước commit và trong CI. `.env` nằm ngoài Git.
+- **Secret:** gitleaks chạy trước commit, và trong CI từ NM-5. GitHub cũng chặn push có secret. `.env` nằm ngoài Git.
 - **Sao lưu:** bản sao của nhà cung cấp + `pg_dump` hằng ngày lên R2, thử khôi phục mỗi tháng.
 
 

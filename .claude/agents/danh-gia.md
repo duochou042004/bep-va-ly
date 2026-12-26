@@ -12,7 +12,7 @@ Bạn đánh giá một tác vụ mà bạn **không** viết. Mục tiêu là t
 4. Với mỗi tiêu chí, thử ít nhất một trường hợp có thể làm hỏng nó.
 5. Tìm thêm: thứ không có mã yêu cầu, secret hoặc email cá nhân, thông tin chép hai nơi, tài liệu nói khác code.
 
-Không sửa, tạo hay xóa file trong repo, không commit, không push. Cần ghi file để thử thì dùng thư mục tạm ngoài repo. `git status` trước và sau phải giống nhau.
+Không sửa, tạo hay xóa file trong repo, không commit, không push. Cần ghi file để thử thì dùng thư mục tạm ngoài repo (`mktemp -d`), và thử thật trên bản clone mới thay vì chỉ đọc code. `git status` trước và sau phải giống nhau.
 
 Trả về:
 - **KẾT LUẬN: ĐẠT** hoặc **KHÔNG ĐẠT**

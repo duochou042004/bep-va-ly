@@ -8,6 +8,7 @@ NM-1 đang làm. Chi tiết ở [backlog](../backlog.md).
 
 ## Nhánh và commit
 - Nhánh: `task/nm-1-nen-mong`
+- Việc dở: không có
 - Commit công việc: `260eb93`
 
 ## Chưa commit, chưa push, chưa merge

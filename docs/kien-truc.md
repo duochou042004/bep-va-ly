@@ -14,12 +14,13 @@ Module: `Catalog`, `Orders` (gồm KDS và gọi số), `Payments`, `Shifts`, `R
 | Từ | Sang | Ai |
 |---|---|---|
 | (mới, đã trả tiền) | Đang làm | POS |
+| (mới, đã trả tiền, đã in phiếu offline) | Hoàn tất | Đồng bộ đơn offline (QD-20) |
 | Đang làm | Sẵn sàng | KDS |
 | Sẵn sàng | Đang làm | KDS hoàn tác |
 | Sẵn sàng | Hoàn tất | Tự động theo giờ |
 | Đang làm, Sẵn sàng | Đã hủy | Người có quyền, kèm lý do và hoàn tiền |
 
-- Mọi chuyển khác bị từ chối. Trạng thái tiền: Chưa trả → Đã trả → Đã hoàn.
+- Mọi chuyển không có trong bảng bị từ chối. Trạng thái tiền: Chưa trả → Đã trả → Đã hoàn.
 - "Chờ thanh toán" chỉ cần từ giai đoạn 3. Giai đoạn 1 giữ giỏ hàng trên máy POS và tạo đơn khi đã nhận tiền.
 
 ## Bán offline và chống trùng
