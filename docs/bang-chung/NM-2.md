@@ -2,7 +2,7 @@
 - Commit: ec3639a
 - Thời điểm: 2026-12-27 00:14 (+07:00)
 - Đánh giá: ĐẠT (vòng 2)
-- Context sau merge: chờ ghi
+- Context sau merge: 235.633 token (đo bằng `get_usage`)
 
 ## Lệnh và kết quả
 | Lệnh | Kết quả |
