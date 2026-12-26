@@ -2,7 +2,7 @@
 - Commit: e24f73c
 - Thời điểm: 2026-12-27 01:00 (+07:00)
 - Đánh giá: ĐẠT (vòng 1)
-- Context sau merge: chờ ghi
+- Context sau merge: 196.225 token (đo bằng `get_usage`, ngay trước khi merge)
 
 ## Lệnh và kết quả
 | Lệnh | Kết quả |
