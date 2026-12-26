@@ -48,6 +48,14 @@ Tablet ngang
 └──────────────┘ └──────────────┘ └──────────────┘
   Vừa xong: A04  [Hoàn tác]
 ```
+Đơn máy bán hàng chưa xác nhận (QD-30) có thêm hai dạng thẻ. Các đơn khác không bị đẩy chỗ.
+```
+┌ A09   0 phút ┐ ┌ KIỂM PHIẾU  A06 ─────────────┐
+│ (mờ)         │ │ Có phiếu dải đen A06:        │
+│ Chờ máy      │ │ pha theo phiếu, không bấm gì │
+│ bán hàng     │ │ [Không có phiếu, pha theo KDS]│
+└──────────────┘ └──────────────────────────────┘
+```
 
 ## Màn hình gọi số
 
