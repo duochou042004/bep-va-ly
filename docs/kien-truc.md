@@ -18,7 +18,7 @@ KDS (tablet), Gọi số (TV), Quản trị (điện thoại) ──────
 | Thành phần | Chịu trách nhiệm | Không làm |
 |---|---|---|
 | Trang POS | Giỏ hàng, cấp mã đơn và số gọi, hàng đợi offline, ra lệnh in | Quyết định giá cuối cùng |
-| KDS, Gọi số | Hiện đơn từ server, bấm xong món | Giữ dữ liệu, tự cấp số |
+| KDS, Gọi số | Hiện đơn từ server, bấm xong món | Giữ dữ liệu, tự cấp số. Ngoại lệ: KDS nhớ lần bấm "Không có phiếu" lúc mất mạng |
 | Quản trị | Menu, báo cáo, thiết bị, nhân viên | Bán hàng, hoàn tiền |
 | Service worker | Giữ file của trang để tải lại được khi mất mạng | Gửi đơn, gọi chương trình in |
 | Chương trình in | Nhận lệnh từ trang POS, in, mở két | Gọi server, giữ đơn |
@@ -75,9 +75,9 @@ sequenceDiagram
     API-->>KDS: changed "orders"
     KDS->>API: GET /api/orders/active (thẻ mờ, "Đang làm")
     API-->>POS: 201, đơn đã lưu
+    POS->>POS: In phiếu thường ngay, không chờ xác nhận
     POS->>API: PUT /api/orders/{id}/confirmation
     API-->>KDS: changed "orders" (thẻ sáng, được pha)
-    POS->>POS: In phiếu thường
     KDS->>API: Bấm xong món cuối
     API->>DB: Đơn "Sẵn sàng"
     API-->>KDS: changed "orders" (số sang "Mời lấy")
@@ -159,13 +159,13 @@ Màn hình gọi số vẫn hiện A07 ở "Đang làm" cho tới khi đồng b�
 |---|---|
 | Yêu cầu không tới server | Có phiếu dải đen. Đồng bộ sau vào thẳng "Hoàn tất" |
 | Phản hồi bị mất | Có phiếu dải đen, thẻ KDS không được pha |
-| Cả quán mất mạng ngay sau khi POS nhận phản hồi | POS đã in phiếu thường, không có dải đen, nên quầy pha vẫn biết đơn. Nút "Không có phiếu" làm thẻ sáng ngay trên KDS dù mất mạng, có mạng lại thì KDS gửi xác nhận |
-| Lời xác nhận bị mất | Không có phiếu. POS tự gửi lại, hoặc quầy pha bấm "Không có phiếu" |
+| Cả quán mất mạng ngay sau khi POS nhận phản hồi | POS đã in phiếu thường, không có dải đen, nên quầy pha vẫn biết đơn. Nút "Không có phiếu" làm thẻ sáng ngay trên KDS dù mất mạng, có mạng lại thì KDS gửi xác nhận. Lần bấm lưu trong `localStorage` nên còn sau khi tải lại trang. Bấm xong món thì vẫn phải chờ có mạng |
+| Lời xác nhận bị mất | Không có phiếu dải đen. POS tự gửi lại, hoặc quầy pha bấm "Không có phiếu" |
 | POS tắt đột ngột sau khi gửi | Không có phiếu, quầy pha bấm nút. Mở lại, POS gửi lại, nhận đơn đang có rồi xác nhận |
 | Hết giờ chờ và máy in cũng hỏng | POS hiện nội dung phiếu trên màn hình. Nhân viên chọn "Đã báo pha chế" hoặc "Chờ KDS" |
 | Yêu cầu đầu tới server sau yêu cầu gửi lại | Đơn đã "Hoàn tất", server trả đơn đang có và không đổi gì (BH-7b) |
 
-**Rủi ro còn lại:** phiếu ra trễ hơn 10 giây, ví dụ kẹt giấy, và quầy pha đã bấm "Không có phiếu". POS giảm bớt bằng cách hỏi server trước khi in lại: gọi được và `confirmed_by` là `kds` thì không in nữa. Không gọi được thì chỉ còn số gọi giống nhau để người nhận ra. Đơn rơi vào ca này có cả `confirmed_by = 'kds'` và `offline_ticket_at`, nên đếm được bao nhiêu lần xảy ra.
+**Rủi ro còn lại:** phiếu ra trễ hơn 10 giây, ví dụ kẹt giấy, và quầy pha đã bấm "Không có phiếu". POS giảm bớt bằng cách hỏi server trước khi in lại: gọi được và `confirmed_by` là `kds` thì không in nữa. Không gọi được thì chỉ còn số gọi giống nhau để người nhận ra. Đơn rơi vào ca này có cả `confirmed_by = 'kds'` và `offline_ticket_at`, nên đếm được. Con số này có thể thiếu: quầy pha bấm nút lúc mất mạng mà `ticketPrinted` tới server trước thì `confirmed_by` để trống.
 
 Xác nhận nhiều lần là vô hại: chỉ lần đầu trên đơn "Đang làm" được ghi, các lần sau và đơn ở trạng thái khác trả `200` mà không đổi gì.
 
