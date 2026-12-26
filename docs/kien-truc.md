@@ -188,14 +188,21 @@ SignalR chỉ báo "có thay đổi" (QD-08). Màn hình tự tải lại, hỏi
 
 ## Phiên bản ghim
 
-Tra ngày 26/12/2026 từ kho gói chính thức. Khi có file khóa phiên bản trong repo (NM-4) thì file đó là nguồn đúng.
+Số phiên bản nằm trong file của repo, không chép lại ở đây: `global.json`, các file `.csproj`, `package.json`, `compose.yaml`, `Dockerfile` và file khóa đi kèm. Bảng này chỉ giữ lý do.
 
-| Thành phần | Ghim | Lý do |
+| Thành phần | Lý do |
+|---|---|
+| .NET 10 | .NET 11 đã ra, nhưng brief chốt .NET 10 và bản này hỗ trợ tới 14/11/2028 |
+| PostgreSQL 18, TypeScript 6 | QD-10 |
+| SignalR client 10 | Khớp với server, không lên 11 trước server |
+| Sinh client API: `@hey-api/openapi-ts` 0.99.0, **chưa cài** | Cài ở tác vụ đầu tiên có API nghiệp vụ. `openapi-typescript` chỉ nhận TypeScript 5. Gói này chưa tới 1.0 nên ghim chính xác |
+
+## Kiểm tra tự động
+
+`pnpm check` chạy lần lượt các lệnh `check:*` trong `package.json`, hỏng ở đâu dừng ở đó.
+
+| Loại test | Kiểm tra điều gì | Nằm ở |
 |---|---|---|
-| .NET / EF Core / Npgsql EF | 10.0.405 / 10.0.16 / 10.0.4 | .NET 11 đã ra, nhưng brief chốt .NET 10 và bản này hỗ trợ tới 14/11/2028 |
-| PostgreSQL | **18.7** | Bản 19 mới là preview trên PlanetScale |
-| Astro / React | 7.5.3 / 19.3.1 | |
-| TypeScript | **6.0.3**, không dùng 7.1.2 | `@astrojs/check` chưa hỗ trợ TypeScript 7 |
-| SignalR client | 10.0.11 | Khớp với server |
-| Sinh client API | `@hey-api/openapi-ts` 0.99.0 | `openapi-typescript` chỉ nhận TypeScript 5. Gói này chưa tới 1.0 nên ghim chính xác |
-| Test | xunit.v3 4.0.4, Playwright 1.66.1 | |
+| API | Endpoint thật với PostgreSQL thật (QD-09) | `tests/BepVaLy.Api.Tests` |
+| Logic trang web | Hàm thuần, không cần trình duyệt | `*.test.ts` cạnh code trong `apps/web` |
+| Đầu cuối | Trang, API, database và SignalR ghép lại, trên Chromium | `tests/e2e` |

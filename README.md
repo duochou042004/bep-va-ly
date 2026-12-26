@@ -6,16 +6,54 @@ Hệ thống bán hàng cho một quán cà phê nhỏ: quầy, màn hình pha c
 
 ## Bắt đầu trên máy mới
 
-Cần có: Git, Node, pnpm, .NET 10 SDK, Docker hoặc Podman, `gh`, `glab`, `gitleaks`.
+**1. Cài công cụ** (Linux hoặc macOS):
+
+| Công cụ | Phiên bản |
+|---|---|
+| [Git](https://git-scm.com/downloads), [gh](https://cli.github.com/), [glab](https://gitlab.com/gitlab-org/cli), [gitleaks](https://github.com/gitleaks/gitleaks) | Bản mới |
+| [Node.js](https://nodejs.org/en/download) | 26 |
+| [pnpm](https://pnpm.io/installation) | 12, tự chuyển sang đúng bản ghim trong `package.json` |
+| [.NET SDK](https://dotnet.microsoft.com/download/dotnet/10.0) | 10.0.4xx, từ 10.0.405 (ghim trong `global.json`) |
+| [Docker](https://docs.docker.com/engine/install/) hoặc [Podman](https://podman.io/docs/installation) | Kèm lệnh con `compose`. Chạy được không cần `sudo` |
+
+**2. Lấy code và chuẩn bị:**
 
 ```bash
 gh auth login   # bỏ qua nếu đã đăng nhập
 git clone https://github.com/duochou042004/bep-va-ly.git
 cd bep-va-ly
 sh scripts/setup-clone.sh
+cp .env.example .env
+pnpm install
+pnpm exec playwright install chromium
 ```
 
-Lệnh cuối bật hook Git, đặt email commit noreply cho riêng repo này, thêm remote GitLab và báo công cụ còn thiếu. Cách dựng ứng dụng sẽ được thêm ở NM-4.
+`setup-clone.sh` bật hook Git, đặt email commit noreply cho riêng repo này, thêm remote GitLab và báo công cụ còn thiếu. Chromium dùng để chạy test. Linux báo thiếu thư viện thì chạy `pnpm exec playwright install-deps chromium` (cần quyền quản trị).
+
+**3. Chạy ứng dụng:**
+
+```bash
+pnpm dev
+```
+
+Mở http://127.0.0.1:4321, mong đợi hai dòng "Đã nối, <giờ>" và "Xin chào từ máy chủ". Sửa code là trang tự cập nhật. Dừng bằng Ctrl+C. PostgreSQL vẫn chạy nền, tắt bằng `docker compose stop`.
+
+**4. Chạy mọi kiểm tra:**
+
+```bash
+pnpm check
+```
+
+Gồm tài liệu, định dạng, lint, kiểu, build và test. Chạy được cả khi `pnpm dev` đang mở. Tự sửa định dạng: `pnpm format`.
+
+## Khi gặp lỗi
+
+| Dấu hiệu | Cách xử lý |
+|---|---|
+| Cổng đã có chương trình khác dùng | Đổi cổng trong `.env` |
+| Sai mật khẩu database sau khi sửa `.env` | Mật khẩu chỉ được ghi ở lần chạy đầu. `docker compose down -v` rồi chạy lại, **mất hết dữ liệu dev** |
+
+Dùng Podman thì thay `docker` bằng `podman` trong các lệnh trên.
 
 ## Tài liệu
 

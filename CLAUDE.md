@@ -36,5 +36,6 @@ Dùng skill `nhan-viec`. Thực tế trong repo khác bản bàn giao thì tin t
 
 ## Lệnh
 - `sh scripts/setup-clone.sh`: chuẩn bị bản clone mới.
+- `pnpm dev`: chạy ứng dụng. `pnpm check`: mọi kiểm tra, phải đạt trước khi merge. Cách cài ở `README.md`.
 - `node scripts/check-docs.mjs`: kiểm tra tài liệu, backlog, bằng chứng, prompt. Thêm `--handoff` khi bàn giao.
 - `sh scripts/sync-gitlab.sh`: đẩy `main`, `develop` và tag sang GitLab.

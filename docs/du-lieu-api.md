@@ -467,6 +467,8 @@ grant update (done_at) on order_items to bvl_app;
 
 **Chương trình in** (chạy ở `localhost`, S3 chốt cổng và cách cấp quyền): `GET /health`, `POST /tickets`, `POST /receipts`, `POST /drawer`. Chỉ nhận lệnh và in, không giữ dữ liệu bán hàng. Trả thành công chỉ khi máy in nhận lệnh.
 
+**Kiểm tra sống:** `GET /api/health`, công khai, trả `{databaseTime}` đọc từ PostgreSQL. Không đọc được thì `500`.
+
 **Thiết bị và tài khoản chủ đầu tiên** tạo bằng lệnh trên server, vì lúc đó chưa ai đăng nhập được. Chủ mất điện thoại nhận mã xác thực thì cũng đặt lại bằng lệnh đó.
 
 ### Tạo đơn
@@ -554,6 +556,8 @@ Một hub `/hubs/store`, vào bằng cookie thiết bị hoặc cookie quản tr
 | `menu` | Sửa menu, báo tạm hết, bán lại | POS: `GET /api/menu` |
 | `shift` | Mở, đóng ca, có khoản tiền mới | POS: `GET /api/shifts/current` |
 | `store` | Đổi cấu hình, thiết bị, nhân viên | Mọi màn hình: tải lại cấu hình của mình |
+
+Khung repo (NM-4) mới có hub, chưa có đăng nhập và nhóm. Nó chỉ gửi tin thử `test` cho chính kết nối vừa vào, bỏ khi làm `changed`.
 
 Client gộp các sự kiện cùng `topic` tới trong lúc đang tải thành một lần tải thêm.
 

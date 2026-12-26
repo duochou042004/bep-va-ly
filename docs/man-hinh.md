@@ -88,4 +88,4 @@ TV
 3. `ibelick/improve-ui` và `ibelick/fixing-accessibility`: rà lại trước khi gọi agent `danh-gia`.
 4. Gửi ảnh màn hình cho chủ dự án xem phần nhìn ở T-003.
 
-Skill nói khác tài liệu của dự án thì theo tài liệu của dự án. Ví dụ đã biết ở `baseline-ui`: hộp thoại hỏi lại khi xóa (ở đây dùng hoàn tác), cắt bớt chữ dài (ở đây phải xuống dòng), bắt dùng Tailwind (chưa có quyết định, NM-4 chọn).
+Skill nói khác tài liệu của dự án thì theo tài liệu của dự án. Ví dụ đã biết ở `baseline-ui`: hộp thoại hỏi lại khi xóa (ở đây dùng hoàn tác), cắt bớt chữ dài (ở đây phải xuống dòng), bắt dùng Tailwind (ở đây dùng CSS thường, QD-33).
