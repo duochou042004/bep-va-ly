@@ -1,0 +1,6 @@
+{
+  "autoCompactWindow": 1000000,
+  "permissions": {
+    "deny": ["Read(./.env)", "Read(./.env.local)", "Read(./.env.production)"]
+  }
+}

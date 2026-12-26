@@ -1,0 +1,31 @@
+# Nhật ký quyết định
+
+Thêm mục mới ở cuối bảng. Đổi quyết định cũ thì sửa trạng thái thành "Thay bằng QD-xx", không xóa.
+Mục [Chốt] trong brief chỉ chủ dự án được đổi.
+
+| Mã | Quyết định | Lý do | Phương án đã loại | Trạng thái |
+|---|---|---|---|---|
+| QD-01 | Order tại quầy, tự chọn chỗ, gọi bằng số. QR chỉ để thanh toán | Brief §1 | Quản lý bàn, QR mở menu | Chốt |
+| QD-02 | Astro, .NET 10 / C# 14, PostgreSQL, Cloudflare | Brief §7.1 | – | Chốt |
+| QD-03 | Một quán trước, dữ liệu có `tenant` và `store` ngay từ đầu | Brief §7.9 | Thêm sau, tốn công sửa | Chốt |
+| QD-04 | Một backend chia module. Không microservice, hàng đợi, Redis, Kubernetes | Một quán, chưa có số đo cho thấy cần | – | Chốt |
+| QD-05 | Mất mạng chỉ bán tiền mặt tại quầy | Brief §6 | Offline cho mọi kênh | Duyệt 26/12/2026 |
+| QD-06 | Hóa đơn điện tử ở giai đoạn 2. Mốc 1 tỷ cộng theo `tenant` | Mốc tính trên tổng doanh thu của người nộp thuế. Cần kế toán xác nhận | Cộng theo quán | Duyệt 26/12/2026 |
+| QD-07 | In qua chương trình .NET ở `localhost`, gọi từ trang POS | Trình duyệt không gửi ESC/POS tới máy in. Service worker không xin được quyền gọi `localhost` | Máy in cloud | Duyệt, chờ S3 |
+| QD-08 | SignalR chỉ báo "có thay đổi", màn hình tự tải lại, hỏi lại mỗi 15 giây | Mất tin không làm sai màn hình | Gửi cả dữ liệu qua SignalR | Duyệt 26/12/2026 |
+| QD-09 | Test với PostgreSQL thật từ `compose.yaml` hoặc dịch vụ của CI, không dùng Testcontainers | Bớt một thư viện, không cần Docker lồng Docker | Testcontainers, SQLite | Duyệt 26/12/2026 |
+| QD-10 | PostgreSQL 18, TypeScript 6 | PostgreSQL 19 mới là preview trên PlanetScale. `@astrojs/check` chưa hỗ trợ TypeScript 7 | Bản mới nhất | Duyệt 26/12/2026 |
+| QD-11 | GitHub **công khai**, chạy CI. GitLab chỉ là bản sao, không chạy CI | Chủ dự án chọn, để dùng CI thoải mái | GitLab riêng tư | Chốt 26/12/2026 |
+| QD-12 | `develop` để gộp việc, `main` chỉ để phát hành | Chủ dự án chọn | Chỉ dùng `main` | Chốt 26/12/2026 |
+| QD-13 | Claude tự làm và tự merge vào `develop` khi đạt. Chỉ dừng hỏi việc quan trọng, danh sách ở [quy-trinh.md](quy-trinh.md) | Chủ dự án chọn | Chủ dự án merge mọi PR | Chốt 26/12/2026 |
+| QD-14 | Backlog là file trong repo | Đi cùng commit, kiểm tra được bằng script | Issue | Duyệt 26/12/2026 |
+| QD-15 | Giai đoạn 1 chỉ hoàn cả đơn | Két dễ khớp. `refunds` có cột số tiền nên sau này thêm hoàn một phần được | Hoàn từng món | Duyệt 26/12/2026 |
+| QD-16 | Nhân viên được hủy và hoàn tiền, bắt buộc lý do và nhật ký | Chủ không phải lúc nào cũng có mặt | Cần PIN của chủ | Duyệt 26/12/2026 |
+| QD-17 | Số gọi dạng `A07`, do máy bán hàng cấp cho mọi đơn quầy | Phiếu giấy và KDS luôn cùng số, kể cả khi mất phản hồi từ server | Server cấp, chỉ đơn offline có tiền tố | Duyệt 26/12/2026 |
+| QD-18 | Có nộp/rút tiền két trong ca, chỉ gồm số tiền và lý do | Thiếu nó thì ca nào cũng lệch | Không làm | Duyệt 26/12/2026 |
+| QD-19 | VietQR giai đoạn 1 có sẵn số tiền, nhân viên tự xác nhận | Khách khỏi gõ sai số tiền | QR không có số tiền | Duyệt 26/12/2026 |
+| QD-20 | Đơn đã in phiếu offline vào thẳng "Hoàn tất", không lên KDS | Đã pha theo phiếu, lên KDS dễ pha lần hai | Đưa vào KDS | Duyệt 26/12/2026 |
+| QD-21 | Thử Cloudflare Containers ở NM-6, trần 10 USD. Trượt thì dùng VPS + Cloudflare Tunnel | Chế độ chọn được vùng APAC đã bị ngừng khuyến khích, chế độ thay thế còn beta và không chọn được vùng | Dùng luôn không thử | Duyệt, chờ S4 |
+| QD-22 | Docker hoặc Podman, máy có cái nào dùng cái đó | Dự án có thể chuyển máy | Ép một loại | Chốt 26/12/2026 |
+| QD-23 | Trò chuyện và prompt mở phiên sau bằng tiếng Anh. Tài liệu và giao diện tiếng Việt, tên trong code tiếng Anh | Chủ dự án chọn | – | Chốt 26/12/2026 |
+| QD-24 | Mỗi tác vụ do một agent có context riêng đánh giá, tự chạy kiểm tra | Người viết code khó thấy lỗi của mình | Tự đánh giá | Chốt 26/12/2026 |
