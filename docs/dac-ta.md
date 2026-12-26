@@ -50,7 +50,7 @@
 
 ## Trường hợp khó
 
-Mã dạng `HT-1a` là tiêu chí con của `HT-1`. Tác vụ nhắc tới `HT-1` thì phải đạt mọi tiêu chí con của nó.
+Mã dạng `HT-1a` là tiêu chí con của `HT-1`. Tác vụ nhắc tới `HT-1` phải đạt các tiêu chí con thuộc phần nó làm. Tác vụ cuối cùng nhắc tới `HT-1` trong backlog phải đạt trọn mọi tiêu chí con.
 
 ### Hủy và hoàn tiền sau khi đã thu
 
@@ -120,7 +120,7 @@ Số phải có = tiền đầu ca + thu tiền mặt − hoàn tiền mặt + n
 | BH-7b | Gửi lại cùng mã, cùng nội dung, kể cả sau khi đơn đã xong hoặc đã hủy | Server trả đơn đang có với trạng thái hiện tại, không tạo và không đổi gì. Ngoại lệ duy nhất là OF-2b |
 | BH-7c | Cùng mã nhưng khác món, số lượng, số tiền hoặc cách trả | Server trả `ORDER_CONFLICT`, đơn cũ giữ nguyên |
 | BH-7d | Hai đơn khác mã nhưng giống hệt món | Là hai đơn thật, nhận cả hai |
-| BH-7e | Hai đơn khác mã nhưng trùng số gọi trong cùng ngày | Không đơn nào bị ghi đè. Đơn online: server trả `CALL_NUMBER_TAKEN`, POS cấp số mới trước khi in phiếu. Đơn offline đã thu tiền: server vẫn nhận, giữ số đã in trên phiếu và đánh dấu để xem lại |
+| BH-7e | Hai đơn khác mã nhưng trùng số gọi trong cùng ngày | Không đơn nào bị ghi đè. Đơn online: server trả `CALL_NUMBER_TAKEN`, POS cấp số mới trước khi in phiếu. Đơn VietQR: kiểm số cùng lúc kiểm giỏ (BH-8d), trước khi hiện mã QR, vì nội dung chuyển khoản có số này. Đơn offline đã thu tiền: server vẫn nhận, giữ số đã in trên phiếu và đánh dấu để xem lại |
 
 ## Điểm brief chưa nói rõ
 
