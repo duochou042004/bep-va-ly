@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bếp & Ly: bản phác bấm thử (NM-2)</title>
+<!-- Bản phác dùng một lần để duyệt luồng thao tác. Không phải code sản phẩm, không chép sang apps/. -->
+<style>
+:root{--desk:#ece8da;--sheet:#fffefa;--ink:#1c2140;--soft:#565a70;--line:#c9c3ae;--accent:#2a3a9c;--tint:#e3e6f8;--yellow:#f6c93f;--red:#b3231b}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Be Vietnam Pro","Noto Sans","Segoe UI",system-ui,sans-serif;background:#fff;color:var(--ink);line-height:1.3}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--line);background:var(--sheet);border-radius:8px;min-height:64px;min-width:64px;padding:6px 14px;font-weight:600;touch-action:manipulation}
+button:disabled{cursor:not-allowed;color:#6d6f7c;background:#e4e1d6;border-style:dashed}
+:focus-visible{outline:4px solid #e08a00;outline-offset:2px}
+button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+button.main{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:800}
+button.main:disabled{background:#e4e1d6;border-color:var(--line);color:#4c4e5c}
+button.danger{border-color:var(--red);color:var(--red)}
+/* Thanh điều khiển của bản phác, không thuộc ứng dụng */
+#bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:6px 10px;font-size:14px;border-bottom:1px solid #aaa}
+#bar button{min-height:34px;min-width:0;padding:3px 10px;font-weight:500;border-width:1px}
+#bar span{display:flex;gap:4px;align-items:center}
+#stage{position:relative}
+.slot{position:absolute;overflow:hidden;box-shadow:0 0 0 1px #8b8b8b}
+.scr{transform-origin:0 0;background:var(--desk);position:relative;overflow:hidden}
+#pos{width:1366px;height:768px;display:grid;grid-template-columns:1fr 424px;grid-template-rows:1fr 80px;font-size:18px}
+#kds{width:1280px;height:800px;font-size:28px;display:flex;flex-direction:column}
+#tv{width:1920px;height:1080px;font-size:40px;display:flex;flex-direction:column}
+.cover{position:absolute;inset:0;background:var(--desk);display:grid;place-content:center;justify-items:center;gap:20px;text-align:center;z-index:5;padding:40px}
+/* POS */
+.left{padding:10px 12px;display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+.cats{display:flex;gap:8px}.cats button{flex:1;font-size:20px}
+.grid{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(108px,max-content);gap:8px;align-content:start}
+.item{display:flex;flex-direction:column;justify-content:space-between;text-align:left;font-size:19px}
+.item b{font-weight:700}.item i{font-style:normal;font-size:17px;align-self:flex-end}
+.item.out b{text-decoration:line-through}
+.opts{background:var(--sheet);border-radius:8px;padding:8px 12px 12px;height:236px;display:flex;flex-direction:column;gap:4px}
+.opts h2{font-size:18px}.row{display:flex;gap:8px 22px;flex-wrap:wrap}
+.grp p{font-size:15px;color:var(--soft)}.grp.need p{color:var(--red);font-weight:700}
+.grp div{display:flex;gap:8px}.grp button{font-size:17px;padding:4px 12px}
+.ticket{background:var(--sheet);margin:10px 12px 0 0;display:flex;flex-direction:column;padding:12px 14px 0;min-height:0;
+ -webkit-mask:radial-gradient(circle 7px at 50% 0,#0000 98%,#000) -9px 0/18px 100%;mask:radial-gradient(circle 7px at 50% 0,#0000 98%,#000) -9px 0/18px 100%}
+.ticket header{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0 6px;border-bottom:2px dashed var(--line)}
+.no{font-size:34px;font-weight:800}
+.lines{flex:1;overflow:auto;min-height:0}
+.line{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:5px 0}
+.line.sel{background:var(--tint)}.line.bad{background:#fbe4e1}
+.line>.nm{flex:1;min-width:0;border:0;background:none;text-align:left;padding:2px 6px;font-weight:500;font-size:17px;overflow-wrap:anywhere}
+.nm b{display:block;font-weight:700}.nm small{font-size:15px;color:var(--soft);display:block}.nm em{font-style:normal;color:var(--red);font-weight:700;font-size:15px;display:block}
+.q{font-weight:800;font-size:20px;min-width:24px;text-align:center}
+.line>.pm{font-size:28px;padding:0}
+.sum{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0}
+#pos .pay{height:84px;font-size:25px;margin-bottom:0;width:100%;display:flex;justify-content:space-between;align-items:center;padding:0 20px}
+#pos .pay.stop{font-size:18px;padding:4px 14px;text-align:left}
+.bills{display:flex;gap:8px}.bills button{flex:1;font-size:19px;padding:4px;white-space:nowrap}
+.foot{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:8px 12px}
+.net{flex:1;font-weight:600}.net.off{color:var(--red);font-weight:800}
+.panel{background:var(--sheet);border-radius:8px;flex:1;min-height:0;padding:18px 22px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+#tv .big{font-size:96px}
+.panel h2{font-size:26px}.big{font-size:46px;font-weight:800;line-height:1.1}
+.panel .wide{flex:1;font-size:21px}
+.two{display:flex;gap:26px;flex:1;min-height:0}.two>*{flex:1;display:flex;flex-direction:column;gap:12px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pad button{font-size:24px}
+.typed{border:2px solid var(--ink);border-radius:8px;min-height:64px;padding:8px 16px;font-size:30px;font-weight:800;text-align:right}
+textarea{width:100%;border:2px solid var(--ink);border-radius:8px;padding:10px;background:#fff}
+.err{color:var(--red);font-weight:700}
+.back{align-self:flex-start}
+table{border-collapse:collapse;width:100%}td{padding:7px 4px;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-weight:700}
+.ord{display:flex;gap:16px;align-items:center;width:100%;text-align:left;font-weight:500}.ord b{font-size:24px;min-width:74px}.ord span:nth-child(2){flex:1}
+.qr{display:grid;grid-template-columns:repeat(21,11px);grid-auto-rows:11px;align-self:center}.qr i{background:#fff}.qr i.k{background:#000}
+.toast{position:absolute;left:12px;bottom:88px;background:var(--ink);color:#fff;border-radius:8px;padding:8px 10px 8px 18px;display:flex;gap:16px;align-items:center;z-index:4}
+.done{display:flex;flex-direction:column;justify-content:center;gap:8px;flex:1}
+/* KDS */
+.khead{display:flex;align-items:center;gap:14px;padding:8px 14px;min-height:82px;font-size:24px}
+.khead b{flex:1}
+.warn{background:var(--red);color:#fff;padding:12px 18px;font-weight:700}
+.cards{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:0 14px 14px;grid-auto-rows:max-content;align-content:start;align-items:start}
+.card{background:var(--sheet);border-radius:6px;overflow:hidden;border:3px solid var(--line)}
+.card.y{border-color:var(--yellow)}.card.r{border-color:var(--red)}
+.card header{display:flex;justify-content:space-between;align-items:center;padding:4px 14px;font-weight:700}
+.card header b{font-size:52px;font-weight:800;line-height:1.15}
+.card.y header{background:var(--yellow)}.card.r header{background:var(--red);color:#fff}
+.kit{display:flex;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;font-size:28px;line-height:1.2;padding:8px 14px;align-items:flex-start}
+.kit small{display:block;font-size:24px;font-weight:500}.kit span:last-child{min-width:0;overflow-wrap:anywhere}
+.kit.ok span:last-child{text-decoration:line-through;color:var(--soft)}
+.box{flex:none;width:34px;height:34px;border:3px solid var(--ink);border-radius:5px;font-size:24px;line-height:28px;text-align:center}
+.card>.main{width:calc(100% - 20px);margin:10px;font-size:28px;min-height:72px}
+/* TV */
+.tcols{flex:1;display:grid;grid-template-columns:860px 1fr;min-height:0}
+.tcols section{padding:34px 40px;overflow:hidden}.tcols h2{font-size:72px;font-weight:800}
+.nums{display:flex;flex-wrap:wrap;gap:14px 40px;font-weight:800;line-height:1.1;font-size:160px}
+.go{background:var(--accent);color:#fff}.go .nums{font-size:216px}
+.tcols p{font-size:44px;font-weight:600}
+.stale .go{background:#6b6d78}.stale .nums{opacity:.35}
+#tv .warn{font-size:52px;padding:24px 50px}
+.new{animation:pop 1s ease-out 2}@keyframes pop{50%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.new{animation:none}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="stage">
+ <div class="slot"><div class="scr" id="pos"></div></div>
+ <div class="slot"><div class="scr" id="kds"></div></div>
+ <div class="slot"><div class="scr" id="tv"></div></div>
+</div>
+<script>
+const MIN = 60000, $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const vnd = (n) => n.toLocaleString("vi-VN") + " đ";
+
+// ---------- Dữ liệu mẫu ----------
+const GROUPS = {
+  fruit: { name: "Loại trái", min: 1, max: 1, opts: [["Bơ"], ["Xoài"], ["Dâu"]] },
+  sugar: { name: "Đường", min: 1, max: 1, def: 1, opts: [["Ít", 0, "Ít đường"], ["Vừa"], ["Nhiều", 0, "Nhiều đường"]] },
+  ice: { name: "Đá", min: 1, max: 1, def: 1, opts: [["Ít", 0, "Ít đá"], ["Vừa"], ["Không", 0, "Không đá"]] },
+  topping: { name: "Topping, tối đa 2", min: 0, max: 2, opts: [["Trân châu", 5000], ["Thạch cà phê", 5000], ["Kem phô mai", 10000]] },
+  heat: { name: "Hâm nóng", min: 0, max: 1, opts: [["Hâm nóng"]] },
+};
+const drink = ["sugar", "ice", "topping"], ml = (m, l) => [["M", m], ["L", l]];
+const MENU = {
+  "Cà phê": [["Cà phê sữa đá", ml(29000, 35000), drink], ["Bạc xỉu", ml(32000, 38000), drink], ["Cà phê đen", ml(25000, 30000), ["sugar", "ice"]],
+    ["Cappuccino", ml(45000, 52000), ["sugar"]], ["Latte", ml(45000, 52000), ["sugar", "ice"]], ["Cà phê muối", ml(35000, 41000), drink]],
+  "Trà": [["Trà đào", ml(39000, 45000), drink], ["Trà vải", ml(39000, 45000), drink], ["Trà sữa", ml(35000, 42000), drink],
+    ["Trà ô long sen vàng hạt sen tươi kem phô mai muối biển đặc biệt", ml(49000, 57000), drink], ["Trà gừng", ml(30000, 35000), ["sugar"]]],
+  "Đá xay": [["Sinh tố theo mùa", ml(45000, 52000), ["fruit", "sugar"]], ["Đá xay sô-cô-la", ml(49000, 57000), ["topping"]], ["Đá xay matcha", ml(52000, 59000), ["topping"]], ["Sữa chua đá", ml(35000, 40000), ["sugar"]]],
+  "Bánh": [["Bánh mì que", [["", 15000]], ["heat"]], ["Croissant bơ", [["", 32000]], ["heat"]], ["Bánh chuối", [["", 28000]], ["heat"]], ["Tiramisu", [["", 42000]], []], ["Cookie yến mạch", [["", 20000]], []]],
+};
+const PRODUCTS = Object.fromEntries(Object.values(MENU).flat().map((p) => [p[0], { name: p[0], sizes: p[1], groups: p[2] }]));
+
+// ---------- Trạng thái ----------
+let S, view = innerWidth < 1000 ? "pos" : "all", lock = { pos: 0, kds: 0 };
+const lineOf = (name) => ({ name, size: 0, picks: Object.fromEntries(PRODUCTS[name].groups.map((g) => [g, GROUPS[g].def === undefined ? [] : [GROUPS[g].def]])), note: "", qty: 1 });
+const unit = (l) => PRODUCTS[l.name].sizes[l.size][1] + Object.entries(l.picks).reduce((t, [g, p]) => t + p.reduce((a, i) => a + (GROUPS[g].opts[i][1] || 0), 0), 0);
+const sizeOf = (l) => PRODUCTS[l.name].sizes[l.size][0];
+// Chỉ ghi lựa chọn khác mặc định, để người pha đọc ít chữ nhất
+const desc = (l) => Object.entries(l.picks).flatMap(([g, p]) => p.filter((i) => i !== GROUPS[g].def).map((i) => GROUPS[g].opts[i][2] || GROUPS[g].opts[i][0])).join(", ");
+const missing = (l) => Object.keys(l.picks).find((g) => l.picks[g].length < GROUPS[g].min);
+const subtotal = () => S.cart.reduce((t, l) => t + unit(l) * l.qty, 0);
+const total = () => Math.max(0, subtotal() - S.discount);
+const number = (n) => "A" + String(n).padStart(2, "0");
+const pending = () => S.orders.filter((o) => o.pending).length;
+const clock = (t) => new Date(t).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+const cash = () => {
+  const sum = (a, f) => a.reduce((t, o) => t + (f(o) ? o.total : 0), 0), s = S.shift;
+  const sales = sum(S.orders, (o) => o.shift === s.id && o.method === "cash"), refunds = sum(S.orders, (o) => o.refundShift === s.id && o.refundMethod === "cash");
+  return { sales, refunds, expected: s.opening + sales - refunds };
+};
+function makeOrder(no, lines, minutes, status = "making", readyMinutes = 0) {
+  const total = lines.reduce((t, l) => t + unit(l) * l.qty, 0);
+  return { no: number(no), lines: lines.map((l) => ({ ...l, done: status !== "making" })), total, method: no % 2 ? "cash" : "qr", tendered: total, status, money: "paid", at: Date.now() - minutes * MIN, readyAt: Date.now() - readyMinutes * MIN, shift: 1 };
+}
+function reset() {
+  const l = (n, qty = 1, x = {}) => Object.assign(lineOf(n), { qty }, x);
+  S = { online: true, dropNext: false, mode: "normal", cat: "Cà phê", cart: [], sel: -1, view: "menu", method: "cash", typed: "", discount: 0, seq: 8, taps: 0, lastTaps: 0,
+    soldOut: new Set(["Cookie yến mạch"]), shift: { id: 1, open: true, opening: 500000, staff: "Lan" }, result: null, toast: null, undo: [], sending: false, err: "", reason: "", reasonText: "", refundBy: "", note: "",
+    orders: [makeOrder(3, [l("Bánh mì que", 2)], 24, "done"), makeOrder(4, [l("Bạc xỉu")], 9, "ready", 2), makeOrder(6, [l("Trà vải")], 8, "ready", 1),
+      makeOrder(5, [l("Trà đào", 2, { size: 1, picks: { sugar: [1], ice: [0], topping: [] } })], 11),
+      makeOrder(7, [l("Bạc xỉu"), l("Cà phê đen", 1, { note: "Khách dị ứng sữa bò, rửa kỹ bình đánh sữa trước khi pha. Cho đá riêng ra một ly khác, không khuấy sẵn. Khách ngồi ngoài sân, xin thêm hai ống hút giấy, một khăn ướt và một ly nước lọc không đá nhé." })], 6)] };
+  S.orders.at(-1).lines[0].done = true;
+}
+
+// ---------- Nghiệp vụ mô phỏng ----------
+function go(v) { S.view = v; S.err = ""; S.typed = ""; }
+const blocker = () => {
+  const out = S.cart.find((l) => S.soldOut.has(l.name));
+  if (out) return `Bỏ món hết: ${out.name}`;
+  const need = S.cart.find(missing);
+  if (need) return `Chọn ${GROUPS[missing(need)].name.toLowerCase()}`;
+};
+function pay(tendered) {
+  if (S.sending || !S.cart.length || blocker() || tendered < total()) return;
+  lock.pos = Date.now() + 500; // chạm đúp không rơi xuống nút nằm dưới
+  if (S.dropNext && S.online) { // mất phản hồi giữa lúc thu tiền: chờ 3 giây rồi coi là offline
+    S.sending = true; S.dropNext = false;
+    const cart = S;
+    setTimeout(() => { if (S !== cart) return; S.sending = false; S.online = false; finish(tendered); render(); }, 3000);
+    return;
+  }
+  finish(tendered);
+}
+function finish(tendered) {
+  const offline = !S.online, t = total();
+  const o = { no: number(S.seq++), lines: S.cart.map((l) => ({ ...l, done: false })), total: t, method: S.method, tendered, status: "making", money: "paid", at: Date.now(), shift: S.shift.id, pending: offline, printed: offline };
+  S.orders.push(o);
+  S.result = { no: o.no, change: tendered - t, tendered, method: S.method, offline };
+  S.lastTaps = S.taps; S.taps = 0;
+  Object.assign(S, { cart: [], sel: -1, discount: 0, method: "cash", toast: null });
+  go("menu");
+}
+function setOnline(on) {
+  S.online = on; S.dropNext = false;
+  if (!on) return;
+  const n = pending();
+  // Đơn đã in phiếu offline vào thẳng "Hoàn tất", không lên KDS (QD-20)
+  S.orders.forEach((o) => { if (o.pending) { o.pending = false; o.status = "done"; } });
+  if (n) S.toast = { text: `Đã đồng bộ ${n} đơn` };
+}
+function ready(o) { o.before = o.lines.map((l) => l.done); o.lines.forEach((l) => (l.done = true)); o.status = "ready"; o.readyAt = Date.now(); o.fresh = Date.now(); S.undo = [o, ...S.undo.filter((x) => x !== o)].slice(0, 2); }
+
+const ACT = {
+  cat: (v) => (S.cat = v),
+  add(v) {
+    if (S.view === "soldout") { S.soldOut.has(v) ? S.soldOut.delete(v) : S.soldOut.add(v); return; }
+    if (S.soldOut.has(v)) return;
+    const fresh = lineOf(v), same = (l) => l.name === v && !l.note && !l.size && JSON.stringify(l.picks) === JSON.stringify(fresh.picks);
+    const i = missing(fresh) ? -1 : S.cart.findIndex(same);
+    if (i >= 0) { S.cart[i].qty++; S.sel = i; } else S.sel = S.cart.push(fresh) - 1;
+    S.result = S.toast = null;
+  },
+  sel: (v) => { S.sel = +v; S.cat = Object.keys(MENU).find((c) => MENU[c].some((p) => p[0] === S.cart[v].name)); },
+  size: (v) => (S.cart[S.sel].size = +v),
+  opt(v) {
+    const [g, n] = v.split(":"), i = +n, G = GROUPS[g], p = S.cart[S.sel].picks[g];
+    if (G.max === 1) S.cart[S.sel].picks[g] = p.includes(i) && !G.min ? [] : [i];
+    else if (p.includes(i)) S.cart[S.sel].picks[g] = p.filter((x) => x !== i);
+    else if (p.length < G.max) p.push(i);
+  },
+  plus: (v) => S.cart[v].qty++,
+  minus(v) {
+    const l = S.cart[v];
+    if (l.qty > 1) return l.qty--;
+    S.cart.splice(v, 1); S.sel = -1;
+    S.toast = { text: `Đã bỏ ${l.name}`, line: l, at: +v };
+  },
+  restore: () => { S.cart.splice(S.toast.at, 0, S.toast.line); S.toast = null; },
+  open(v) { go(v); S.toast = null; if (v === "pay") { S.method = "cash"; lock.pos = Date.now() + 350; } S.note = v === "note" ? S.cart[S.sel].note : ""; },
+  back: () => { go("menu"); lock.pos = Date.now() + 350; },
+  method: (v) => { S.method = v; S.typed = ""; },
+  exact: () => pay(total()),
+  give: (v) => pay(+v),
+  key: (v) => (S.typed = v === "⌫" ? S.typed.slice(0, -1) : (S.typed + v).slice(0, 9)),
+  cashin: () => (+S.typed >= total() ? pay(+S.typed) : (S.err = `Còn thiếu ${vnd(total() - S.typed)}`)),
+  qrok: () => S.online && pay(total()),
+  discount: (v) => { const n = +(v || S.typed); if (n > subtotal()) return (S.err = "Giảm nhiều hơn tiền món"); S.discount = n; go("menu"); },
+  savenote: () => { S.cart[S.sel].note = S.note.trim(); go("menu"); },
+  order: (v) => { S.current = S.orders.find((o) => o.no === v); Object.assign(S, { reason: "", reasonText: "", refundBy: S.current.method === "cash" ? "cash" : "" }); go("order"); },
+  reason: (v) => { S.reason = v; S.err = ""; },
+  refundby: (v) => { S.refundBy = v; S.err = ""; },
+  refund() {
+    const o = S.current, why = S.reason === "Khác" ? S.reasonText.trim() : S.reason;
+    if (o.money === "refunded" || !S.online || o.pending) return;
+    if (!why) return (S.err = "Chọn hoặc nhập lý do trước");
+    if (!S.refundBy) return (S.err = "Chọn cách hoàn tiền trước");
+    Object.assign(o, { money: "refunded", reasonText: why, refundMethod: S.refundBy, refundShift: S.shift.id });
+    if (o.status !== "done") o.status = "cancelled";
+    S.undo = S.undo.filter((x) => x !== o); S.err = "";
+  },
+  closeshift() {
+    if (S.typed === "") return (S.err = "Nhập số tiền đếm được");
+    const diff = S.typed - cash().expected;
+    if (diff && !S.note.trim()) return (S.err = "Tiền bị lệch, ghi lý do rồi mới đóng ca");
+    S.shift = { ...S.shift, open: false, diff }; go("menu");
+  },
+  openshift() { if (S.typed === "") return (S.err = "Nhập tiền đầu ca, không có thì nhập 0"); S.shift = { id: S.shift.id + 1, open: true, opening: +S.typed, staff: "Lan" }; go("menu"); },
+  tick(v) {
+    const [no, i] = v.split(":"), o = S.orders.find((x) => x.no === no);
+    if (o.lines.every((l, j) => l.done || j === +i) && !o.lines[i].done) return ready(o);
+    o.lines[i].done = !o.lines[i].done;
+  },
+  finish: (v) => { ready(S.orders.find((x) => x.no === v)); lock.kds = Date.now() + 400; },
+  undo: (v) => { const o = S.orders.find((x) => x.no === v); o.status = "making"; o.lines.forEach((l, i) => (l.done = o.before[i])); if (o.lines.every((l) => l.done)) o.lines.forEach((l) => (l.done = false)); S.undo = S.undo.filter((x) => x !== o); },
+  // Thanh điều khiển bản phác
+  view: (v) => (view = v), net: () => setOnline(!S.online), drop: () => { S.dropNext = !S.dropNext; }, mode: (v) => (S.mode = v), reset,
+};
+
+// ---------- Vẽ ----------
+const btn = (act, v, label, cls = "", dis = false) => `<button data-a="${act}" data-v="${esc(v)}" class="${cls}" ${dis ? "disabled" : ""}>${label}</button>`;
+const pad = () => `<div class="pad">${["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "⌫"].map((k) => btn("key", k, k === "⌫" ? '<span aria-label="Xóa số cuối">⌫</span>' : k)).join("")}</div>`;
+const typed = () => `<div class="typed">${S.typed === "" ? "&nbsp;" : vnd(+S.typed)}</div>`;
+const err = () => (S.err ? `<p class="err" role="alert">${esc(S.err)}</p>` : "");
+const STATUS = { making: "Đang làm", ready: "Sẵn sàng", done: "Hoàn tất", cancelled: "Đã hủy" };
+const cover = (screen) => ({
+  loading: `<div class="cover"><p class="big">Đang tải ${screen}…</p></div>`,
+  error: `<div class="cover"><p class="big">Không tải được ${screen}</p><p style="font-size:1.4em">Máy đang tự thử lại. Quá 1 phút thì kiểm tra mạng rồi bấm Tải lại.</p>${btn("mode", "normal", "Tải lại", "main")}</div>`,
+}[S.mode] || "");
+
+function menuView() {
+  const edit = S.view === "soldout", l = S.cart[S.sel];
+  if (S.mode === "empty") return `<div class="panel"><h2>Menu chưa có món nào</h2><p>Chủ quán thêm món ở trang quản lý, món sẽ hiện ở đây.</p></div>`;
+  return `<div class="cats">${Object.keys(MENU).map((c) => btn("cat", c, c, S.cat === c ? "on" : "")).join("")}</div>
+  <div class="grid" data-keep="grid">${MENU[S.cat].map(([n, z]) => { const out = S.soldOut.has(n);
+    return btn("add", n, `<b>${n}</b><i>${out ? (edit ? "Tạm hết, chạm để bán lại" : "Tạm hết") : vnd(z[0][1])}</i>`, "item" + (out ? " out" : ""), out && !edit); }).join("")}</div>
+  <div class="opts">${edit ? `<h2>Báo hết món</h2><p>Chạm món vừa hết. Chạm lần nữa để bán lại.</p>${btn("back", "", "Xong", "main back")}`
+    : !l ? `<h2>Tùy chọn</h2><p>Chạm một món để thêm vào đơn. Món được thêm ngay với lựa chọn thường dùng, đổi ở đây nếu khách cần.</p>`
+    : `<h2>${l.name}</h2><div class="row">${PRODUCTS[l.name].sizes.length > 1 ? `<div class="grp"><p>Size</p><div>${PRODUCTS[l.name].sizes.map(([z], i) => btn("size", i, z, l.size === i ? "on" : "")).join("")}</div></div>` : ""}
+      ${Object.keys(l.picks).map((g) => { const G = GROUPS[g], p = l.picks[g]; return `<div class="grp ${p.length < G.min ? "need" : ""}"><p>${G.name}${p.length < G.min ? ", phải chọn" : ""}</p><div>${G.opts.map(([n, x], i) => btn("opt", g + ":" + i, n + (x ? ` +${x / 1000}k` : ""), p.includes(i) ? "on" : "", G.max > 1 && p.length >= G.max && !p.includes(i))).join("")}</div></div>`; }).join("")}
+      <div class="grp"><p>Ghi chú</p><div>${btn("open", "note", l.note ? "Sửa ghi chú" : "Thêm ghi chú")}</div></div></div>`}</div>`;
+}
+function payView() {
+  const t = total(), bills = [50000, 100000, 200000, 500000].filter((b) => b > t).slice(0, 3);
+  return `<div class="panel"><div class="row">${btn("method", "cash", "Tiền mặt", S.method === "cash" ? "on" : "")}${btn("method", "qr", S.online ? "VietQR" : "VietQR, chờ có mạng", S.method === "qr" ? "on" : "", !S.online && S.method !== "qr")}</div>
+  ${S.sending ? `<h2 role="status">Đang gửi đơn…</h2><p>Quá 3 giây không có phản hồi thì máy tự in phiếu và bán tiếp như khi mất mạng.</p>`
+  : S.method === "cash" ? `<div class="two"><div><p>Cần thu</p><p class="big">${vnd(t)}</p>${btn("exact", "", "Đủ tiền", "main wide")}<p>Khách đưa</p><div class="bills">${bills.map((b) => btn("give", b, vnd(b))).join("")}</div></div>
+    <div><p>Số khác</p>${typed()}${pad()}${btn("cashin", "", +S.typed > t ? `Thu, thối ${vnd(S.typed - t)}` : "Thu số này", "", S.typed === "")}${err()}</div></div>`
+  : `<div class="two"><div><p>Khách chuyển</p><p class="big">${vnd(t)}</p><p>Nội dung: ${number(S.seq)}</p><p>Xem app ngân hàng của quán. Thấy tiền vào mới bấm xác nhận.</p>
+    ${S.online ? "" : `<p class="err">Mất mạng nên chưa xác nhận được. Khách chưa chuyển thì đổi sang tiền mặt. Khách đã chuyển thì giữ đơn này, có mạng rồi bấm.</p>`}
+    ${btn("qrok", "", "Đã nhận tiền", "main wide", !S.online)}</div><div><div class="qr" aria-label="Mã mẫu">${QR}</div><p style="text-align:center">Mã mẫu, không quét được</p></div></div>`}</div>`;
+}
+const QR = Array.from({ length: 441 }, (_, i) => { const x = i % 21, y = (i / 21) | 0, f = (a, b) => { const d = Math.max(Math.abs(x - a), Math.abs(y - b)); return d <= 4 ? (d === 4 || d === 2 ? 0 : 1) : null; }; const k = f(3, 3) ?? f(17, 3) ?? f(3, 17) ?? ((x * 7 + y * 13 + x * y) % 5 < 2 ? 1 : 0); return `<i class="${k ? "k" : ""}"></i>`; }).join("");
+function shiftView() {
+  if (!S.shift.open) return `<div class="panel"><h2>${S.shift.diff === undefined ? "Chưa mở ca" : `Ca đã đóng, ${S.shift.diff ? `lệch ${vnd(S.shift.diff)}` : "tiền khớp"}`}</h2><p>Mở ca mới thì mới bán được. Nhập tiền đang có trong két.</p><div class="two"><div>${typed()}${pad()}</div><div>${btn("openshift", "", "Mở ca", "main", !S.online)}${S.online ? "" : `<p class="err">Mất mạng nên chưa mở ca được.</p>`}${err()}</div></div></div>`;
+  const c = cash(), n = pending(), diff = S.typed === "" ? null : S.typed - c.expected, stop = n || !S.online;
+  return `<div class="panel"><div class="row" style="align-items:center">${btn("back", "", "Quay lại")}<h2>Đóng ca của ${S.shift.staff}</h2></div>
+  ${stop ? `<p class="err">Chưa đóng ca được: ${n ? `còn ${n} đơn chưa đồng bộ` : "đang mất mạng"}. Chờ có mạng, máy tự gửi.</p>` : ""}
+  <div class="two"><div><table><tr><td>Tiền đầu ca<td>${vnd(S.shift.opening)}<tr><td>Thu tiền mặt<td>${vnd(c.sales)}<tr><td>Hoàn tiền mặt<td>${vnd(-c.refunds || 0)}<tr><td><b>Phải có</b><td>${vnd(c.expected)}<tr><td><b>Chênh lệch</b><td class="${diff ? "err" : ""}">${diff === null ? "chưa đếm" : diff ? (diff > 0 ? "Thừa " : "Thiếu ") + vnd(Math.abs(diff)) : "Khớp"}</table>
+  ${diff ? `<label>Lý do lệch<textarea data-t="note" rows="2" maxlength="200">${esc(S.note)}</textarea></label>` : ""}${err()}${btn("closeshift", "", "Đóng ca", "main", !!stop)}</div><div><p>Đếm được trong két</p>${typed()}${pad()}</div></div></div>`;
+}
+function orderView() {
+  const o = S.current, refunded = o.money === "refunded", stop = !S.online || o.pending, verb = o.status === "done" ? "Hoàn tiền" : "Hủy đơn và hoàn";
+  return `<div class="panel"><div class="row" style="align-items:center">${btn("open", "orders", "Quay lại")}<h2>Đơn ${o.no}, ${STATUS[o.status].toLowerCase()}${refunded ? ", đã hoàn tiền" : ""}</h2></div>
+  <p>${o.lines.map((l) => esc(`${l.qty} ${l.name} ${sizeOf(l)}`)).join(", ")}. Thu ${vnd(o.total)} bằng ${o.method === "cash" ? "tiền mặt" : "VietQR"} lúc ${clock(o.at)}.</p>
+  ${refunded ? `<p class="big">Đã hoàn ${vnd(o.total)}</p><p>Bằng ${o.refundMethod === "cash" ? "tiền mặt" : "chuyển khoản"}. Lý do: ${esc(o.reasonText)}.</p>`
+  : stop ? `<p class="err">${o.pending ? "Đơn này chưa đồng bộ" : "Đang mất mạng"} nên chưa hoàn được. Đã trả tiền cho khách thì ghi lại số đơn, có mạng rồi bấm hoàn.</p>`
+  : `<p><b>Lý do</b></p><div class="row">${["Khách đổi ý", "Hết món", "Bấm nhầm", "Món bị lỗi", "Khác"].map((r) => btn("reason", r, r, S.reason === r ? "on" : "")).join("")}</div>
+    ${S.reason === "Khác" ? `<textarea data-t="reasonText" rows="2" maxlength="200" aria-label="Nhập lý do">${esc(S.reasonText)}</textarea>` : ""}
+    ${o.method === "qr" ? `<p><b>Hoàn bằng</b></p><div class="row">${btn("refundby", "cash", "Tiền mặt", S.refundBy === "cash" ? "on" : "")}${btn("refundby", "transfer", "Chuyển khoản", S.refundBy === "transfer" ? "on" : "")}</div>` : ""}${err()}
+    ${btn("refund", "", `${verb} ${vnd(o.total)}`, "danger back")}`}</div>`;
+}
+const VIEWS = {
+  menu: menuView, soldout: menuView, pay: payView, shift: shiftView, order: orderView,
+  orders: () => `<div class="panel" data-keep="orders"><div class="row" style="align-items:center">${btn("back", "", "Quay lại")}<h2>Đơn hôm nay</h2></div>${S.mode === "empty" ? "<p>Hôm nay chưa bán đơn nào.</p>" : [...S.orders].sort((a, b) => b.at - a.at).map((o) => btn("order", o.no, `<b>${o.no}</b><span>${clock(o.at)}, ${o.lines.reduce((t, l) => t + l.qty, 0)} món, ${o.pending ? "chờ đồng bộ" : STATUS[o.status].toLowerCase()}${o.money === "refunded" ? ", đã hoàn tiền" : ""}</span><span>${vnd(o.total)}</span>`, "ord")).join("")}</div>`,
+  discount: () => `<div class="panel"><div class="row" style="align-items:center">${btn("back", "", "Quay lại")}<h2>Giảm giá cả đơn</h2></div><div class="two"><div><p>Tiền món</p><p class="big">${vnd(subtotal())}</p><div class="row">${[5000, 10000, 20000].map((b) => btn("discount", b, vnd(b), "wide")).join("")}</div>${S.discount ? btn("discount", "0", "Bỏ giảm giá") : ""}${err()}</div><div>${typed()}${pad()}${btn("discount", "", "Giảm số này", "main", S.typed === "")}</div></div></div>`,
+  note: () => `<div class="panel"><h2>Ghi chú cho ${S.cart[S.sel].name}</h2><textarea data-t="note" rows="4" maxlength="200" aria-label="Ghi chú">${esc(S.note)}</textarea><p>Tối đa 200 ký tự. Người pha thấy nguyên văn.</p><div class="row">${btn("back", "", "Bỏ qua")}${btn("savenote", "", "Lưu ghi chú", "main")}</div></div>`,
+};
+function drawPos() {
+  const r = S.result, stop = blocker(), paying = S.view === "pay", locked = !["menu", "soldout"].includes(S.view), open = S.shift.open;
+  $("#pos").innerHTML = `<div class="left">${open ? VIEWS[S.view]() : shiftView()}</div>
+  <div class="ticket"><header><span class="no">Đơn ${number(S.seq)}</span><span>${S.cart.reduce((t, l) => t + l.qty, 0)} món</span></header>
+  ${S.cart.length ? `<div class="lines" data-keep="lines">${S.cart.map((l, i) => `<div class="line ${i === S.sel ? "sel" : ""} ${S.soldOut.has(l.name) ? "bad" : ""}">${btn("sel", i, `<b>${l.name} ${sizeOf(l)}</b>${desc(l) ? `<small>${desc(l)}</small>` : ""}${l.note ? `<small>“${esc(l.note)}”</small>` : ""}${S.soldOut.has(l.name) ? "<em>Tạm hết, bỏ món này</em>" : ""}<small>${vnd(unit(l) * l.qty)}</small>`, "nm", locked)}${btn("minus", i, `<span aria-label="Bớt">−</span>`, "pm", locked)}<span class="q">${l.qty}</span>${btn("plus", i, `<span aria-label="Thêm">+</span>`, "pm", locked)}</div>`).join("")}</div>
+    <div class="sum">${btn("open", "discount", S.discount ? `Giảm ${vnd(S.discount)}` : "Giảm giá", "", locked)}<span>Tổng <b style="font-size:26px">${vnd(total())}</b></span></div>`
+  : r ? `<div class="done" role="status"><p>Vừa bán</p><p class="big">${r.no}</p>${r.method === "cash" ? `<p>Khách đưa ${vnd(r.tendered)}</p><p class="big">Thối ${vnd(r.change)}</p>` : "<p>Đã nhận chuyển khoản</p>"}${r.offline ? `<p class="err">Bán khi mất mạng. Phiếu đã in, đưa cho người pha.</p>` : ""}<p>Chạm món để bắt đầu đơn mới.</p></div>`
+  : `<div class="done"><p>Đơn trống. Chạm món bên trái để thêm.</p></div>`}
+  ${paying ? btn("back", "", "<span>Quay lại sửa đơn</span>", "pay", S.sending) : btn("open", "pay", stop && S.cart.length ? `<span>${esc(stop)}</span>` : `<span>Thu tiền</span><span>${vnd(total())}</span>`, "pay main" + (stop && S.cart.length ? " stop" : ""), !S.cart.length || !!stop || locked || S.view === "soldout")}</div>
+  <div class="foot"><span class="net ${S.online ? "" : "off"}">${S.online ? "Có mạng" : `Mất mạng, chỉ nhận tiền mặt. ${pending()} đơn chờ đồng bộ`}</span><span>${open ? `Ca của ${S.shift.staff}` : "Chưa mở ca"}</span>
+  ${btn("open", "soldout", "Báo hết món", S.view === "soldout" ? "on" : "", !open || !S.online || paying)}${btn("open", "orders", "Đơn hôm nay", "", !open || paying)}${btn("open", "shift", "Đóng ca", "", !open || paying)}</div>
+  ${S.toast ? `<div class="toast" role="status">${esc(S.toast.text)}${S.toast.line ? btn("restore", "", "Hoàn tác") : ""}</div>` : ""}${cover("menu")}`;
+}
+function drawKds() {
+  const list = S.mode === "empty" ? [] : S.orders.filter((o) => o.status === "making" && !o.pending).sort((a, b) => a.at - b.at), off = !S.online;
+  $("#kds").innerHTML = `${off ? `<div class="warn" role="alert">Mất mạng. Đơn mới đi bằng phiếu giấy. Các đơn dưới đây có thể đã cũ.</div>` : ""}
+  <div class="khead"><b>${list.length} đơn đang làm</b>${S.undo.length ? `<span>Vừa xong</span>${S.undo.map((o) => btn("undo", o.no, `Hoàn tác ${o.no}`, "", off)).join("")}` : ""}</div>
+  ${list.length ? `<div class="cards" data-keep="cards">${list.map((o) => { const m = Math.floor((Date.now() - o.at) / MIN); return `<article class="card ${m >= 10 ? "r" : m >= 5 ? "y" : ""}"><header><b>${o.no}</b><span>${m >= 10 ? "Trễ, " : ""}${m} phút</span></header>
+    ${o.lines.map((l, i) => btn("tick", o.no + ":" + i, `<span class="box">${l.done ? "✓" : ""}</span><span>${l.qty} ${l.name} ${sizeOf(l)}${desc(l) ? `<small>${desc(l)}</small>` : ""}${l.note ? `<small>“${esc(l.note)}”</small>` : ""}</span>`, "kit" + (l.done ? " ok" : ""), off)).join("")}${btn("finish", o.no, "Xong đơn", "main", off)}</article>`; }).join("")}</div>`
+  : `<div class="done" style="align-items:center"><p>Chưa có đơn nào cần pha. Đơn mới tự hiện ở đây.</p></div>`}${cover("đơn")}`;
+}
+function drawTv() {
+  const by = (s) => (S.mode === "empty" ? [] : S.orders.filter((o) => o.status === s && !o.pending)), off = !S.online;
+  const col = (list, max) => `<div class="nums">${list.slice(0, max).map((o) => `<span class="${o.fresh > Date.now() - 2000 ? "new" : ""}">${o.no}</span>`).join("")}</div>${list.length > max ? `<p>và ${list.length - max} đơn nữa</p>` : ""}`;
+  const a = by("making").sort((x, y) => x.at - y.at), b = by("ready").sort((x, y) => y.readyAt - x.readyAt);
+  $("#tv").innerHTML = `${off ? `<div class="warn" role="alert">Mất kết nối, số bên dưới có thể đã cũ. Mời khách nghe nhân viên gọi số.</div>` : ""}
+  <div class="tcols ${off ? "stale" : ""}"><section><h2>Đang làm</h2>${a.length ? col(a, off ? 6 : 8) : "<p>Chưa có đơn</p>"}</section><section class="go"><h2>Mời lấy</h2>${b.length ? col(b, off ? 4 : 6) : "<p>Chưa có món nào xong</p>"}</section></div>${cover("số")}`;
+}
+function drawBar() {
+  const t = (a, v, l, on) => `<button data-a="${a}" data-v="${v}" class="${on ? "on" : ""}">${l}</button>`;
+  $("#bar").innerHTML = `<b>Bản phác</b><span>Xem: ${[["all", "Cả ba"], ["pos", "POS"], ["kds", "KDS"], ["tv", "TV"]].map(([v, l]) => t("view", v, l, view === v)).join("")}</span>
+  <span>Mạng: ${t("net", "", S.online ? "Ngắt mạng" : "Nối lại mạng", !S.online)}${t("drop", "", "Rớt mạng ngay lúc thu tiền kế tiếp", S.dropNext)}</span>
+  <span>Trạng thái: ${[["normal", "Thường"], ["loading", "Đang tải"], ["error", "Lỗi"], ["empty", "Trống"]].map(([v, l]) => t("mode", v, l, S.mode === v)).join("")}</span>${t("reset", "", "Làm lại từ đầu")}
+  <span>Số chạm: ${S.taps ? `${S.taps} (đơn đang bấm)` : S.lastTaps ? `${S.lastTaps} (đơn vừa bán)` : 0}</span>`;
+}
+function layout() {
+  const top = $("#bar").offsetHeight + 8, W = innerWidth, H = Math.max(300, innerHeight - top), size = { pos: [1366, 768], kds: [1280, 800], tv: [1920, 1080] };
+  const put = (id, x, y, w, h) => { const [a, b] = size[id], k = Math.min(w / a, h / b), s = $("#" + id).parentElement; s.style.cssText = `left:${x}px;top:${y}px;width:${a * k}px;height:${b * k}px;display:block`; $("#" + id).style.transform = `scale(${k})`; return b * k; };
+  document.querySelectorAll(".slot").forEach((s) => (s.style.display = "none"));
+  let h = H;
+  if (view !== "all") put(view, 0, 8, W, H);
+  else if (W < 1000) { h = 8; for (const id in size) h += put(id, 0, h, W, 9999) + 10; }
+  else { const lw = W * 0.63, rw = W * 0.37 - 10; put("pos", 0, 8, lw, H); const kh = put("kds", lw + 10, 8, rw, H * 0.52); put("tv", lw + 10, kh + 18, rw, H - kh - 20); }
+  $("#stage").style.height = h + "px";
+}
+function render() {
+  const keep = [...document.querySelectorAll("[data-keep]")].map((e) => [e.dataset.keep, e.scrollTop]);
+  drawPos(); drawKds(); drawTv(); drawBar(); layout();
+  for (const [k, y] of keep) { const e = $(`[data-keep="${k}"]`); if (e) e.scrollTop = y; }
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-a]"); if (!b || b.disabled) return;
+  const pos = b.closest("#pos");
+  if (Date.now() < (lock[b.closest(".scr")?.id] || 0)) return; // mỗi màn hình là một thiết bị riêng
+  if (pos && ["add", "size", "opt", "plus", "minus", "sel", "restore", "exact", "give", "key", "cashin", "qrok", "method", "discount", "savenote"].includes(b.dataset.a) || pos && b.dataset.a === "open" && ["pay", "discount", "note"].includes(b.dataset.v)) S.taps += ["shift", "order", "soldout"].includes(S.view) || !S.shift.open ? 0 : 1;
+  ACT[b.dataset.a](b.dataset.v); render();
+});
+document.addEventListener("input", (e) => { if (e.target.dataset.t) S[e.target.dataset.t] = e.target.value; });
+addEventListener("resize", layout);
+setInterval(() => { S.orders.forEach((o) => { if (S.online && o.status === "ready" && Date.now() - o.readyAt > 10 * MIN) { o.status = "done"; S.undo = S.undo.filter((x) => x !== o); } }); drawKds(); drawTv(); }, 15000);
+reset(); render();
+if (location.hash === "#tu-kiem") document.body.append(Object.assign(document.createElement("script"), { src: "tu-kiem.js" }));
+</script>
+</body>
+</html>

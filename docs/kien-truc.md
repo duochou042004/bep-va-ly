@@ -29,7 +29,7 @@ Module: `Catalog`, `Orders` (gồm KDS và gọi số), `Payments`, `Shifts`, `R
 3. Gửi lại cùng mã thì server trả đơn đã có. Cùng mã nhưng khác nội dung thì báo lỗi.
 4. Quá 3 giây không có phản hồi thì coi là offline: in phiếu, xếp hàng, tự gửi lại.
 5. Số gọi do máy cấp nên phiếu giấy và KDS luôn cùng số, kể cả khi server đã nhận đơn mà phản hồi bị mất.
-6. Server không từ chối đơn offline đã thu tiền. Đơn có vấn đề thì đánh dấu để xem lại.
+6. Server không từ chối đơn offline đã thu tiền, hay đơn khách đã chuyển khoản (QD-26). Đơn có vấn đề thì đánh dấu để xem lại.
 
 ## Realtime
 

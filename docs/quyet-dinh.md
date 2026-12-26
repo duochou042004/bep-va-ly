@@ -29,3 +29,6 @@ Mục [Chốt] trong brief chỉ chủ dự án được đổi.
 | QD-22 | Docker hoặc Podman, máy có cái nào dùng cái đó | Dự án có thể chuyển máy | Ép một loại | Chốt 26/12/2026 |
 | QD-23 | Trò chuyện và prompt mở phiên sau bằng tiếng Anh. Tài liệu và giao diện tiếng Việt, tên trong code tiếng Anh | Chủ dự án chọn | – | Chốt 26/12/2026 |
 | QD-24 | Mỗi tác vụ do một agent có context riêng đánh giá, tự chạy kiểm tra | Người viết code khó thấy lỗi của mình | Tự đánh giá | Chốt 26/12/2026 |
+| QD-25 | Đơn tiền mặt hoàn bằng tiền mặt. Đơn VietQR hoàn bằng tiền mặt hoặc chuyển khoản, có lưu cách hoàn | Hoàn tiền mặt làm két vơi đi, không lưu thì đóng ca bị lệch | Luôn hoàn theo cách đã trả | Claude quyết ở NM-2 |
+| QD-26 | Khách đã chuyển khoản thì server vẫn nhận đơn khi món vừa hết hoặc vừa đổi giá, và đánh dấu | Tiền đã vào tài khoản, từ chối thì mất dấu khoản tiền. Cùng nguyên tắc với đơn offline | Từ chối như đơn tiền mặt | Claude quyết ở NM-2 |
+| QD-27 | Nhân viên được báo tạm hết và bán lại trên POS, không ẩn món hay sửa giá | Người đứng quầy biết hết món trước, chủ không phải lúc nào cũng có mặt | Chỉ chủ, trong trang quản lý | Claude quyết ở NM-2 |

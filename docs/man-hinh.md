@@ -1,6 +1,7 @@
 # Màn hình và chuẩn giao diện
 
-> Mức phác. NM-2 làm bản bấm thử được để chủ dự án duyệt luồng thao tác.
+> Bản bấm thử: mở [spikes/phac-nm-2/index.html](../spikes/phac-nm-2/index.html) bằng trình duyệt, không cần cài gì. Bản phác dùng một lần, không chép sang code sản phẩm.
+> Tự kiểm: `google-chrome --headless --virtual-time-budget=90000 --dump-dom "file://$PWD/spikes/phac-nm-2/index.html#tu-kiem" | grep -E "ĐẠT|HỎNG|TỔNG"`, mong đợi `0 hỏng`.
 
 ## POS quầy
 
@@ -11,15 +12,29 @@ Bố cục (ngang)
 │ │Cà phê   │ │Bạc xỉu  │ │Cà phê   │   │   Ít đường   [-]1[+]│
 │ │sữa đá   │ │     32k │ │đen  25k │   │ Bạc xỉu  M   [-]1[+]│
 │ │     29k │ └─────────┘ └─────────┘   │                     │
-│ └─────────┘ ┌─ TẠM HẾT ┐              │ Giảm giá   Ghi chú  │
+│ └─────────┘ ┌─ TẠM HẾT ┐              │ Giảm giá   Tổng 61k │
 ├─ Tùy chọn: Cà phê sữa đá ─────────────┤                     │
 │ Size [M] L   Đường [Ít] Vừa Nhiều     │ ┌─────────────────┐ │
-│ Đá   Ít [Vừa]  Topping +Trân châu 5k  │ │ THU TIỀN    61k │ │
-└ ● Có mạng · Ca: Lan · 0 chờ đồng bộ ──┴─┴─────────────────┴─┘
+│ Đá  Ít [Vừa]  +Trân châu 5k   Ghi chú │ │ THU TIỀN    61k │ │
+└ Có mạng    Ca của Lan    [Báo hết món] [Đơn hôm nay] [Đóng ca] ┘
 ```
 **Luồng điển hình, 5 chạm:** Cà phê sữa đá → Ít đường → Bạc xỉu → Thu tiền → Đủ tiền.
 - Chạm món là thêm ngay với lựa chọn mặc định.
 - Bảng tùy chọn nằm cạnh, không che menu và không cần đóng.
+- Chạm tờ tiền khách đưa là thu luôn. Số tiền thối hiện to ở khung đơn cho tới khi chạm món của đơn kế tiếp, không có nút "Đơn mới".
+- Dòng đơn và phiếu chỉ ghi tùy chọn khác mặc định.
+
+**Luồng ít gặp hơn** (điều kiện ở [đặc tả](dac-ta.md), mục "Trường hợp khó"):
+
+| Việc | Các bước chạm |
+|---|---|
+| Trả VietQR | Thu tiền → VietQR → Đã nhận tiền |
+| Hủy hoặc hoàn | Đơn hôm nay → đơn → lý do → (đơn VietQR: chọn cách hoàn) → Hủy đơn và hoàn |
+| Báo hết món | Báo hết món → chạm món → Xong. Chạm lần nữa để bán lại |
+| Đóng ca | Đóng ca → gõ số đếm được → ghi lý do nếu lệch → Đóng ca |
+| Mất mạng | Bán tiếp như thường, thu tiền mặt. Thanh dưới báo số đơn chờ đồng bộ |
+
+Bản phác chưa vẽ: nộp/rút két, đăng nhập PIN, in phiếu.
 
 ## KDS
 
