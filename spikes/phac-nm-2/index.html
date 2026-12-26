@@ -44,7 +44,7 @@ button.danger{border-color:var(--red);color:var(--red)}
 .ticket header{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0 6px;border-bottom:2px dashed var(--line)}
 .no{font-size:34px;font-weight:800}
 .lines{flex:1;overflow:auto;min-height:0}
-.line{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:5px 0}
+.line{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:5px 0}
 .line.sel{background:var(--tint)}.line.bad{background:#fbe4e1}
 .line>.nm{flex:1;min-width:0;border:0;background:none;text-align:left;padding:2px 6px;font-weight:500;font-size:17px;overflow-wrap:anywhere}
 .nm b{display:block;font-weight:700}.nm small{font-size:15px;color:var(--soft);display:block}.nm em{font-style:normal;color:var(--red);font-weight:700;font-size:15px;display:block}
@@ -191,7 +191,7 @@ function finish(tendered) {
 }
 function setOnline(on) {
   S.online = on; S.dropNext = false;
-  if (!on) return;
+  if (!on) { if (S.view === "soldout") go("menu"); return; }
   const n = pending();
   // Đơn đã in phiếu offline vào thẳng "Hoàn tất", không lên KDS (QD-20)
   S.orders.forEach((o) => { if (o.pending) { o.pending = false; o.status = "done"; } });
@@ -221,10 +221,10 @@ const ACT = {
   minus(v) {
     const l = S.cart[v];
     if (l.qty > 1) return l.qty--;
-    S.cart.splice(v, 1); S.sel = -1;
+    S.cart.splice(v, 1); S.sel = -1; if (!S.cart.length) S.discount = 0;
     S.toast = { text: `Đã bỏ ${l.name}`, line: l, at: +v };
   },
-  restore: () => { S.cart.splice(S.toast.at, 0, S.toast.line); S.toast = null; },
+  restore: () => { S.cart.splice(S.toast.at, 0, S.toast.line); S.sel = S.toast.at; S.toast = null; },
   open(v) { go(v); S.toast = null; if (v === "pay") { S.method = "cash"; lock.pos = Date.now() + 350; } S.note = v === "note" ? S.cart[S.sel].note : ""; },
   back: () => { go("menu"); lock.pos = Date.now() + 350; },
   method: (v) => { S.method = v; S.typed = ""; },
@@ -290,7 +290,7 @@ function menuView() {
 }
 function payView() {
   const t = total(), bills = [50000, 100000, 200000, 500000].filter((b) => b > t).slice(0, 3);
-  return `<div class="panel"><div class="row">${btn("method", "cash", "Tiền mặt", S.method === "cash" ? "on" : "")}${btn("method", "qr", S.online ? "VietQR" : "VietQR, chờ có mạng", S.method === "qr" ? "on" : "", !S.online && S.method !== "qr")}</div>
+  return `<div class="panel"><div class="row">${btn("method", "cash", "Tiền mặt", S.method === "cash" ? "on" : "", S.sending)}${btn("method", "qr", S.online ? "VietQR" : "VietQR, chờ có mạng", S.method === "qr" ? "on" : "", S.sending || (!S.online && S.method !== "qr"))}</div>
   ${S.sending ? `<h2 role="status">Đang gửi đơn…</h2><p>Quá 3 giây không có phản hồi thì máy tự in phiếu và bán tiếp như khi mất mạng.</p>`
   : S.method === "cash" ? `<div class="two"><div><p>Cần thu</p><p class="big">${vnd(t)}</p>${btn("exact", "", "Đủ tiền", "main wide")}<p>Khách đưa</p><div class="bills">${bills.map((b) => btn("give", b, vnd(b))).join("")}</div></div>
     <div><p>Số khác</p>${typed()}${pad()}${btn("cashin", "", +S.typed > t ? `Thu, thối ${vnd(S.typed - t)}` : "Thu số này", "", S.typed === "")}${err()}</div></div>`

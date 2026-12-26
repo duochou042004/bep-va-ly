@@ -6,7 +6,7 @@
 |---|---|
 | Tổ chức | `tenants` (mốc thuế), `stores` (múi giờ, giờ chốt, ngưỡng, tài khoản nhận tiền), `devices` (chữ cái số gọi), `staff` |
 | Menu | `categories`, `products`, `variants`, `modifier_groups`, `modifiers`, `product_modifier_groups` |
-| Bán hàng | `orders`: duy nhất theo (`store_id`, `business_date`, `call_number`). `order_items` lưu tên, giá và giờ làm xong. `order_item_modifiers` |
+| Bán hàng | `orders`: duy nhất theo (`store_id`, `business_date`, `call_number`), trừ đơn offline bị đánh dấu trùng số (BH-7e). `order_items` lưu tên, giá và giờ làm xong. `order_item_modifiers` |
 | Tiền | `payments`, `refunds` (duy nhất theo khoản tiền), `shifts` (một ca mở mỗi quán), `cash_movements` |
 | Hệ thống | `audit_logs` (chỉ thêm), `data_protection_keys` |
 

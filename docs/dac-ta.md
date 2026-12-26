@@ -105,7 +105,7 @@ Số phải có = tiền đầu ca + thu tiền mặt − hoàn tiền mặt + n
 | OF-1d | Đã bấm thu tiền, quá 3 giây không có phản hồi | Đơn được coi là bán offline: in phiếu, vào hàng đợi, giữ nguyên mã đơn và số gọi. Nhân viên bán đơn kế tiếp được ngay |
 | OF-1e | Server báo lỗi rõ ràng (giá đổi, món hết) | Không coi là mất mạng, không vào hàng đợi, không in phiếu |
 | OF-2a | Có mạng lại | Tự gửi, không cần bấm. Đơn giữ giờ bán, ca và ngày kinh doanh lúc bán |
-| OF-2b | Server đã nhận đơn nhưng POS mất phản hồi và đã in phiếu | Sau khi gửi lại vẫn chỉ có một đơn, một khoản tiền, và đơn không còn trên KDS. Cách làm thiết kế ở NM-3 |
+| OF-2b | Server đã nhận đơn nhưng POS mất phản hồi và đã in phiếu | POS gửi lại kèm dấu "đã in phiếu". Vẫn chỉ có một đơn, một khoản tiền. Đơn còn "Đang làm" thì thành "Hoàn tất" và rời KDS, trạng thái khác thì giữ nguyên. Cách tránh pha hai lần trước lúc gửi lại thiết kế ở NM-3 |
 | OF-2c | Một đơn trong hàng đợi bị server báo lỗi | Các đơn sau vẫn được gửi. Đơn lỗi ở lại hàng đợi và hiện trên POS, không tự biến mất |
 | OF-2d | Mất mạng lại giữa lúc đang đồng bộ | Đơn đã lên không gửi thành đơn thứ hai, đơn chưa lên còn nguyên |
 | OF-4a | Mất mạng khi mã QR đang hiện, chưa bấm xác nhận | Khóa nút xác nhận, giữ giỏ và số gọi. Khách chưa chuyển thì đổi sang tiền mặt. Khách đã chuyển thì chờ có mạng rồi xác nhận |
@@ -117,10 +117,10 @@ Số phải có = tiền đầu ca + thu tiền mặt − hoàn tiền mặt + n
 | Mã | Khi | Thì |
 |---|---|---|
 | BH-7a | Chạm đúp nút thu tiền hoặc nút xác nhận | Một đơn, một khoản tiền, một phiếu. Chạm thứ hai không thêm món vào đơn kế tiếp |
-| BH-7b | Gửi lại cùng mã, cùng nội dung, kể cả sau khi đơn đã xong hoặc đã hủy | Server trả đơn đang có với trạng thái hiện tại, không tạo và không đổi gì |
+| BH-7b | Gửi lại cùng mã, cùng nội dung, kể cả sau khi đơn đã xong hoặc đã hủy | Server trả đơn đang có với trạng thái hiện tại, không tạo và không đổi gì. Ngoại lệ duy nhất là OF-2b |
 | BH-7c | Cùng mã nhưng khác món, số lượng, số tiền hoặc cách trả | Server trả `ORDER_CONFLICT`, đơn cũ giữ nguyên |
 | BH-7d | Hai đơn khác mã nhưng giống hệt món | Là hai đơn thật, nhận cả hai |
-| BH-7e | Hai đơn khác mã nhưng trùng số gọi trong cùng ngày | Server trả `CALL_NUMBER_TAKEN`, không ghi đè. Đơn online được cấp số mới trước khi in phiếu |
+| BH-7e | Hai đơn khác mã nhưng trùng số gọi trong cùng ngày | Không đơn nào bị ghi đè. Đơn online: server trả `CALL_NUMBER_TAKEN`, POS cấp số mới trước khi in phiếu. Đơn offline đã thu tiền: server vẫn nhận, giữ số đã in trên phiếu và đánh dấu để xem lại |
 
 ## Điểm brief chưa nói rõ
 

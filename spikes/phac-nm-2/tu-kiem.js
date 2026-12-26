@@ -1,4 +1,4 @@
-// Tự kiểm luồng bấm của bản phác: google-chrome --headless --virtual-time-budget=20000 --dump-dom "file://$PWD/index.html#tu-kiem" | grep -A40 'id="kq"'
+// Tự kiểm luồng bấm của bản phác. Lệnh chạy ở docs/man-hinh.md
 (async () => {
   const out = [], ok = (name, pass) => out.push(`${pass ? "ĐẠT" : "HỎNG"} ${name}`), wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const tap = async (scr, text) => {
@@ -31,12 +31,18 @@
   await tap("pos", "−"); ok("BH-8b bỏ món thì thu được", !document.querySelector("#pos .pay").disabled);
   await tap("pos", "Hoàn tác"); ok("xóa món hoàn tác được", S.cart.length === 2);
 
+  start(); await tap("pos", "Bạc xỉu"); await tap("pos", "Giảm giá"); await tap("pos", "20.000"); await tap("pos", "−"); await tap("pos", "Bạc xỉu");
+  ok("bỏ hết món thì giảm giá không sót sang đơn sau", total() === 32000);
+  await tap("pos", "Cà phê đen"); await tap("pos", "−"); await tap("pos", "Hoàn tác"); ok("hoàn tác thì chọn lại đúng dòng vừa trả", S.cart[S.sel].name === "Bạc xỉu");
+  await tap("pos", "Báo hết món"); ACT.net(); render(); ok("OF-4c mất mạng thì thoát chế độ báo hết", S.view === "menu");
+
   start(); await tap("pos", "Đá xay"); await tap("pos", "Sinh tố");
   ok("BH-1 thiếu tùy chọn bắt buộc thì chặn", document.querySelector("#pos .pay").disabled);
   await tap("pos", "Xoài"); ok("BH-1 chọn đủ thì thu được", !document.querySelector("#pos .pay").disabled);
 
   start(); await tap("pos", "Bạc xỉu"); ACT.drop(); render(); await tap("pos", "Thu tiền"); await tap("pos", "100.000");
-  ok("OF-1d đang chờ phản hồi", S.sending && S.orders.length === 5); await wait(3200);
+  ok("OF-1d đang chờ phản hồi", S.sending && S.orders.length === 5); await tap("pos", "VietQR"); await wait(3200);
+  ok("đổi cách trả khi đang gửi không làm sai khoản tiền", last().method === "cash");
   ok("OF-1d quá 3 giây thì bán offline, thối đúng", last().pending && S.result.change === 68000 && !S.online && !text("kds").includes("A08"));
   await tap("pos", "Bạc xỉu"); await tap("pos", "Thu tiền"); ok("OF-4 VietQR bị khóa", [...document.querySelectorAll("#pos button")].find((b) => b.textContent.includes("VietQR")).disabled);
   await tap("pos", "Đủ tiền"); await tap("pos", "Đóng ca"); ok("CA-3a chặn đóng ca, hiện số đơn", text("pos").includes("còn 2 đơn chưa đồng bộ") && document.querySelector("#pos .panel .main").disabled);

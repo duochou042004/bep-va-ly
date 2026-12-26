@@ -16,6 +16,7 @@ Module: `Catalog`, `Orders` (gồm KDS và gọi số), `Payments`, `Shifts`, `R
 | (mới, đã trả tiền) | Đang làm | POS |
 | (mới, đã trả tiền, đã in phiếu offline) | Hoàn tất | Đồng bộ đơn offline (QD-20) |
 | Đang làm | Sẵn sàng | KDS |
+| Đang làm | Hoàn tất | Đồng bộ lại đơn server đã nhận mà POS đã in phiếu offline (OF-2b) |
 | Sẵn sàng | Đang làm | KDS hoàn tác |
 | Sẵn sàng | Hoàn tất | Tự động theo giờ |
 | Đang làm, Sẵn sàng | Đã hủy | Người có quyền, kèm lý do và hoàn tiền |
