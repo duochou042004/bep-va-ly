@@ -1,6 +1,7 @@
 # Màn hình và chuẩn giao diện
 
-> Mức phác. NM-2 làm bản bấm thử được để chủ dự án duyệt luồng thao tác.
+> Bản bấm thử: mở [spikes/phac-nm-2/index.html](../spikes/phac-nm-2/index.html) bằng trình duyệt, không cần cài gì. Chủ dự án đã đồng ý luồng thao tác (QD-28). Bản phác dùng một lần, không chép sang code sản phẩm, và không phải mẫu về phần nhìn.
+> Tự kiểm: `google-chrome --headless --virtual-time-budget=90000 --dump-dom "file://$PWD/spikes/phac-nm-2/index.html#tu-kiem" | grep -E "ĐẠT|HỎNG|TỔNG"`, mong đợi `0 hỏng`.
 
 ## POS quầy
 
@@ -11,15 +12,29 @@ Bố cục (ngang)
 │ │Cà phê   │ │Bạc xỉu  │ │Cà phê   │   │   Ít đường   [-]1[+]│
 │ │sữa đá   │ │     32k │ │đen  25k │   │ Bạc xỉu  M   [-]1[+]│
 │ │     29k │ └─────────┘ └─────────┘   │                     │
-│ └─────────┘ ┌─ TẠM HẾT ┐              │ Giảm giá   Ghi chú  │
+│ └─────────┘ ┌─ TẠM HẾT ┐              │ Giảm giá   Tổng 61k │
 ├─ Tùy chọn: Cà phê sữa đá ─────────────┤                     │
 │ Size [M] L   Đường [Ít] Vừa Nhiều     │ ┌─────────────────┐ │
-│ Đá   Ít [Vừa]  Topping +Trân châu 5k  │ │ THU TIỀN    61k │ │
-└ ● Có mạng · Ca: Lan · 0 chờ đồng bộ ──┴─┴─────────────────┴─┘
+│ Đá  Ít [Vừa]  +Trân châu 5k   Ghi chú │ │ THU TIỀN    61k │ │
+└ Có mạng    Ca của Lan    [Báo hết món] [Đơn hôm nay] [Đóng ca] ┘
 ```
 **Luồng điển hình, 5 chạm:** Cà phê sữa đá → Ít đường → Bạc xỉu → Thu tiền → Đủ tiền.
 - Chạm món là thêm ngay với lựa chọn mặc định.
 - Bảng tùy chọn nằm cạnh, không che menu và không cần đóng.
+- Chạm tờ tiền khách đưa là thu luôn. Số tiền thối hiện to ở khung đơn cho tới khi chạm món của đơn kế tiếp, không có nút "Đơn mới".
+- Dòng đơn và phiếu chỉ ghi tùy chọn khác mặc định.
+
+**Luồng ít gặp hơn** (điều kiện ở [đặc tả](dac-ta.md), mục "Trường hợp khó"):
+
+| Việc | Các bước chạm |
+|---|---|
+| Trả VietQR | Thu tiền → VietQR → Đã nhận tiền |
+| Hủy hoặc hoàn | Đơn hôm nay → đơn → lý do → (đơn VietQR: chọn cách hoàn) → Hủy đơn và hoàn |
+| Báo hết món | Báo hết món → chạm món → Xong. Chạm lần nữa để bán lại |
+| Đóng ca | Đóng ca → gõ số đếm được → ghi lý do nếu lệch → Đóng ca |
+| Mất mạng | Bán tiếp như thường, thu tiền mặt. Thanh dưới báo số đơn chờ đồng bộ |
+
+Bản phác chưa vẽ: nộp/rút két, đăng nhập PIN, in phiếu.
 
 ## KDS
 
@@ -55,3 +70,14 @@ TV
 | Tiếng Việt dài | Dữ liệu mẫu có tên món 60 ký tự và ghi chú 200 ký tự. Xuống dòng, không tràn, không cắt mất giá |
 | Kích thước thử | POS 1366×768 và 1920×1080, KDS 1280×800, TV 1920×1080, quản trị 390×844 (giả định, chưa mua thiết bị). Thử lại trên máy thật khi có |
 | Phong cách | Lấy ý từ phiếu order giấy: nền sáng ấm, chữ đậm, một màu nhấn, font Be Vietnam Pro lưu trong repo. Không dùng lưới thẻ số liệu kiểu dashboard |
+
+## Làm phần nhìn cho giao diện thật
+
+Áp dụng từ T-003 (QD-29). Luồng thao tác giữ như bản phác, phần nhìn thiết kế lại.
+
+1. `ibelick/create-design-md`: chốt màu, chữ, khoảng cách trước khi viết màn hình đầu tiên.
+2. `ibelick/baseline-ui`: theo khi viết từng màn hình.
+3. `ibelick/improve-ui` và `ibelick/fixing-accessibility`: rà lại trước khi gọi agent `danh-gia`.
+4. Gửi ảnh màn hình cho chủ dự án xem phần nhìn ở T-003.
+
+Skill nói khác tài liệu của dự án thì theo tài liệu của dự án. Ví dụ đã biết ở `baseline-ui`: hộp thoại hỏi lại khi xóa (ở đây dùng hoàn tác), cắt bớt chữ dài (ở đây phải xuống dòng), bắt dùng Tailwind (chưa có quyết định, NM-4 chọn).
