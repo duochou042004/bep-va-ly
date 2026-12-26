@@ -9,12 +9,13 @@ Hệ thống bán hàng cho một quán cà phê nhỏ: quầy, màn hình pha c
 Cần có: Git, Node, pnpm, .NET 10 SDK, Docker hoặc Podman, `gh`, `glab`, `gitleaks`.
 
 ```bash
+gh auth login   # bỏ qua nếu đã đăng nhập
 git clone https://github.com/duochou042004/bep-va-ly.git
 cd bep-va-ly
 sh scripts/setup-clone.sh
 ```
 
-Lệnh cuối bật hook Git, thêm remote GitLab và báo công cụ còn thiếu. Cách dựng ứng dụng sẽ được thêm ở NM-4.
+Lệnh cuối bật hook Git, đặt email commit noreply cho riêng repo này, thêm remote GitLab và báo công cụ còn thiếu. Cách dựng ứng dụng sẽ được thêm ở NM-4.
 
 ## Tài liệu
 

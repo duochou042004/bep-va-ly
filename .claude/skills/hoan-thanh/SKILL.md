@@ -20,6 +20,6 @@ description: Hoàn thành một tác vụ của dự án Bếp & Ly, gồm kiể
    ## Chưa kiểm chứng
    ```
 5. Đổi trạng thái thành `xong`. Commit, push, mở PR vào `develop` theo mẫu.
-6. CI xanh (khi đã có CI) thì `gh pr merge --merge --delete-branch`. Không squash.
+6. CI xanh (khi đã có CI) thì `gh pr merge --merge --delete-branch --author-email "$(git config user.email)"`. Không squash. Cần `--author-email` vì hook không chạy cho merge commit do GitHub tạo.
 7. `git switch develop && git pull`, rồi `sh scripts/sync-gitlab.sh`.
 8. Đo context. Con số đi vào bằng chứng ở commit kế tiếp. Từ 250K thì chuyển sang skill `ban-giao`.
