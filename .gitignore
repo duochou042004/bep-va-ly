@@ -1,0 +1,25 @@
+# secret va cau hinh may
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+.claude/settings.local.json
+
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+
+# Node / Astro
+node_modules/
+dist/
+.astro/
+playwright-report/
+test-results/
+
+# log va file tam cua kiem tra
+.tmp/
+*.log
+.DS_Store
