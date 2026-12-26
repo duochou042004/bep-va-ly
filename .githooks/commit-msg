@@ -1,0 +1,4 @@
+#!/bin/sh
+# Commit "wip" được bỏ qua kiểm tra tài liệu, để luôn cất được việc dở. Quét secret vẫn chạy ở pre-commit.
+head -n 1 "$1" | grep -qE '^wip(\(|:|!)' && exit 0
+exec node scripts/check-docs.mjs

@@ -1,9 +1,17 @@
 #!/bin/sh
-# Bật bằng scripts/setup-clone.sh
-set -e
+# Bật bằng scripts/setup-clone.sh. Kiểm tra tài liệu nằm ở commit-msg.
 if ! command -v gitleaks >/dev/null 2>&1; then
   echo "Thiếu gitleaks, không quét được secret. Cài rồi commit lại." >&2
   exit 1
 fi
-gitleaks git --pre-commit --staged --redact --no-banner --log-level error
-node scripts/check-docs.mjs
+for v in GIT_AUTHOR_IDENT GIT_COMMITTER_IDENT; do
+  case "$(git var $v)" in
+    *"@users.noreply.github.com>"*) ;;
+    *) echo "Repo công khai: email commit phải là noreply của GitHub. Chạy: sh scripts/setup-clone.sh" >&2
+       exit 1 ;;
+  esac
+done
+if ! gitleaks git --pre-commit --staged --redact --no-banner --log-level error -v; then
+  echo "Có secret trong phần đã stage, xem file và dòng ở trên. Bỏ nó ra rồi commit lại." >&2
+  exit 1
+fi

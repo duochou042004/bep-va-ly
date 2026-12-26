@@ -102,7 +102,17 @@ for (const m of yeuCau.keys()) if (!daDung.has(m)) loi.push(`Yêu cầu ${m} ch�
 
 // 5. Chỉ khi bàn giao: mọi thứ phải lấy được từ máy khác
 if (process.argv.includes("--handoff")) {
-  if (git("status", "--porcelain") !== "") loi.push("Còn file chưa commit");
+  if (git("fetch", "origin", "--prune", "--quiet") === null) loi.push("Không fetch được origin, chưa kiểm tra được bàn giao");
+  for (const l of (git("worktree", "list", "--porcelain") ?? "").split("\n")) {
+    if (!l.startsWith("worktree ")) continue;
+    const w = l.slice(9);
+    if (git("-C", w, "status", "--porcelain") !== "") loi.push(`Còn file chưa commit trong ${w}`);
+  }
+  if (git("diff", "--quiet", "refs/remotes/origin/develop", "--", "docs/ban-giao") === null)
+    loi.push("Bản bàn giao chưa có trên origin/develop");
+  for (const n of (git("for-each-ref", "--format=%(refname:lstrip=3)", "--no-merged=refs/remotes/origin/develop",
+    "refs/remotes/origin/task", "refs/remotes/origin/hotfix") ?? "").split("\n").filter(Boolean))
+    if (!handoff.includes(`\`${n}\``)) loi.push(`Nhánh ${n} chưa merge mà HANDOFF không nhắc tới`);
   if (git("stash", "list")) loi.push("Còn thay đổi trong stash");
   if (git("rev-list", "--count", "HEAD", "--not", "--remotes=origin") !== "0") loi.push("HEAD có commit chưa push");
   const nhanh = (git("for-each-ref", "--format=%(refname:short)", "refs/heads") ?? "").split("\n").filter(Boolean);
