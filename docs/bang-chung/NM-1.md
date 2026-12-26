@@ -2,7 +2,7 @@
 - Commit: 7ac4a58
 - Thời điểm: 2026-12-26 23:54 (+07:00)
 - Đánh giá: ĐẠT (vòng 2, và đánh giá lại phần sửa thêm)
-- Context sau merge: chờ ghi
+- Context sau merge: 321.681 token (đo bằng `get_usage`)
 
 ## Lệnh và kết quả
 | Lệnh | Kết quả |
