@@ -12,7 +12,7 @@
     "dev:web": "pnpm --filter web dev",
     "check": "node scripts/with-db.mjs pnpm run --sequential \"/^check:/\"",
     "check:docs": "node scripts/check-docs.mjs",
-    "check:lint": "biome ci",
+    "check:lint": "biome ci --error-on-warnings",
     "check:types": "tsc && pnpm --filter web types",
     "check:dotnet": "dotnet restore --locked-mode && dotnet format --no-restore --verify-no-changes && dotnet build --no-restore",
     "check:test": "dotnet test --no-build && pnpm --filter web test",
