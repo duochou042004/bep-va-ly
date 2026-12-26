@@ -5,7 +5,7 @@ Talk to me in English. Write docs and UI in Vietnamese, and code names in Englis
 READ IN ORDER
 1. CLAUDE.md
 2. docs/ban-giao/HANDOFF.md
-3. The NM-3 row in docs/backlog.md
+3. The NM-4 row in docs/backlog.md
 Open other documents only when you need them; CLAUDE.md lists what is where.
 
 CHECK BEFORE CHANGING ANYTHING
@@ -15,19 +15,20 @@ CHECK BEFORE CHANGING ANYTHING
 - If reality differs from the handoff, trust reality, tell me what differs, and stop if work could be lost.
 
 NEXT TASK
-NM-3: architecture, data model and API contract.
-Start by creating branch task/nm-3-kien-truc from develop. Then:
-1. Extend docs/du-lieu-api.md: columns, types, keys, constraints, indexes, tenant and store separation, endpoints, error codes, realtime events, and a table mapping every requirement in docs/dac-ta.md to its tables and endpoints. Describe the sample data set.
-2. Extend docs/kien-truc.md: component and module boundaries, and the data flow of one order from tap to completed.
-3. Design the case where the server saved an order but the POS lost the reply and already printed the ticket, so the drink is not made twice (QD-20, OF-2b). Also check BH-7e, BH-8d, HT-2c, CA-2e, CA-3b and OF-1b against the model.
-Done when: every requirement has a table and an API that serve it with no extra table needed, the lost-reply case has a design, and the evaluator agent passes the task.
+NM-4: repo skeleton that runs.
+Start by creating branch task/nm-4-khung-repo from develop. Then:
+1. Lay out the folders from section 7.7 of the brief in docs/nguon/, using the versions pinned in docs/kien-truc.md. Check official docs before choosing syntax, and commit lock files.
+2. Connect the parts: an Astro + React page calls the .NET API, the API reads PostgreSQL from compose.yaml, and SignalR delivers one test message to the page.
+3. One command to start the dev environment, one command to run all checks (format, lint, types, tests). Include one small real test of each kind, using real PostgreSQL (QD-09).
+4. Update README.md from bare machine to running app, and add .env.example. Decide on Tailwind or plain CSS and log it.
+Done when: a fresh clone runs by following README exactly, there are no business features, and the evaluator agent passes the task.
 
 UNFINISHED / RISKS
-- No unfinished code. NM-1 and NM-2 are merged.
-- I approved the tap flow (QD-28), not the look. Real screens follow QD-29 from T-003. The sketch in spikes/ is throwaway.
+- No unfinished code. NM-1, NM-2 and NM-3 are merged.
+- Business tables start at T-001, not now. Until then the SQL in docs/du-lieu-api.md is the source of truth.
+- QD-30 (kitchen screen waits for the POS to confirm an order) is designed but not tested with real code.
 - There is no CI until NM-5, so run the checks yourself before merging.
-- Cloudflare Containers may not suit us (QD-21). It gets tested in NM-6.
-- The invoice and tax rules still need an accountant to confirm them.
+- Cloudflare Containers may not suit us (QD-21). It gets tested in NM-6, so keep the API free of Cloudflare-only code.
 
 DO NOT
 - Build product features before NM-8 is done, or anything without a requirement or decision code.
