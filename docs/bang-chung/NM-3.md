@@ -2,7 +2,7 @@
 - Commit: fea694f
 - Thời điểm: 2026-12-27 00:32 (+07:00)
 - Đánh giá: ĐẠT (vòng 2)
-- Context sau merge: chờ ghi
+- Context sau merge: 233.602 token (đo bằng `get_usage`)
 
 ## Lệnh và kết quả
 | Lệnh | Kết quả |
