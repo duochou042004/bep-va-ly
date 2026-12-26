@@ -1,0 +1,57 @@
+# Màn hình và chuẩn giao diện
+
+> Mức phác. NM-2 làm bản bấm thử được để chủ dự án duyệt luồng thao tác.
+
+## POS quầy
+
+Bố cục (ngang)
+```
+┌ Cà phê │ Trà │ Đá xay │ Bánh ─────────┬─ ĐƠN A08 ───────────┐
+│ ┌─────────┐ ┌─────────┐ ┌─────────┐   │ Cà phê sữa đá  M    │
+│ │Cà phê   │ │Bạc xỉu  │ │Cà phê   │   │   Ít đường   [-]1[+]│
+│ │sữa đá   │ │     32k │ │đen  25k │   │ Bạc xỉu  M   [-]1[+]│
+│ │     29k │ └─────────┘ └─────────┘   │                     │
+│ └─────────┘ ┌─ TẠM HẾT ┐              │ Giảm giá   Ghi chú  │
+├─ Tùy chọn: Cà phê sữa đá ─────────────┤                     │
+│ Size [M] L   Đường [Ít] Vừa Nhiều     │ ┌─────────────────┐ │
+│ Đá   Ít [Vừa]  Topping +Trân châu 5k  │ │ THU TIỀN    61k │ │
+└ ● Có mạng · Ca: Lan · 0 chờ đồng bộ ──┴─┴─────────────────┴─┘
+```
+**Luồng điển hình, 5 chạm:** Cà phê sữa đá → Ít đường → Bạc xỉu → Thu tiền → Đủ tiền.
+- Chạm món là thêm ngay với lựa chọn mặc định.
+- Bảng tùy chọn nằm cạnh, không che menu và không cần đóng.
+
+## KDS
+
+Tablet ngang
+```
+┌ A05  11 phút ┐ ┌ A07   6 phút ┐ ┌ A08   1 phút ┐
+│ ĐỎ           │ │ VÀNG         │ │              │
+│ 2 Trà đào L  │ │ ☑ Bạc xỉu M  │ │ 1 Cà phê sữa │
+│   Ít đá      │ │ ☐ Cà phê đen │ │   Ít đường   │
+│ [ XONG ĐƠN ] │ │ [ XONG ĐƠN ] │ │ [ XONG ĐƠN ] │
+└──────────────┘ └──────────────┘ └──────────────┘
+  Vừa xong: A04  [Hoàn tác]
+```
+
+## Màn hình gọi số
+
+TV
+```
+┌──── ĐANG LÀM ────┬────── MỜI LẤY ──────┐
+│  A05  A07  A08   │   A04      A06      │
+└──────────────────┴─────────────────────┘
+```
+
+## Chuẩn giao diện
+
+| Chủ đề | Chuẩn |
+|---|---|
+| POS | Đơn điển hình tối đa 6 chạm. Ô chạm từ 64px, cách nhau từ 8px. Nút hủy đặt xa nút thu tiền |
+| Chống bấm nhầm | Xóa món thì cho hoàn tác thay vì hỏi lại. Hủy và hoàn tiền luôn hỏi lý do. Chạm đúp không sinh hai đơn |
+| KDS | Tên món từ 28px, đọc ở khoảng 0,7 m. Số đơn từ 48px, đọc ở khoảng 1,1 m trên tablet 10 inch (tính theo quy tắc chiều cao chữ = khoảng cách / 200) |
+| TV | Số từ 160px, đọc ở khoảng 11 m trên TV 43 inch (tính theo quy tắc chiều cao chữ = khoảng cách / 200) |
+| Bốn trạng thái | Đang tải, lỗi, trống, mất mạng: mỗi màn hình có đủ, và có ảnh chụp trong bằng chứng |
+| Tiếng Việt dài | Dữ liệu mẫu có tên món 60 ký tự và ghi chú 200 ký tự. Xuống dòng, không tràn, không cắt mất giá |
+| Kích thước thử | POS 1366×768 và 1920×1080, KDS 1280×800, TV 1920×1080, quản trị 390×844 (giả định, chưa mua thiết bị). Thử lại trên máy thật khi có |
+| Phong cách | Lấy ý từ phiếu order giấy: nền sáng ấm, chữ đậm, một màu nhấn, font Be Vietnam Pro lưu trong repo. Không dùng lưới thẻ số liệu kiểu dashboard |
