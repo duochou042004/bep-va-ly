@@ -123,10 +123,10 @@ Mỗi đơn trong `outbox` ở một trong năm bước:
 | `sending` | Đã ghi, đang gửi | Có phản hồi → `confirming`. Lỗi rõ ràng → đơn tiền mặt thì bỏ khỏi hàng đợi, đưa lại giỏ, còn VietQR thì `failed` vì tiền đã nhận. Mất phản hồi → `printing` |
 | `printing` | Đã quyết định pha theo phiếu, đang in. **Chưa gửi lại** | Chương trình in báo thành công, hoặc nhân viên bấm "Đã báo pha chế" → `queued` với `ticketPrinted: true`. Nhân viên bấm "Chờ KDS" → `queued` với `ticketPrinted: false` |
 | `queued` | Chờ gửi lại, `soldOffline: true` | Có phản hồi → xong, hoặc `confirming` nếu `ticketPrinted: false`. Lỗi rõ ràng → `failed` |
-| `confirming` | Server đã có đơn, chờ gửi xác nhận cho KDS | Gửi được → xong |
+| `confirming` | Server đã có đơn, chờ gửi xác nhận cho KDS | Gửi được → xong. Mất phản hồi, 5xx, 401, 429 → gửi lại. Lỗi rõ ràng khác → xong, vì đơn đã nằm trên server |
 | `failed` | Server báo lỗi, hiện trên POS cho người xem | Bấm gửi lại → `queued` |
 
-- **Tải lại trang** (OF-1b): đơn đang `sending` gửi lại ngay với `soldOffline: true`, vì tiền đã thu nên server không được từ chối. Quá 3 giây không có phản hồi thì cũng sang `printing`. Đơn đang `printing` thì hỏi nhân viên phiếu đã ra chưa, vì máy không tự biết được.
+- **Tải lại trang** (OF-1b): đơn đang `sending` gửi lại ngay với `soldOffline: true`, vì tiền đã thu nên server không được từ chối. Quá 3 giây không có phản hồi thì cũng sang `printing`, nhưng nếu đơn đã thu quá 10 giây thì POS hỏi "Quầy pha đã làm A07 chưa?" **trước khi** in, vì quầy pha có thể đã bấm "Không có phiếu". Đã làm → `queued` với `ticketPrinted: true`, không in. Đơn đang `printing` thì hỏi nhân viên phiếu đã ra chưa, vì máy không tự biết được.
 - **Gửi lại** lần lượt theo giờ bán, từ trang POS, khi có mạng lại và mỗi 15 giây. Đơn lỗi không chặn đơn sau.
 - **Đơn chưa đồng bộ** (CA-3a) là `sending`, `printing`, `queued` và `failed`.
 - 401 và 429 khi gửi lại không phải lỗi của đơn: đơn ở nguyên `queued`, POS báo cần đăng ký lại máy hoặc chờ.
@@ -159,12 +159,15 @@ Màn hình gọi số vẫn hiện A07 ở "Đang làm" cho tới khi đồng b�
 |---|---|
 | Yêu cầu không tới server | Có phiếu dải đen. Đồng bộ sau vào thẳng "Hoàn tất" |
 | Phản hồi bị mất | Có phiếu dải đen, thẻ KDS không được pha |
+| Cả quán mất mạng ngay sau khi POS nhận phản hồi | POS đã in phiếu thường, không có dải đen, nên quầy pha vẫn biết đơn. Nút "Không có phiếu" làm thẻ sáng ngay trên KDS dù mất mạng, có mạng lại thì KDS gửi xác nhận |
 | Lời xác nhận bị mất | Không có phiếu. POS tự gửi lại, hoặc quầy pha bấm "Không có phiếu" |
 | POS tắt đột ngột sau khi gửi | Không có phiếu, quầy pha bấm nút. Mở lại, POS gửi lại, nhận đơn đang có rồi xác nhận |
 | Hết giờ chờ và máy in cũng hỏng | POS hiện nội dung phiếu trên màn hình. Nhân viên chọn "Đã báo pha chế" hoặc "Chờ KDS" |
 | Yêu cầu đầu tới server sau yêu cầu gửi lại | Đơn đã "Hoàn tất", server trả đơn đang có và không đổi gì (BH-7b) |
 
 **Rủi ro còn lại:** phiếu ra trễ hơn 10 giây, ví dụ kẹt giấy, và quầy pha đã bấm "Không có phiếu". POS giảm bớt bằng cách hỏi server trước khi in lại: gọi được và `confirmed_by` là `kds` thì không in nữa. Không gọi được thì chỉ còn số gọi giống nhau để người nhận ra. Đơn rơi vào ca này có cả `confirmed_by = 'kds'` và `offline_ticket_at`, nên đếm được bao nhiêu lần xảy ra.
+
+Xác nhận nhiều lần là vô hại: chỉ lần đầu trên đơn "Đang làm" được ghi, các lần sau và đơn ở trạng thái khác trả `200` mà không đổi gì.
 
 **Phương án đã loại** ở QD-30.
 

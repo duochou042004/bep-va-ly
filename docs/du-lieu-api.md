@@ -423,6 +423,7 @@ grant update (done_at) on order_items to bvl_app;
 | `POST /api/devices/pair` | Công khai | Đổi mã ghép lấy cookie thiết bị |
 | `GET /api/devices` | Chủ | Danh sách thiết bị |
 | `POST /api/devices` | Chủ | Tạo thiết bị, trả mã ghép 8 ký tự, hết hạn sau 10 phút |
+| `PUT /api/devices/{id}` | Chủ | `{name, printerAddress}` |
 | `POST /api/devices/{id}/revoke` | Chủ | Thu hồi. Máy còn đơn chưa đồng bộ thì phải đồng bộ trước |
 | `POST /api/session/pin` | Thiết bị | `{staffId, pin}`. Chỉ máy POS |
 | `POST /api/session/logout` | Thiết bị | Thoát người đang đăng nhập, thiết bị vẫn đăng ký |
@@ -587,7 +588,7 @@ Mọi yêu cầu trong [đặc tả](dac-ta.md) dùng được các bảng ở t
 | BC-1 | `payments`, `refunds`, `orders`, `shifts` | `GET /api/reports/revenue`, `GET /api/shifts` | Mục "Cách tính" |
 | BC-2 | `orders`, `order_items` | `GET /api/reports/products`, `GET /api/reports/hours` | Mục "Cách tính" |
 | BC-3 | `tenants`, `payments`, `refunds` | `GET /api/reports/tax-threshold`, `GET /api/store`, `PUT /api/store` | `tax_threshold`, `tax_warning_percents`, cộng theo `tenant_id` và năm |
-| IN-1 | `orders`, `order_items`, `order_item_modifiers`, `devices` | `GET /api/orders/{id}` | POS gửi nội dung cho chương trình in sau khi đơn đã được lưu |
+| IN-1 | `orders`, `order_items`, `order_item_modifiers`, `devices` | `GET /api/orders/{id}`, `PUT /api/devices/{id}` | POS gửi nội dung cho chương trình in sau khi đơn đã được lưu |
 | IN-2 | `stores`, `orders`, `payments` | `GET /api/orders/{id}` | Tên và địa chỉ quán từ `stores` |
 | IN-3 | `audit_logs` | `POST /api/drawer-openings` | `drawer_opened`, mã do POS cấp nên gửi lại không trùng |
 | TK-1 | `devices` | `POST /api/devices`, `POST /api/devices/pair`, `GET /api/devices`, `POST /api/devices/{id}/revoke` | `token_hash`. Không có cookie thiết bị thì từ chối trước khi xét PIN |
@@ -609,6 +610,7 @@ Nạp bằng một lệnh, chạy lại không nhân đôi, từ chối chạy �
 - 1 tenant, 1 quán, 2 người: Chủ và Lan (nhân viên).
 - 4 thiết bị: POS chữ `A`, POS chữ `B` (để thử hai máy), KDS, màn hình gọi số.
 - Tài khoản nhận tiền là số giả.
+- 1 ca đang mở, để T-002 đến T-005 bán được trước khi có màn hình mở ca (T-008).
 
 | Nhóm tùy chọn | Chọn | Tùy chọn (đậm là mặc định) |
 |---|---|---|

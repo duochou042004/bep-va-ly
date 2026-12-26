@@ -220,8 +220,13 @@ call check_fails('TK-4 sửa nhật ký', $$update audit_logs set amount = 1$$, 
 -- CH-1
 call check_fails('CH-1 món của A trong danh mục của B',
   $$insert into products (tenant_id, category_id, name) values (u(1), u(42), 'x')$$, 'foreign key');
-call check_fails('CH-1 khoản tiền của A vào ca của B',
+call check_fails('CH-1 ca của A ở quán của B',
   $$insert into shifts (id, tenant_id, store_id, opening_cash, opened_by, opened_device_id) values (u(79), u(1), u(12), 0, u(31), u(21))$$, 'foreign key');
+
+insert into shifts (id, tenant_id, store_id, opening_cash, opened_by, opened_device_id) values (u(80), u(2), u(12), 0, u(32), u(22));
+call check_fails('CH-1 rút két của A trong ca của B',
+  $$insert into cash_movements (id, tenant_id, store_id, shift_id, direction, amount, reason, staff_id, device_id)
+    values (uuidv7(), u(1), u(11), u(80), 'out', 1000, 'x', u(31), u(21))$$, 'cash_movements_tenant_id_store_id_shift_id_fkey');
 
 -- Ca
 call check_fails('CA-1 hai ca cùng mở',
