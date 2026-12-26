@@ -1,6 +1,6 @@
 # Màn hình và chuẩn giao diện
 
-> Bản bấm thử: mở [spikes/phac-nm-2/index.html](../spikes/phac-nm-2/index.html) bằng trình duyệt, không cần cài gì. Bản phác dùng một lần, không chép sang code sản phẩm.
+> Bản bấm thử: mở [spikes/phac-nm-2/index.html](../spikes/phac-nm-2/index.html) bằng trình duyệt, không cần cài gì. Chủ dự án đã đồng ý luồng thao tác (QD-28). Bản phác dùng một lần, không chép sang code sản phẩm, và không phải mẫu về phần nhìn.
 > Tự kiểm: `google-chrome --headless --virtual-time-budget=90000 --dump-dom "file://$PWD/spikes/phac-nm-2/index.html#tu-kiem" | grep -E "ĐẠT|HỎNG|TỔNG"`, mong đợi `0 hỏng`.
 
 ## POS quầy
@@ -70,3 +70,14 @@ TV
 | Tiếng Việt dài | Dữ liệu mẫu có tên món 60 ký tự và ghi chú 200 ký tự. Xuống dòng, không tràn, không cắt mất giá |
 | Kích thước thử | POS 1366×768 và 1920×1080, KDS 1280×800, TV 1920×1080, quản trị 390×844 (giả định, chưa mua thiết bị). Thử lại trên máy thật khi có |
 | Phong cách | Lấy ý từ phiếu order giấy: nền sáng ấm, chữ đậm, một màu nhấn, font Be Vietnam Pro lưu trong repo. Không dùng lưới thẻ số liệu kiểu dashboard |
+
+## Làm phần nhìn cho giao diện thật
+
+Áp dụng từ T-003 (QD-29). Luồng thao tác giữ như bản phác, phần nhìn thiết kế lại.
+
+1. `ibelick/create-design-md`: chốt màu, chữ, khoảng cách trước khi viết màn hình đầu tiên.
+2. `ibelick/baseline-ui`: theo khi viết từng màn hình.
+3. `ibelick/improve-ui` và `ibelick/fixing-accessibility`: rà lại trước khi gọi agent `danh-gia`.
+4. Gửi ảnh màn hình cho chủ dự án xem phần nhìn ở T-003.
+
+Skill nói khác tài liệu của dự án thì theo tài liệu của dự án. Ví dụ đã biết ở `baseline-ui`: hộp thoại hỏi lại khi xóa (ở đây dùng hoàn tác), cắt bớt chữ dài (ở đây phải xuống dòng), bắt dùng Tailwind (chưa có quyết định, NM-4 chọn).
