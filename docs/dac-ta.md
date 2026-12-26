@@ -105,7 +105,7 @@ Số phải có = tiền đầu ca + thu tiền mặt − hoàn tiền mặt + n
 | OF-1d | Đã bấm thu tiền, quá 3 giây không có phản hồi | Đơn được coi là bán offline: in phiếu, vào hàng đợi, giữ nguyên mã đơn và số gọi. Nhân viên bán đơn kế tiếp được ngay |
 | OF-1e | Server báo lỗi rõ ràng (giá đổi, món hết) | Không coi là mất mạng, không vào hàng đợi, không in phiếu |
 | OF-2a | Có mạng lại | Tự gửi, không cần bấm. Đơn giữ giờ bán, ca và ngày kinh doanh lúc bán |
-| OF-2b | Server đã nhận đơn nhưng POS mất phản hồi và đã in phiếu | POS gửi lại kèm dấu "đã in phiếu". Vẫn chỉ có một đơn, một khoản tiền. Đơn còn "Đang làm" thì thành "Hoàn tất" và rời KDS, trạng thái khác thì giữ nguyên. Cách tránh pha hai lần trước lúc gửi lại thiết kế ở NM-3 |
+| OF-2b | Server đã nhận đơn nhưng POS mất phản hồi và đã in phiếu | POS gửi lại kèm dấu "đã in phiếu". Vẫn chỉ có một đơn, một khoản tiền. Đơn còn "Đang làm" thì thành "Hoàn tất" và rời KDS, trạng thái khác thì giữ nguyên. Cách tránh pha hai lần trước lúc gửi lại ở QD-30 |
 | OF-2c | Một đơn trong hàng đợi bị server báo lỗi | Các đơn sau vẫn được gửi. Đơn lỗi ở lại hàng đợi và hiện trên POS, không tự biến mất |
 | OF-2d | Mất mạng lại giữa lúc đang đồng bộ | Đơn đã lên không gửi thành đơn thứ hai, đơn chưa lên còn nguyên |
 | OF-4a | Mất mạng khi mã QR đang hiện, chưa bấm xác nhận | Khóa nút xác nhận, giữ giỏ và số gọi. Khách chưa chuyển thì đổi sang tiền mặt. Khách đã chuyển thì chờ có mạng rồi xác nhận |

@@ -20,7 +20,7 @@ Code nằm ở `spikes/`, kết luận ghi vào [nhật ký quyết định](quy
 
 | Mã | Câu hỏi | Ngưỡng đạt |
 |---|---|---|
-| S1 | Bán offline rồi đồng bộ có mất hay trùng không? | 200 đơn, ngắt mạng ngẫu nhiên và mất phản hồi: đủ 200, trùng 0, số gọi không đổi |
+| S1 | Bán offline rồi đồng bộ có mất hay trùng không? | 200 đơn, ngắt mạng ngẫu nhiên và mất phản hồi: đủ 200, trùng 0, số gọi không đổi. Mỗi đơn chỉ có một đường pha: phiếu dải đen hoặc KDS được POS xác nhận (QD-30) |
 | S2 | Phiếu tiếng Việt có dấu đúng không? | Ảnh phiếu 80mm đủ dấu với tên dài. In giấy thật ghi "chưa kiểm chứng" |
 | S3 | Trang HTTPS gọi `localhost` được không? | Chrome cấp quyền một lần, còn hiệu lực sau khi mở lại, in được khi mất mạng |
 | S4 | Containers có đủ tốt không? Trần 10 USD, **hỏi trước khi tạo tài nguyên** | 10/10 lần khởi động nằm ở châu Á. Tạo đơn p95 dưới 300 ms từ mạng của quán. WebSocket giữ 4 giờ, tự nối lại dưới 10 giây |
