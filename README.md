@@ -36,7 +36,7 @@ pnpm exec playwright install chromium
 pnpm dev
 ```
 
-Mở http://127.0.0.1:4321, mong đợi hai dòng "Đã nối, <giờ>" và "Xin chào từ máy chủ". Sửa code là trang tự cập nhật. Dừng bằng Ctrl+C. PostgreSQL vẫn chạy nền, tắt bằng `docker compose stop`.
+Mở http://127.0.0.1:4321, mong đợi hai dòng "Đã nối, <giờ>" và "Xin chào từ máy chủ". Sửa code là trang tự cập nhật. Dừng bằng Ctrl+C, dòng "Failed" lúc dừng là bình thường. PostgreSQL vẫn chạy nền, tắt bằng `docker compose stop`.
 
 **4. Chạy mọi kiểm tra:**
 
@@ -50,8 +50,8 @@ Gồm tài liệu, định dạng, lint, kiểu, build và test. Chạy được
 
 | Dấu hiệu | Cách xử lý |
 |---|---|
-| Cổng đã có chương trình khác dùng | Đổi cổng trong `.env` |
-| Sai mật khẩu database sau khi sửa `.env` | Mật khẩu chỉ được ghi ở lần chạy đầu. `docker compose down -v` rồi chạy lại, **mất hết dữ liệu dev** |
+| Cổng đã có chương trình khác dùng | Đổi cổng trong `.env`. Riêng test đầu cuối dùng cổng 5081 và 4322 trong `playwright.config.ts`, nên mỗi lúc chỉ chạy một `pnpm check` |
+| Sai mật khẩu database sau khi sửa `.env` | Mật khẩu chỉ được ghi ở lần chạy đầu. `docker compose down -v` rồi chạy lại, **mất hết dữ liệu dev**, kể cả của clone và worktree khác trên máy, vì dùng chung một database |
 
 Dùng Podman thì thay `docker` bằng `podman` trong các lệnh trên.
 
