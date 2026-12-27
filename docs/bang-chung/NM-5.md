@@ -1,7 +1,7 @@
 # Bằng chứng NM-5
-- Commit: chờ ghi
-- Thời điểm: chờ ghi
-- Đánh giá: chờ
+- Commit: bea163a
+- Thời điểm: 2026-12-27 19:24 (+07:00)
+- Đánh giá: ĐẠT (vòng 1)
 - Context sau merge: chờ ghi
 
 ## Lệnh và kết quả
@@ -29,9 +29,15 @@ Tạo từ một clone không bật hook, để giống người quên chạy `s
 | gitleaks khi Git lỗi hoặc secret nằm trong phần sửa tay lúc gộp nhánh | Mặc định đều cho qua, đã thử. CI có thêm bước chặn trường hợp đầu và dùng `-m` cho trường hợp sau |
 
 ## Kết luận của agent đánh giá
-Chờ.
+**Vòng 1, `bea163a`: ĐẠT.** Không có lỗi bắt buộc. Agent tự chạy lại `pnpm check` trên clone mới, khối lệnh gitleaks của CI, hook, hai script, và đối chiếu PR 10 với GitHub.
+
+Đã làm theo góp ý: thêm `ci.yml` vào danh sách file ghim phiên bản. Chưa làm, vì hiếm gặp và không làm mất việc: `check-docs.mjs --handoff` báo chưa đúng khi worktree còn thư mục nhưng mất file `.git`, và lệnh dọn không đủ khi worktree đang bị khóa.
+
+Sau `bea163a` chỉ sửa chữ trong `docs/`, không đánh giá lại.
 
 ## Chưa kiểm chứng
 - Pipeline deploy và quay lui mới là thiết kế, chưa dựng. Những điều phải thử nằm ở [van-hanh.md](../van-hanh.md).
 - Bước chặn khi gitleaks không quét được mới thử ở máy dev, chưa thấy hỏng thật trên CI.
 - PR từ fork của người ngoài.
+- Agent không tự thấy được ba câu trả lời 405, vì PR 10 đã đóng.
+- PR sửa chính `ci.yml` hoặc các lệnh `check:*` có thể tự làm check xanh. GitHub không chặn được, phải xem kỹ loại PR này.

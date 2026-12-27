@@ -188,7 +188,7 @@ SignalR chỉ báo "có thay đổi" (QD-08). Màn hình tự tải lại, hỏi
 
 ## Phiên bản ghim
 
-Số phiên bản nằm trong file của repo, không chép lại ở đây: `global.json`, các file `.csproj`, `package.json`, `compose.yaml`, `Dockerfile` và file khóa đi kèm. Bảng này chỉ giữ lý do.
+Số phiên bản nằm trong file của repo, không chép lại ở đây: `global.json`, các file `.csproj`, `package.json`, `compose.yaml`, `Dockerfile`, `.github/workflows/ci.yml` và file khóa đi kèm. Bảng này chỉ giữ lý do.
 
 | Thành phần | Lý do |
 |---|---|
