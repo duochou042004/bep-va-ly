@@ -1,0 +1,3 @@
+#!/bin/sh
+# git merge tạo commit mà không chạy pre-commit, nên gọi lại ở đây.
+exec "$(dirname "$0")/pre-commit"

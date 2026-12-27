@@ -1,0 +1,55 @@
+# Tên hai job là check bắt buộc trong ruleset của main và develop (QD-35). Đổi tên thì phải đổi cả ruleset.
+# Không lọc theo đường dẫn: check bắt buộc mà bị bỏ qua thì PR kẹt mãi.
+name: CI
+on:
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # check-docs.mjs tra commit trong lịch sử
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      # Cài pnpm theo packageManager, Node, rồi chạy pnpm install
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          runtime: node@26.15.1
+          require-lockfile: true
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: cp .env.example .env
+      - run: pnpm check
+
+  gitleaks:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    env:
+      IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # -m: xem cả phần sửa tay khi gộp nhánh, mặc định git log bỏ qua
+      - name: Quét secret trong toàn bộ lịch sử
+        shell: bash
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" "$IMAGE" git /repo --redact --no-banner --no-color -v --log-opts="-m HEAD" 2>&1 | tee "$RUNNER_TEMP/gitleaks.log"
+          # gitleaks vẫn trả mã 0 khi git lỗi và không quét được gì
+          if grep -q ' ERR ' "$RUNNER_TEMP/gitleaks.log" || ! grep -qE ' [1-9][0-9]* commits scanned' "$RUNNER_TEMP/gitleaks.log"; then
+            echo "::error::gitleaks không quét được lịch sử Git"
+            exit 1
+          fi

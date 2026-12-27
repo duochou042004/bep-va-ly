@@ -139,7 +139,8 @@ if (process.argv.includes("--handoff")) {
   for (const l of (git("worktree", "list", "--porcelain") ?? "").split("\n")) {
     if (!l.startsWith("worktree ")) continue;
     const w = l.slice(9);
-    if (git("-C", w, "status", "--porcelain") !== "") loi.push(`Còn file chưa commit trong ${w}`);
+    if (!existsSync(w)) loi.push(`Worktree ${w} đã bị xóa tay. Chạy: git worktree prune`);
+    else if (git("-C", w, "status", "--porcelain") !== "") loi.push(`Còn file chưa commit trong ${w}`);
   }
   if (git("diff", "--quiet", "refs/remotes/origin/develop", "--", "docs/ban-giao") === null)
     loi.push("Bản bàn giao chưa có trên origin/develop");
