@@ -9,7 +9,7 @@ NM-1 đến NM-5 xong. NM-5 ở [PR 9](https://github.com/duochou042004/bep-va-l
 ## Nhánh và commit
 - Nhánh: `develop`
 - Việc dở: không có
-- Commit công việc: `03bcb3d`
+- Commit công việc: `dd7959d`
 
 ## Chưa commit, chưa push, chưa merge
 Không có. `main` mới chỉ có commit khởi tạo, chưa phát hành bản nào.
