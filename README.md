@@ -2,7 +2,7 @@
 
 # ☕ Bếp & Ly
 
-**Hệ thống bán hàng cho một quán cà phê nhỏ**
+**Hệ thống bán hàng cho một quán cà phê nhỏ**<br>
 Khách order tại quầy, người pha thấy đơn ngay, TV gọi số mời lấy món.
 
 [![CI của PR gần nhất](https://img.shields.io/github/actions/workflow/status/duochou042004/bep-va-ly/ci.yml?event=pull_request&style=flat-square&logo=githubactions&logoColor=white&label=CI%20c%E1%BB%A7a%20PR%20g%E1%BA%A7n%20nh%E1%BA%A5t)](https://github.com/duochou042004/bep-va-ly/actions/workflows/ci.yml)
