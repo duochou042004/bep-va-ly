@@ -12,6 +12,8 @@ done
 if command -v docker >/dev/null 2>&1; then may=docker
 elif command -v podman >/dev/null 2>&1; then may=podman
 else may=""; thieu="$thieu docker-hoặc-podman"; fi
+[ -n "$may" ] && echo "Container: $may"
+if [ -n "$thieu" ]; then echo "THIẾU:$thieu. Cài rồi chạy lại script này." >&2; exit 1; fi
 
 # Repo công khai: email commit phải là noreply. Chỉ đặt cho riêng repo này.
 la_noreply() { case "$(git config user.email)" in *@users.noreply.github.com) return 0 ;; *) return 1 ;; esac; }
@@ -23,6 +25,4 @@ if ! la_noreply; then
   echo "Chưa đặt được email noreply. Chạy 'gh auth login' rồi chạy lại script này." >&2
   exit 1
 fi
-[ -n "$may" ] && echo "Container: $may"
-if [ -n "$thieu" ]; then echo "THIẾU:$thieu" >&2; exit 1; fi
 echo "Sẵn sàng."

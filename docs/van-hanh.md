@@ -10,7 +10,7 @@
 | Lộ dữ liệu giữa quán | Bộ lọc + khóa ngoại kép + test CH-1 |
 | Xóa lịch sử | Không có API xóa, tài khoản ứng dụng không có quyền `DELETE` |
 
-- **Secret:** gitleaks chạy trước commit, và trong CI từ NM-5. GitHub cũng chặn push có secret. `.env` nằm ngoài Git.
+- **Secret:** gitleaks chạy trước commit, và trong CI cho mọi PR. GitHub cũng chặn push có secret. `.env` nằm ngoài Git.
 - **Sao lưu:** bản sao của nhà cung cấp + `pg_dump` hằng ngày lên R2, thử khôi phục mỗi tháng.
 
 
@@ -47,4 +47,53 @@ Khoảng 14–22 USD/tháng nếu chạy 15 giờ/ngày với container 1 GiB v�
 
 ## Phát hành và deploy
 
-Quy tắc phát hành ở [quy-trinh.md](quy-trinh.md). Pipeline deploy chưa có, thiết kế ở NM-5. Migration theo kiểu thêm trước, xóa sau, để bản cũ vẫn chạy được khi quay lui.
+Quy tắc phát hành ở [quy-trinh.md](quy-trinh.md). Phần dưới là **thiết kế** (QD-36), chưa dựng và chưa thử. T-022 sẽ dựng, sau khi S4 chọn xong nơi chạy.
+
+### Nguyên tắc
+- Deploy và quay lui là **cùng một workflow** `deploy.yml`, chạy tay trên một tag: `gh workflow run deploy.yml --ref v1.2.0`. Quay lui là chạy với tag trước.
+- Chỉ deploy ngoài giờ bán. Quay lui thì lúc nào cũng được.
+- Mỗi tag chỉ build image một lần. Lần sau dùng lại image đã có, không build lại.
+- Mỗi lúc chỉ một lần deploy chạy, lần sau phải chờ, không hủy lần đang chạy.
+
+### Các bước
+
+| Bước | Làm gì | Hỏng thì |
+|---|---|---|
+| 1. Kiểm tra | Ref là tag `v*` và nằm trong lịch sử `main` | Dừng, chưa đổi gì |
+| 2. Build | Image API từ `Dockerfile`, trang tĩnh, và gói migration (`dotnet ef migrations bundle`). Image đẩy lên registry theo tag, đã có thì bỏ qua | Dừng, chưa đổi gì |
+| 3. Chờ duyệt | GitHub environment `production`: chỉ nhận tag `v*`, chủ dự án bấm duyệt | Dừng, chưa đổi gì |
+| 4. Sao lưu | `pg_dump` lên R2, chỉ khi có migration mới | Dừng, chưa đổi gì |
+| 5. Migration | Chạy gói migration bằng tài khoản riêng, không phải `bvl_app`. Không có gì mới thì không làm gì | Dừng. Bản cũ vẫn chạy |
+| 6. Thay bản | Deploy Worker, trang tĩnh và container | Chạy lại với tag trước |
+| 7. Kiểm tra sau deploy | Chờ `/api/health` báo đúng tag mới trên mọi lần gọi, tối đa 10 phút. Rồi thử trang chủ và kết nối SignalR | Workflow đỏ. Chạy lại với tag trước |
+
+Bước 7 cần `/api/health` trả thêm tên phiên bản, T-022 làm. Phải chờ như vậy vì lệnh deploy của Cloudflare báo xong khi mới **bắt đầu** thay container, và trong lúc đó Worker mới có thể gọi container cũ.
+
+### Để quay lui luôn an toàn
+Bản mới và bản liền trước phải chạy lẫn được với nhau, vì trang POS có thể mở cả ngày và đơn offline có thể gửi lên sau khi server đã đổi bản:
+- **Database:** thêm trước, xóa sau. Cột hay bảng cũ chỉ bị xóa ở bản phát hành sau bản đã ngừng dùng nó.
+- **API:** chỉ thêm trường không bắt buộc. Bỏ hay đổi nghĩa một trường thì làm qua hai bản phát hành.
+- **Hàng đợi offline trên POS:** bản mới đọc được dữ liệu bản cũ đã lưu, và ngược lại.
+
+Vì vậy quay lui được **một bản**. Xa hơn thì phải xem lại từng migration ở giữa.
+
+Quay lui không bao giờ đảo migration. Database hỏng thật thì khôi phục từ bản sao lưu, việc này làm mất đơn bán sau thời điểm sao lưu nên **phải hỏi chủ dự án**.
+
+### Secret và quyền
+
+| Secret | Nằm ở | Quyền |
+|---|---|---|
+| Token Cloudflare | Environment `production` | Chỉ Workers, Containers và bucket sao lưu, trong một tài khoản |
+| Kết nối database để migration và sao lưu | Environment `production` | Tài khoản migration |
+| Kết nối database của ứng dụng | Secret của Worker, không nằm ở GitHub | `bvl_app` |
+
+Claude dùng chung tài khoản GitHub với chủ dự án, nên nút duyệt không phải rào chắn kỹ thuật với Claude. Quy tắc: chỉ chủ dự án bấm duyệt.
+
+### Nơi chạy
+- **Cloudflare Containers:** image đẩy lên registry của Cloudflare, vì không lấy thẳng được từ GHCR. Không xóa image của 5 tag gần nhất.
+- **VPS, nếu S4 trượt:** chỉ bước 6 đổi, thành lấy image theo tag rồi `docker compose up -d` qua SSH. Các bước khác giữ nguyên.
+
+### Phải thử khi dựng (T-022)
+- Gói migration của tag cũ chạy trên database mới hơn thì không đổi gì.
+- Bản mới cố tình hỏng: bước 7 đỏ, quay lui xong trong 10 phút, đơn đã bán còn đủ.
+- Hỏng giữa migration: bản cũ vẫn bán được.

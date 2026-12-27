@@ -199,7 +199,7 @@ Số phiên bản nằm trong file của repo, không chép lại ở đây: `gl
 
 ## Kiểm tra tự động
 
-`pnpm check` chạy lần lượt các lệnh `check:*` trong `package.json`, hỏng ở đâu dừng ở đó.
+`pnpm check` chạy lần lượt các lệnh `check:*` trong `package.json`, hỏng ở đâu dừng ở đó. CI (`.github/workflows/ci.yml`) chạy đúng lệnh này cho mọi PR, kèm quét secret.
 
 | Loại test | Kiểm tra điều gì | Nằm ở |
 |---|---|---|

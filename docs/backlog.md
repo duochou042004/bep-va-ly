@@ -11,7 +11,7 @@ Làm theo thứ tự từ trên xuống, trừ khi cột "Cần trước" chưa 
 | NM-2 | Đặc tả đầy đủ và bản phác bấm thử | NM-1 | 10/10 mục giai đoạn 1 truy được. Đủ trường hợp khó ở file nhiệm vụ §3.1. **Chủ dự án đồng ý luồng thao tác** | xong |
 | NM-3 | Kiến trúc, dữ liệu, hợp đồng API | NM-2 | Mỗi yêu cầu có bảng và API phục vụ, không cần thêm bảng. Có cách xử lý khi server đã nhận đơn nhưng POS mất phản hồi và đã in phiếu, để không pha hai lần (QD-20) | xong |
 | NM-4 | Khung repo: Astro + React → API → PostgreSQL, SignalR | NM-3 | Clone mới, làm đúng README là chạy được. Không có tính năng nghiệp vụ | xong |
-| NM-5 | CI trên GitHub, check bắt buộc, thiết kế deploy | NM-4 | PR cố tình sai bị chặn, có bằng chứng. Kèm ba việc nhỏ từ đánh giá NM-1: thêm hook `pre-merge-commit`, `setup-clone.sh` in đủ công cụ thiếu trước khi cần `gh`, báo đúng khi worktree đã bị xóa tay | chờ |
+| NM-5 | CI trên GitHub, check bắt buộc, thiết kế deploy | NM-4 | PR cố tình sai bị chặn, có bằng chứng. Kèm ba việc nhỏ từ đánh giá NM-1: thêm hook `pre-merge-commit`, `setup-clone.sh` in đủ công cụ thiếu trước khi cần `gh`, báo đúng khi worktree đã bị xóa tay | đang làm |
 | NM-6 | Thử rủi ro S1, S2, S3, S4 | NM-4 | Mỗi thử nghiệm có số đo và kết luận trong nhật ký quyết định. S4 hỏi trước khi tạo tài nguyên | chờ |
 | NM-7 | Hook ngưỡng context, chi tiết tác vụ T-001 đến T-005 | NM-5 | Vượt ngưỡng giả lập thì hook phản ứng đúng. T-001 làm được ngay không cần hỏi | chờ |
 | NM-8 | Nghiệm thu bàn giao giữa hai phiên | NM-7 | Phiên B chỉ nhận prompt mà làm xong việc dở. Phát hiện đủ ba lỗi cài sẵn | chờ |
@@ -43,3 +43,4 @@ T-001 đến T-005 là lát cắt mỏng, đem ra quán dùng thử rồi mới 
 | T-019 | Báo cáo doanh thu | BC-1 | T-009 | chờ |
 | T-020 | Món bán chạy, theo giờ, mốc 1 tỷ | BC-2, BC-3 | T-019 | chờ |
 | T-021 | Sao lưu và thử khôi phục | CH-2 | S4 | chờ |
+| T-022 | Dựng pipeline deploy và quay lui, xong trước khi quán bán thật | QD-36 | T-001, S4 | chờ |

@@ -10,6 +10,7 @@
 | `hotfix/<tên>` | Sửa gấp bản đang chạy, tách từ `main` | Merge vào `main`, rồi merge ngược về `develop` |
 
 - `main` và `develop` không nhận push thẳng, push ép hay xóa nhánh. GitHub chặn bằng ruleset.
+- PR chỉ merge được khi hai check `check` và `gitleaks` xanh và nhánh đã có code mới nhất của nhánh đích. Bị báo cũ thì `gh pr update-branch`, rồi chờ CI chạy lại.
 - Merge bằng **merge commit**, không squash hay rebase, để mã commit trong bằng chứng còn tra được.
 - Commit: `loại(phạm vi): mô tả [mã]`, ví dụ `feat(orders): chống gửi trùng đơn [T-002]`. Loại: `feat`, `fix`, `docs`, `test`, `chore`, `refactor`, `ci`.
 - Repo **công khai**: không ghi dữ liệu khách, số tài khoản, email cá nhân hay secret. Email commit dùng địa chỉ `noreply` của GitHub.
@@ -21,7 +22,7 @@
 3. **Đánh giá:** gọi agent `danh-gia` với đúng ba thứ: mã tác vụ, nhánh, commit gốc. Không gửi báo cáo của người làm.
 4. **Sửa** rồi đánh giá lại. Quá 2 vòng chưa đạt thì dừng và hỏi.
 5. **Bằng chứng:** `docs/bang-chung/<mã>.md`, rồi đổi trạng thái trong backlog.
-6. **Merge** vào `develop` khi đủ: kiểm tra đạt, CI xanh (khi đã có CI), agent kết luận ĐẠT.
+6. **Merge** vào `develop` khi đủ: kiểm tra đạt, CI xanh, agent kết luận ĐẠT.
 7. **Đồng bộ GitLab:** `sh scripts/sync-gitlab.sh`.
 
 ## Khi nào phải dừng để hỏi
@@ -40,8 +41,8 @@ Ngoài danh sách này, Claude tự quyết và làm tiếp.
 ## Phát hành và quay lui
 
 1. Mở PR `develop` → `main`, liệt kê tác vụ và migration, chờ chủ dự án đồng ý.
-2. Merge, gắn tag `vX.Y.Z` trên `main`, chạy `sync-gitlab.sh`.
-3. Quay lui: deploy lại image của tag trước. Lỗi trên `develop` thì `git revert -m 1 <merge>` qua PR.
+2. Merge, gắn tag `vX.Y.Z` trên `main`, chạy `sync-gitlab.sh`. Deploy theo [van-hanh.md](van-hanh.md).
+3. Quay lui: deploy lại tag trước. Lỗi trên `develop` thì `git revert -m 1 <merge>` qua PR.
 
 ## GitHub và GitLab
 
