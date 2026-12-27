@@ -19,7 +19,9 @@ Hệ thống bán hàng cho một quán cà phê nhỏ: quầy, màn hình pha c
 **2. Lấy code và chuẩn bị:**
 
 ```bash
-gh auth login   # bỏ qua nếu đã đăng nhập
+gh auth login     # bỏ qua nếu đã đăng nhập
+glab auth login   # như trên, chỉ cần để đồng bộ sang GitLab
+git config --global user.name "<tên hiện trên commit>"   # bỏ qua nếu đã đặt
 git clone https://github.com/duochou042004/bep-va-ly.git
 cd bep-va-ly
 sh scripts/setup-clone.sh
@@ -27,6 +29,8 @@ cp .env.example .env
 pnpm install
 pnpm exec playwright install chromium
 ```
+
+Khi `gh` và `glab` hỏi, chọn HTTPS và đồng ý cho Git dùng đăng nhập đó.
 
 `setup-clone.sh` bật hook Git, đặt email commit noreply cho riêng repo này, thêm remote GitLab và báo công cụ còn thiếu. Chromium dùng để chạy test. Linux báo thiếu thư viện thì chạy `pnpm exec playwright install-deps chromium` (cần quyền quản trị).
 
