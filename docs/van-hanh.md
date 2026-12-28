@@ -25,7 +25,9 @@ Code nằm ở `spikes/`, kết luận ghi vào [nhật ký quyết định](quy
 | S3 | Trang HTTPS gọi `localhost` được không? | Chrome cấp quyền một lần, còn hiệu lực sau khi mở lại, in được khi mất mạng |
 | S4 | Containers có đủ tốt không? Trần 10 USD, **hỏi trước khi tạo tài nguyên** | 10/10 lần khởi động nằm ở châu Á. Tạo đơn p95 dưới 300 ms từ mạng của quán. WebSocket giữ 4 giờ, tự nối lại dưới 10 giây |
 
-Về S3: từ Chrome 142, trang công khai gọi `localhost` phải được người dùng cho phép, và service worker không xin quyền này được. Vì vậy lệnh in phải gọi từ trang POS.
+Về S3: từ Chrome 142, trang công khai gọi `localhost` phải được người dùng cho phép, và service worker không xin quyền này được. Vì vậy lệnh in phải gọi từ trang POS. Cài máy bán hàng thì phải in thử một phiếu và bấm **Allow**: khi Chrome đang hỏi, lệnh in treo cho tới lúc có người bấm.
+
+Số đo và kết luận của các thử nghiệm ở [nhật ký quyết định](quyet-dinh.md), mục "Số đo NM-6".
 
 ## Bảng rủi ro
 
@@ -33,7 +35,7 @@ Về S3: từ Chrome 142, trang công khai gọi `localhost` phải được ng�
 |---|---|---|
 | Containers chạy xa hoặc không ổn định | S4 trượt ngưỡng | VPS + Cloudflare Tunnel, cùng image |
 | Mất hoặc trùng đơn offline | S1 lệch dù chỉ 1 đơn | Dừng T-011, sửa thiết kế trước |
-| Chrome siết quyền `localhost` | S3 bị hỏi lại, in hỏng sau cập nhật | Cấp quyền bằng chính sách trình duyệt trên máy bán hàng |
+| Chrome siết quyền `localhost` | S3 bị hỏi lại, in hỏng sau cập nhật | Cấp quyền bằng chính sách `LoopbackNetworkAllowedForUrls` trên máy bán hàng (đã thử ở S3) |
 | Phiếu mất dấu tiếng Việt | Bản in thử sai | In dạng ảnh |
 | Giao diện khó dùng lúc đông | Quá 6 chạm, nhân viên bấm nhầm | Thử tại quán ngay sau T-005 |
 | Làm lan man | Tác vụ không có mã yêu cầu | `check-docs.mjs` báo lỗi |

@@ -126,7 +126,8 @@ Mỗi đơn trong `outbox` ở một trong năm bước:
 | `confirming` | Server đã có đơn, chờ gửi xác nhận cho KDS | Gửi được → xong. Mất phản hồi, 5xx, 401, 429 → gửi lại. Lỗi rõ ràng khác → xong, vì đơn đã nằm trên server |
 | `failed` | Server báo lỗi, hiện trên POS cho người xem | Bấm gửi lại → `queued` |
 
-- **Tải lại trang** (OF-1b): đơn đang `sending` gửi lại ngay với `soldOffline: true`, vì tiền đã thu nên server không được từ chối. Quá 3 giây không có phản hồi thì cũng sang `printing`, nhưng nếu đơn đã thu quá 10 giây thì POS hỏi "Quầy pha đã làm A07 chưa?" **trước khi** in, vì quầy pha có thể đã bấm "Không có phiếu". Đã làm → `queued` với `ticketPrinted: true`, không in. Đơn đang `printing` thì hỏi nhân viên phiếu đã ra chưa, vì máy không tự biết được.
+- **Tải lại trang** (OF-1b): đơn đang `sending` gửi lại ngay với `soldOffline: true`, vì tiền đã thu nên server không được từ chối. Quá 3 giây không có phản hồi thì cũng sang `printing`. Đơn đang `printing` thì hỏi nhân viên phiếu đã ra chưa, vì máy không tự biết được.
+- **Sau khi tải lại, POS luôn hỏi "Quầy pha đã làm A07 chưa?" trước khi in phiếu dải đen**, dù đơn mới thu bao lâu, vì phiếu có thể ra sau mốc 10 giây và quầy pha đã bấm "Không có phiếu" (QD-37). Đã làm → `queued` với `ticketPrinted: true`, không in. Chưa làm thì nhân viên báo quầy pha chờ phiếu, rồi mới in.
 - **Gửi lại** lần lượt theo giờ bán, từ trang POS, khi có mạng lại và mỗi 15 giây. Đơn lỗi không chặn đơn sau.
 - **Đơn chưa đồng bộ** (CA-3a) là `sending`, `printing`, `queued` và `failed`.
 - 401 và 429 khi gửi lại không phải lỗi của đơn: đơn ở nguyên `queued`, POS báo cần đăng ký lại máy hoặc chờ.
