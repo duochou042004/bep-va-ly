@@ -41,7 +41,8 @@ const query = (sql, vars = {}) =>
 // --- Mạng hỏng ---
 const link = { pos: null, kds: null }; // null là thông, "reset" hoặc "hang" là đứt
 const faults = { cutByOutage: 0, requestLost: 0, responseLost: 0, requestLate: 0, responseLate: 0, error500: 0, outages: 0 };
-let faulty = true;
+let faulty = false; // bật sau phần tình huống ép sẵn
+let forced = false; // mọi phản hồi tạo đơn đều mất, máy in ra phiếu sau đúng 5 giây
 async function outages() {
   while (faulty) {
     await sleep(between(4000, 15_000));
@@ -75,6 +76,7 @@ async function handle(who, path, body) {
 }
 
 async function faultyApi(res, who, path, body) {
+  if (forced && path === "orders") return await handle(who, path, body), faults.responseLost++, lose(res, "hang");
   if (link[who]) return faults.cutByOutage++, lose(res, link[who]);
   const dice = faulty ? random() : 1;
   const how = random() < 0.5 ? "reset" : "hang";
@@ -105,8 +107,9 @@ const real = {
   make: ({ id, path }) => make(id, path),
   pressed: () => count.pressedNoTicket++,
   async print({ id }) {
-    const job = sleep(between(300, 4000)).then(() => {
-      if (random() < 0.08) return count.printerFailed++, false;
+    const sure = forced;
+    const job = sleep(sure ? 5000 : between(300, 4000)).then(() => {
+      if (!sure && random() < 0.08) return count.printerFailed++, false;
       count.stripsPrinted++;
       strips.add(id);
       return true;
@@ -191,6 +194,23 @@ try {
   const kds = await kdsBrowser.newPage();
   await kds.goto(`${url()}/kds`);
   await startPos();
+
+  // Tình huống ép sẵn, 3 lần: mất phản hồi, máy tắt khi đơn còn sending, mở lại ngay, phiếu ra sau mốc 10 giây.
+  // Luật cũ in mà không hỏi, nên quầy pha làm theo cả nút "Không có phiếu" lẫn phiếu (QD-37)
+  forced = true;
+  for (let i = 0; i < 3; i++) {
+    await page.evaluate(() => window.pos.sell());
+    await sleep(1000);
+    await killPos();
+    crashes.killed++;
+    await sleep(2500);
+    await startPos();
+    await sleep(10_000);
+  }
+  forced = false;
+  const forcedTwice = Object.values(made).filter((p) => p.length > 1).length;
+
+  faulty = true;
   outages();
 
   let n = 0;
@@ -243,6 +263,7 @@ try {
   expect("mọi đơn đã bán có trên server, đúng số gọi", [...sold].every(([id, num]) => byId.get(id)?.num === num), sold.size);
   expect("mỗi đơn một khoản tiền, tổng đúng", paidTotal === ORDERS * 29_000, paidTotal);
   expect("không đơn nào bị gắn dấu xem lại", rows.every((r) => !r.flags.length));
+  expect("tình huống ép sẵn: không đơn nào pha hai lần", !forcedTwice, `${forcedTwice}/3`);
   expect("mỗi đơn được pha đúng một lần", paths.length === ORDERS && paths.every((p) => p.length === 1),
     `phiếu ${paths.filter((p) => p.includes("ticket")).length}, KDS ${paths.filter((p) => p.includes("kds")).length}, hai lần ${paths.filter((p) => p.length > 1).length}, bỏ sót ${rows.filter((r) => !made[r.id]).length}`);
   expect("đơn pha theo phiếu không bao giờ được POS xác nhận cho KDS", rows.every((r) => !(r.ticket && r.by === "pos")));

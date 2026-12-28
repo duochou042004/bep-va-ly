@@ -41,6 +41,7 @@ for (let i = 0; i < 205; i++) {
 }
 times.sort((a, b) => a - b);
 const sg = await get("/singapore");
+expect("container cách database ở Singapore không quá 10 ms", sg.median <= 10, `${sg.median.toFixed(1)} ms`);
 const p95 = times[Math.floor(times.length * 0.95)];
 // Một đơn thật khoảng 8 lượt hỏi database theo docs/kien-truc.md, mục "Server nhận đơn"
 const estimate = p95 + 8 * sg.median;

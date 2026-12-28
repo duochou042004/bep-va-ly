@@ -144,6 +144,8 @@ try {
   await quiet("in tiếp không bị hỏi lại", page);
   await page.reload();
   await quiet("tải lại trang, không bị hỏi lại", page);
+  const allowed = await page.evaluate(() => fromWorker());
+  expect("trang đã được cấp quyền thì service worker cũng gọi được", allowed === "gọi được", allowed);
 
   // 2. Mở lại Chrome
   await close("SIGTERM");

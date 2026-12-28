@@ -25,7 +25,7 @@ Code nằm ở `spikes/`, kết luận ghi vào [nhật ký quyết định](quy
 | S3 | Trang HTTPS gọi `localhost` được không? | Chrome cấp quyền một lần, còn hiệu lực sau khi mở lại, in được khi mất mạng |
 | S4 | Containers có đủ tốt không? Phần tại máy làm ở NM-6, phần trên Cloudflare ở NM-9. Trần 10 USD, **hỏi trước khi tạo tài nguyên** | 10/10 lần khởi động nằm ở châu Á, cách database không quá khoảng 10 ms. Tạo đơn p95 dưới 300 ms từ mạng của quán. WebSocket giữ 4 giờ, tự nối lại dưới 10 giây |
 
-Về S3: từ Chrome 142, trang công khai gọi `localhost` phải được người dùng cho phép, và service worker không xin quyền này được. Vì vậy lệnh in phải gọi từ trang POS. Cài máy bán hàng thì phải in thử một phiếu và bấm **Allow**: khi Chrome đang hỏi, lệnh in treo cho tới lúc có người bấm.
+Về S3: từ Chrome 142, trang công khai gọi `localhost` phải được người dùng cho phép, và service worker không xin quyền này được. Vì vậy lệnh in phải gọi từ trang POS. Cài máy bán hàng thì phải in thử một phiếu và bấm **Allow**: khi Chrome đang hỏi, lệnh in treo cho tới lúc có người bấm. Bấm nhầm **Block** thì lệnh in lỗi mãi và Chrome không hỏi lại: mở cài đặt trang web cạnh thanh địa chỉ, đặt lại quyền rồi in thử lại (cách sửa này chưa thử).
 
 Số đo và kết luận của các thử nghiệm ở [nhật ký quyết định](quyet-dinh.md), mục "Số đo NM-6".
 
