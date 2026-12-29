@@ -65,6 +65,8 @@ test("bán đơn điển hình trong 5 chạm, tiền thối ở lại tới đ�
   await confirmed;
   await expect.poll(() => outbox(page)).toEqual([]);
 
+  // Ô món bỏ qua lần chạm trong 0,5 giây sau khi thu tiền (BH-7a)
+  await page.waitForTimeout(500);
   await tap(page, /^Latte/);
   await expect(page.getByTestId("change")).toBeHidden();
   const number = (text: string | null) => Number(text?.match(/A(\d+)/)?.[1]);
