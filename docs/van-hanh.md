@@ -23,9 +23,11 @@ Code nằm ở `spikes/`, kết luận ghi vào [nhật ký quyết định](quy
 | S1 | Bán offline rồi đồng bộ có mất hay trùng không? | 200 đơn, ngắt mạng ngẫu nhiên và mất phản hồi: đủ 200, trùng 0, số gọi không đổi. Mỗi đơn chỉ có một đường pha: phiếu dải đen hoặc KDS được POS xác nhận (QD-30) |
 | S2 | Phiếu tiếng Việt có dấu đúng không? | Ảnh phiếu 80mm đủ dấu với tên dài. In giấy thật ghi "chưa kiểm chứng" |
 | S3 | Trang HTTPS gọi `localhost` được không? | Chrome cấp quyền một lần, còn hiệu lực sau khi mở lại, in được khi mất mạng |
-| S4 | Containers có đủ tốt không? Trần 10 USD, **hỏi trước khi tạo tài nguyên** | 10/10 lần khởi động nằm ở châu Á. Tạo đơn p95 dưới 300 ms từ mạng của quán. WebSocket giữ 4 giờ, tự nối lại dưới 10 giây |
+| S4 | Containers có đủ tốt không? Phần tại máy làm ở NM-6, phần trên Cloudflare ở NM-9. Trần 10 USD, **hỏi trước khi tạo tài nguyên** | 10/10 lần khởi động nằm ở châu Á, cách database không quá khoảng 10 ms. Tạo đơn p95 dưới 300 ms từ mạng của quán. WebSocket giữ 4 giờ, tự nối lại dưới 10 giây |
 
-Về S3: từ Chrome 142, trang công khai gọi `localhost` phải được người dùng cho phép, và service worker không xin quyền này được. Vì vậy lệnh in phải gọi từ trang POS.
+Về S3: từ Chrome 142, trang công khai gọi `localhost` phải được người dùng cho phép, và service worker không xin quyền này được. Vì vậy lệnh in phải gọi từ trang POS. Cài máy bán hàng thì phải in thử một phiếu và bấm **Allow**: khi Chrome đang hỏi, lệnh in treo cho tới lúc có người bấm. Bấm nhầm **Block** thì lệnh in lỗi mãi và Chrome không hỏi lại: mở cài đặt trang web cạnh thanh địa chỉ, đặt lại quyền rồi in thử lại (cách sửa này chưa thử).
+
+Số đo và kết luận của các thử nghiệm ở [nhật ký quyết định](quyet-dinh.md), mục "Số đo NM-6".
 
 ## Bảng rủi ro
 
@@ -33,7 +35,7 @@ Về S3: từ Chrome 142, trang công khai gọi `localhost` phải được ng�
 |---|---|---|
 | Containers chạy xa hoặc không ổn định | S4 trượt ngưỡng | VPS + Cloudflare Tunnel, cùng image |
 | Mất hoặc trùng đơn offline | S1 lệch dù chỉ 1 đơn | Dừng T-011, sửa thiết kế trước |
-| Chrome siết quyền `localhost` | S3 bị hỏi lại, in hỏng sau cập nhật | Cấp quyền bằng chính sách trình duyệt trên máy bán hàng |
+| Chrome siết quyền `localhost` | S3 bị hỏi lại, in hỏng sau cập nhật | Cấp quyền bằng chính sách `LoopbackNetworkAllowedForUrls` trên máy bán hàng (đã thử ở S3) |
 | Phiếu mất dấu tiếng Việt | Bản in thử sai | In dạng ảnh |
 | Giao diện khó dùng lúc đông | Quá 6 chạm, nhân viên bấm nhầm | Thử tại quán ngay sau T-005 |
 | Làm lan man | Tác vụ không có mã yêu cầu | `check-docs.mjs` báo lỗi |
@@ -47,7 +49,7 @@ Khoảng 14–22 USD/tháng nếu chạy 15 giờ/ngày với container 1 GiB v�
 
 ## Phát hành và deploy
 
-Quy tắc phát hành ở [quy-trinh.md](quy-trinh.md). Phần dưới là **thiết kế** (QD-36), chưa dựng và chưa thử. T-022 sẽ dựng, sau khi S4 chọn xong nơi chạy.
+Quy tắc phát hành ở [quy-trinh.md](quy-trinh.md). Phần dưới là **thiết kế** (QD-36), chưa dựng và chưa thử. T-022 sẽ dựng, sau khi NM-9 chọn xong nơi chạy.
 
 ### Nguyên tắc
 - Deploy và quay lui là **cùng một workflow** `deploy.yml`, chạy tay trên một tag: `gh workflow run deploy.yml --ref v1.2.0`. Quay lui là chạy với tag trước.

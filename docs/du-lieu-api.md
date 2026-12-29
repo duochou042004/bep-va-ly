@@ -465,7 +465,7 @@ grant update (done_at) on order_items to bvl_app;
 | `GET /api/reports/tax-threshold` | Chủ | Doanh thu năm của tenant, phần trăm so với mốc, mức cảnh báo đã chạm |
 | `GET /api/audit-logs` | Chủ | Lọc `action`, `from`, `to`. Phân trang |
 
-**Chương trình in** (chạy ở `localhost`, S3 chốt cổng và cách cấp quyền): `GET /health`, `POST /tickets`, `POST /receipts`, `POST /drawer`. Chỉ nhận lệnh và in, không giữ dữ liệu bán hàng. Trả thành công chỉ khi máy in nhận lệnh.
+**Chương trình in** (chạy ở `http://127.0.0.1:9101`): `GET /health`, `POST /tickets`, `POST /receipts`, `POST /drawer`. `/tickets` và `/receipts` nhận ảnh do trang POS vẽ (QD-38). Chỉ nhận yêu cầu có `Origin` là trang POS. Cách cấp quyền trong Chrome ở [van-hanh.md](van-hanh.md). Chỉ nhận lệnh và in, không giữ dữ liệu bán hàng. Trả thành công chỉ khi máy in nhận lệnh.
 
 **Kiểm tra sống:** `GET /api/health`, công khai, trả `{databaseTime}` đọc từ PostgreSQL. Không đọc được thì `500`.
 

@@ -12,9 +12,10 @@ Làm theo thứ tự từ trên xuống, trừ khi cột "Cần trước" chưa 
 | NM-3 | Kiến trúc, dữ liệu, hợp đồng API | NM-2 | Mỗi yêu cầu có bảng và API phục vụ, không cần thêm bảng. Có cách xử lý khi server đã nhận đơn nhưng POS mất phản hồi và đã in phiếu, để không pha hai lần (QD-20) | xong |
 | NM-4 | Khung repo: Astro + React → API → PostgreSQL, SignalR | NM-3 | Clone mới, làm đúng README là chạy được. Không có tính năng nghiệp vụ | xong |
 | NM-5 | CI trên GitHub, check bắt buộc, thiết kế deploy | NM-4 | PR cố tình sai bị chặn, có bằng chứng. Kèm ba việc nhỏ từ đánh giá NM-1: thêm hook `pre-merge-commit`, `setup-clone.sh` in đủ công cụ thiếu trước khi cần `gh`, báo đúng khi worktree đã bị xóa tay | xong |
-| NM-6 | Thử rủi ro S1, S2, S3, S4 | NM-4 | Mỗi thử nghiệm có số đo và kết luận trong nhật ký quyết định. S4 hỏi trước khi tạo tài nguyên | chờ |
+| NM-6 | Thử rủi ro S1, S2, S3, S4 | NM-4 | Mỗi thử nghiệm có số đo và kết luận trong nhật ký quyết định. S4 hỏi trước khi tạo tài nguyên, phần phải trả tiền ở NM-9 (QD-39) | xong |
 | NM-7 | Hook ngưỡng context, chi tiết tác vụ T-001 đến T-005 | NM-5 | Vượt ngưỡng giả lập thì hook phản ứng đúng. T-001 làm được ngay không cần hỏi | chờ |
 | NM-8 | Nghiệm thu bàn giao giữa hai phiên | NM-7 | Phiên B chỉ nhận prompt mà làm xong việc dở. Phát hiện đủ ba lỗi cài sẵn | chờ |
+| NM-9 | S4 trên Cloudflare thật, chọn Containers hay VPS (QD-39) | NM-6, chủ dự án đồng ý trả gói 5 USD/tháng | Đo đủ ngưỡng S4 bằng `spikes/nm-6-s4-containers/measure.mjs`, chọn xong nơi chạy, đã xóa tài nguyên thử | chặn |
 
 ## Giai đoạn 1 của brief
 
@@ -42,5 +43,5 @@ T-001 đến T-005 là lát cắt mỏng, đem ra quán dùng thử rồi mới 
 | T-018 | Hóa đơn tạm, mở két | IN-2, IN-3 | T-017 | chờ |
 | T-019 | Báo cáo doanh thu | BC-1 | T-009 | chờ |
 | T-020 | Món bán chạy, theo giờ, mốc 1 tỷ | BC-2, BC-3 | T-019 | chờ |
-| T-021 | Sao lưu và thử khôi phục | CH-2 | S4 | chờ |
-| T-022 | Dựng pipeline deploy và quay lui, xong trước khi quán bán thật | QD-36 | T-001, S4 | chờ |
+| T-021 | Sao lưu và thử khôi phục | CH-2 | NM-9 | chờ |
+| T-022 | Dựng pipeline deploy và quay lui, xong trước khi quán bán thật | QD-36 | T-001, NM-9 | chờ |
