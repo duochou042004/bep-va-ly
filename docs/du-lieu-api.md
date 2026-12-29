@@ -407,7 +407,7 @@ grant update (done_at) on order_items to bvl_app;
 - **Phân trang** bằng con trỏ: `?cursor=&limit=` (mặc định 50, tối đa 200), trả `{ "items": [], "nextCursor": null }`.
 - **Lỗi** theo `ProblemDetails`, luôn có `code`. Dữ liệu kèm theo nằm cùng cấp với `code`.
 - Id thuộc tenant hoặc quán khác luôn cho `404 NOT_FOUND`, dù nằm trên đường dẫn, trong thân yêu cầu hay là `id` client tự tạo (CH-1).
-- **Phiên:** cookie `HttpOnly`, `Secure`, `SameSite=Strict`. Cookie thiết bị và cookie người dùng tách riêng.
+- **Phiên:** cookie `HttpOnly`, `Secure` (trừ môi trường `Development`, QD-42), `SameSite=Strict`. Cookie thiết bị và cookie người dùng tách riêng.
 
 | Quyền | Nghĩa |
 |---|---|
@@ -486,7 +486,7 @@ grant update (done_at) on order_items to bvl_app;
   ],
   "modifierGroups": [
     { "id": "…", "name": "Đường", "minSelect": 1, "maxSelect": 1,
-      "modifiers": [{ "id": "…", "name": "Ít", "priceDelta": 0, "isDefault": false }] }
+      "modifiers": [{ "id": "…", "name": "Ít đường", "priceDelta": 0, "isDefault": false }] }
   ]
 }
 ```
@@ -513,7 +513,7 @@ grant update (done_at) on order_items to bvl_app;
 
 ### Đơn đang làm
 
-`GET /api/orders/active`, theo `soldAt` tăng dần. `modifiers` chỉ gồm tùy chọn khác mặc định.
+`GET /api/orders/active`, theo `soldAt` tăng dần. `modifiers` là tên các tùy chọn khác mặc định, giữ nguyên văn.
 
 ```json
 {
@@ -548,7 +548,7 @@ grant update (done_at) on order_items to bvl_app;
       "quantity": 1, "note": "",
       "modifiers": [
         { "modifierId": "0198c000-0000-7000-8000-000000000201",
-          "groupName": "Đường", "name": "Ít", "priceDelta": 0, "isDefault": false }
+          "groupName": "Đường", "name": "Ít đường", "priceDelta": 0, "isDefault": false }
       ]
     }
   ],
@@ -675,13 +675,15 @@ Nạp bằng một lệnh, chạy lại không nhân đôi, từ chối chạy �
 - Tài khoản nhận tiền là số giả.
 - 1 ca đang mở, để T-002 đến T-005 bán được trước khi có màn hình mở ca (T-008).
 
+Tên tùy chọn phải tự đủ nghĩa ("Ít đường", không phải "Ít"), vì đơn, KDS và phiếu chỉ ghi tên này, không ghép với tên nhóm.
+
 | Nhóm tùy chọn | Chọn | Tùy chọn (đậm là mặc định) |
 |---|---|---|
-| Đường | bắt buộc, 1 | Ít, **Vừa**, Nhiều |
-| Đá | bắt buộc, 1 | Không đá, Ít, **Vừa** |
+| Đường | bắt buộc, 1 | Ít đường, **Vừa đường**, Nhiều đường |
+| Đá | bắt buộc, 1 | Không đá, Ít đá, **Vừa đá** |
 | Sữa | bắt buộc, 1 | **Sữa đặc**, Sữa tươi, Sữa yến mạch +8.000 |
 | Topping | 0 đến 3 | Trân châu +5.000, Thạch cà phê +5.000, Kem muối +10.000 |
-| Làm nóng | bắt buộc, 1, không có mặc định | Có, Không |
+| Làm nóng | bắt buộc, 1, không có mặc định | Làm nóng, Không làm nóng |
 
 | Danh mục | Món và giá (nghìn đồng, M/L là size) | Nhóm tùy chọn |
 |---|---|---|

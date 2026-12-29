@@ -62,6 +62,8 @@ test("chặn kết thúc từ 300K khi bàn giao chưa đạt, mỗi mốc một
   assert.equal(run("Stop", [reply(350_000)]).decision, "block");
   handoff(true);
   assert.equal(run("Stop", [reply(400_000)]), null);
+  handoff(false);
+  assert.equal(run("Stop", [reply(410_000)]).decision, "block", "đạt rồi hỏng trong cùng một mốc");
 });
 
 test("bỏ qua số của agent phụ, số cũ trước khi nén, và dòng đang ghi dở", () => {
@@ -75,6 +77,15 @@ test("bỏ qua số của agent phụ, số cũ trước khi nén, và dòng đa
 test("không đo được thì báo một lần, phiên mới mở thì im lặng", () => {
   const lines = Array(60).fill(JSON.stringify({ type: "assistant", message: {} }));
   assert.equal(run("UserPromptSubmit", lines.slice(0, 5)), null);
+  assert.equal(run("Stop", lines), null);
   assert.match(context(run("UserPromptSubmit", lines)), /Không đo được/);
   assert.equal(run("UserPromptSubmit", lines), null);
+});
+
+test("thiếu file ghi phiên thì báo, file trạng thái hỏng thì coi như chưa có", () => {
+  const gone = { transcript_path: join(dir, "gone.jsonl") };
+  assert.equal(run("UserPromptSubmit", [], gone), null);
+  assert.match(context(run("PostToolUse", [], gone)), /Không đo được/);
+  writeFileSync(join(dir, "bep-va-ly-context-s.json"), "");
+  assert.ok(run("PostToolUse", [reply(260_000)]));
 });

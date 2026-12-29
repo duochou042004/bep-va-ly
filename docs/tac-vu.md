@@ -17,7 +17,7 @@
 2. **Lệnh:** `dotnet run --project src/BepVaLy.Api -- migrate` và `-- seed`, chạy xong thì thoát. `seed` từ chối khi không phải môi trường `Development`. `pnpm dev` chạy cả hai trước khi mở API. API không tự migrate lúc khởi động (QD-36).
 3. **Kết nối:** `migrate` và `seed` dùng tài khoản `postgres`. API dùng cùng chuỗi kết nối, thêm `Options=-c role=bvl_app`, nên dev và test cũng bị chặn quyền như chạy thật.
 4. **Dữ liệu mẫu:** "Bộ nền" trong `du-lieu-api.md`, id cố định, `on conflict do nothing`. `pin_hash` ghi `!` (không khớp PIN nào), T-006 đặt PIN mẫu. Ca đang mở do Lan mở trên POS `A`, tiền đầu ca 500.000.
-5. **Danh tính** (QD-42), nằm trong module `Identity`: đọc cookie `bvl_device`, băm SHA-256, tìm `devices.token_hash` chưa bị thu hồi. Không có thì `401 DEVICE_NOT_REGISTERED`.
+5. **Danh tính** (QD-42), nằm trong module `Identity`: đọc cookie `bvl_device`, băm SHA-256, tìm `devices.token_hash` chưa bị thu hồi. Không có thì `401 DEVICE_NOT_REGISTERED`. Cookie có `Secure` ở mọi môi trường trừ `Development`.
 6. **Thực thể EF** chỉ cho bảng tác vụ này đọc: `Device`, `Category`, `Product`, `Variant`, `ModifierGroup`, `Modifier`, `ProductModifierGroup`. Tên cột đổi bằng `JsonNamingPolicy.SnakeCaseLower`, không thêm thư viện. Bộ lọc theo tenant đặt ở `AppDbContext`, trừ lúc tìm thiết bị theo cookie, vì khi đó chưa biết tenant.
 7. **`GET /api/menu`** trong module `Catalog`, dạng trả về ở `du-lieu-api.md`, mục "Menu".
 8. **Test:** `tests/BepVaLy.Api.Tests` tạo một database tên ngẫu nhiên, migrate, seed, xong thì xóa. Test đầu cuối dùng database `bvl_e2e`, khai trong `playwright.config.ts`.
@@ -34,6 +34,7 @@
 | HT-3 | Kết nối của API chạy `delete from orders` thì bị PostgreSQL từ chối |
 | – | Không có cookie, cookie lạ, thiết bị đã thu hồi: đều `401 DEVICE_NOT_REGISTERED` |
 | – | `seed` chạy hai lần không đổi số dòng. `seed` ở `Production` thoát khác 0 và không ghi gì. `/api/dev/...` ở `Production` trả `404` |
+| QD-42 | Cookie do `/api/dev/devices/{mã}` đặt có `HttpOnly`, `SameSite=Strict`, không có `Secure` |
 
 **Không làm:** trang web hiện menu (T-003), sửa menu (T-012), `GET /api/pos/state` (T-003), sự kiện `changed` (T-004).
 
@@ -75,6 +76,7 @@
 - IndexedDB có kho `cart`, `counter`, `outbox`. `outbox` mới có bước `sending` và `confirming`. Kho `state` và ba bước còn lại để T-011.
 - Quá 3 giây không có phản hồi: giữ nguyên đơn, báo "Chưa rõ đơn A08 đã lưu chưa" kèm nút **Gửi lại**. Gửi lại dùng đúng `id` và nội dung cũ. Tải lại trang cũng vậy. Chưa bán được đơn kế tiếp cho tới khi rõ, vì chưa có phiếu offline.
 - Phần nhìn làm theo `man-hinh.md`, mục "Làm phần nhìn cho giao diện thật". **Gửi ảnh cho chủ dự án xem**, đây là lần đầu có giao diện thật.
+- Bảng tùy chọn hiện đúng tên trong dữ liệu ("Ít đường"). Bản vẽ trong `man-hinh.md` viết tắt.
 - Các nút Báo hết món, Đơn hôm nay, Đóng ca, Giảm giá, VietQR chưa hiện, vì chưa làm.
 
 **Test phải có:** đầu cuối cho luồng 5 chạm, chạm đúp nút thu tiền (BH-7a), mất phản hồi rồi gửi lại chỉ có một đơn, nhóm bắt buộc chưa chọn thì khóa nút thu tiền (BH-1), ghi chú 200 ký tự và tên 60 ký tự không tràn (BH-3). Hàm thuần cho tính tổng, tiền thối, cấp số gọi qua `A99` sang `A100` và sang ngày mới. Ảnh bốn trạng thái ở hai kích thước POS.
@@ -98,7 +100,7 @@
 **Làm rõ:**
 - Trang dùng lại `GET /api/orders/active` và hub của T-004.
 - Việc chạy nền chuyển trạng thái bằng một câu `update` có điều kiện thời gian, nên chạy trùng cũng vô hại. Lấy giờ của database.
-- **Thử tại quán khi chưa có deploy** (T-022 chờ NM-9): một laptop chạy ứng dụng, tablet và TV vào qua mạng nội bộ. Chỉ mở cổng trang web ra mạng nội bộ, API và database vẫn ở `127.0.0.1`. Ghi cách chạy vào `README.md`. Chỉ dùng dữ liệu mẫu, không nhận tiền thật, vì chưa có đăng nhập.
+- **Thử tại quán khi chưa có deploy** (T-022 chờ NM-9): một laptop chạy ứng dụng và mở `/pos` ở `127.0.0.1`, tablet và TV mở `/kds` và `/display` qua `http://<IP laptop>`. POS phải nằm trên laptop, vì qua HTTP trình duyệt tắt `crypto.randomUUID` và service worker. `/kds` và `/display` không được dùng hai thứ đó. Chỉ mở cổng trang web ra mạng nội bộ, API và database vẫn ở `127.0.0.1`. Ghi cách chạy vào `README.md`. Chỉ dùng dữ liệu mẫu, không nhận tiền thật, vì chưa có đăng nhập.
 
 **Test phải có:** GS-1 gồm khớp KDS trong 2 giây và tự hoàn tất đúng số phút cấu hình, GS-2 gồm hub đứt và quá 30 giây không tải lại được, API khởi động lại thì chạy ngay một lượt.
 

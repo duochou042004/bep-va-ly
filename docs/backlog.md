@@ -28,7 +28,7 @@ T-001 đến T-005 là lát cắt mỏng, đem ra quán dùng thử rồi mới 
 | T-003 | Màn hình POS: chọn món, thu tiền mặt | BH-1, BH-3, BH-5, BH-7, QD-29, QD-30 | T-002 | chờ |
 | T-004 | KDS và realtime | KD-1, KD-3, QD-30 | T-002 | chờ |
 | T-005 | Gọi số, tự hoàn tất → **thử tại quán** | GS-1, GS-2 | T-004 | chờ |
-| T-006 | Đăng ký thiết bị, PIN, vai trò | TK-1, TK-2, QD-32 | T-002 | chờ |
+| T-006 | Đăng ký thiết bị, PIN, vai trò | TK-1, TK-2, QD-32, QD-42 | T-002 | chờ |
 | T-007 | Đăng nhập quản trị hai lớp, trang thiết bị và nhân viên | TK-1, TK-2, TK-3 | T-006 | chờ |
 | T-008 | Mở và đóng ca, nộp/rút két | CA-1, CA-2, CA-4 | T-006 | chờ |
 | T-009 | Hủy, hoàn tiền, nhật ký | HT-1, HT-2, HT-3, TK-4, CA-2 | T-008 | chờ |

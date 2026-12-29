@@ -13,7 +13,7 @@ const STEP = 50_000; // giữa một lượt, chỉ nhắc lại sau mỗi 50K
 
 const input = JSON.parse(readFileSync(0, "utf8"));
 const event = input.hook_event_name;
-if (input.agent_id || !existsSync(input.transcript_path)) process.exit(0);
+if (input.agent_id) process.exit(0);
 
 // Trả số token, null khi vừa nén xong nên chưa có số mới, undefined khi không tìm thấy số nào
 const readTokens = (lines) => {
@@ -35,23 +35,28 @@ const readTokens = (lines) => {
   }
 };
 
-const lines = readFileSync(input.transcript_path, "utf8").trimEnd().split("\n");
+const hasTranscript = existsSync(input.transcript_path);
+const lines = hasTranscript ? readFileSync(input.transcript_path, "utf8").trimEnd().split("\n") : [];
 const tokens = readTokens(lines);
 
 const stateFile = join(tmpdir(), `bep-va-ly-context-${input.session_id}.json`);
-const state = existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, "utf8")) : { reminded: 0, blocked: 0 };
+let state = { reminded: 0, blocked: 0 };
+try {
+  state = JSON.parse(readFileSync(stateFile, "utf8"));
+} catch {
+  // chưa có, hoặc hook chạy song song đang ghi dở
+}
 const save = (change) => writeFileSync(stateFile, JSON.stringify({ ...state, ...change }));
-const say = (text) => {
-  if (event !== "Stop")
-    console.log(
-      JSON.stringify({ systemMessage: text, hookSpecificOutput: { hookEventName: event, additionalContext: text } }),
-    );
-};
+const say = (text) =>
+  console.log(
+    JSON.stringify({ systemMessage: text, hookSpecificOutput: { hookEventName: event, additionalContext: text } }),
+  );
 
 if (!(tokens >= START)) {
   // Không đo được thì phải nói, kẻo tưởng là đang thấp
-  if (Number.isNaN(tokens) || (tokens === undefined && lines.length > 50)) {
-    if (!state.unknown) {
+  const missing = !hasTranscript && event === "PostToolUse"; // phiên mới mở thì file chưa có là bình thường
+  if (Number.isNaN(tokens) || missing || (tokens === undefined && lines.length > 50)) {
+    if (!state.unknown && event !== "Stop") {
       save({ unknown: true });
       say("Không đo được context từ file ghi phiên. Tự đo bằng get_usage hoặc /context (docs/quy-trinh.md).");
     }
@@ -75,11 +80,11 @@ if (event === "Stop") {
     encoding: "utf8",
     timeout: 60_000,
   });
+  if (check.status === 0) process.exit(0);
   save({ blocked: step });
-  if (check.status !== 0)
-    console.log(
-      JSON.stringify({ decision: "block", reason: `${text}\nBàn giao chưa đạt:\n${check.stderr.slice(0, 3000)}` }),
-    );
+  console.log(
+    JSON.stringify({ decision: "block", reason: `${text}\nBàn giao chưa đạt:\n${check.stderr.slice(0, 3000)}` }),
+  );
 } else if (event === "UserPromptSubmit" || step > state.reminded) {
   save({ reminded: step });
   say(text);
