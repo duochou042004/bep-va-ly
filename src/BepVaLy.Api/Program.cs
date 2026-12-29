@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using BepVaLy.Api;
 using BepVaLy.Api.Catalog;
 using BepVaLy.Api.Data;
@@ -25,10 +26,13 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 {
     options.SerializerOptions.RespectNullableAnnotations = true;
     options.SerializerOptions.RespectRequiredConstructorParameters = true;
+    // Số viết trong ngoặc kép là sai kiểu. Client sinh ra cũng nhờ vậy mà có kiểu number
+    options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
 });
 // Mặc định chỉ Development mới ném lỗi. Bật ở mọi nơi để JSON sai cũng có "code"
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
 builder.Services.AddSignalR();
+builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
@@ -42,6 +46,9 @@ app.MapGet("/api/health", async (AppDbContext db, CancellationToken ct) => new H
 app.MapDevDevices();
 app.MapMenu();
 app.MapOrders();
+app.MapPosState();
+if (app.Environment.IsDevelopment())
+    app.MapOpenApi();
 app.MapHub<StoreHub>("/hubs/store");
 
 app.Run();

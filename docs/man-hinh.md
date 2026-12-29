@@ -79,11 +79,29 @@ TV
 | Kích thước thử | POS 1366×768 và 1920×1080, KDS 1280×800, TV 1920×1080, quản trị 390×844 (giả định, chưa mua thiết bị). Thử lại trên máy thật khi có |
 | Phong cách | Lấy ý từ phiếu order giấy: nền sáng ấm, chữ đậm, một màu nhấn, font Be Vietnam Pro lưu trong repo. Không dùng lưới thẻ số liệu kiểu dashboard |
 
+## Phần nhìn
+
+Giá trị màu, chữ và khoảng cách nằm ở `apps/web/src/styles/global.css`. Bảng này chỉ nói dùng thế nào.
+
+| Biến | Dùng cho |
+|---|---|
+| `--desk`, `--paper` | Mặt bàn và tờ giấy. Thứ bấm được hoặc đọc được nằm trên giấy, mặt bàn để trống |
+| `--ink`, `--ink-soft` | Chữ chính và chữ phụ. Chữ phụ vẫn đọc được trên cả hai nền |
+| `--accent` | Màu nhấn duy nhất, xanh mực bút bi. Nền đặc chỉ cho **một** việc chính trên màn hình (Thu tiền, Đủ tiền, Gửi lại), và số gọi |
+| `--accent-tint` | Thứ đang chọn: tùy chọn, dòng đơn. Kèm viền đậm, không chỉ đổi màu |
+| `--alert`, `--alert-tint` | Chỉ khi nhân viên phải làm gì đó: chưa chọn, mất mạng, đơn chưa lưu |
+| `--touch`, `--gap` | Ô chạm và khoảng cách nhỏ nhất |
+
+- **Đơn là một tờ phiếu:** mép trên răng cưa, đường xé nét đứt, số gọi to nhất. Các phần khác giữ phẳng, không đổ bóng hay chuyển màu.
+- **Ba độ đậm:** 400 để đọc, 600 cho tên và nút, 800 cho số tiền, số gọi và việc chính.
+- **Bị khóa** thì viền đứt, nền trong. Nút thu tiền bị khóa luôn ghi lý do ngay trong nút.
+- Kích thước tính theo `rem`, cỡ gốc lớn dần theo màn hình POS. Không có hiệu ứng chuyển động.
+
 ## Làm phần nhìn cho giao diện thật
 
 Áp dụng từ T-003 (QD-29). Luồng thao tác giữ như bản phác, phần nhìn thiết kế lại.
 
-1. `ibelick/create-design-md`: chốt màu, chữ, khoảng cách trước khi viết màn hình đầu tiên.
+1. `ibelick/create-design-md`: chốt màu, chữ, khoảng cách trước khi viết màn hình đầu tiên. Đã làm ở T-003, kết quả là mục "Phần nhìn", không có file `DESIGN.md` riêng. Màn hình mới dùng lại, thiếu gì mới thêm.
 2. `ibelick/baseline-ui`: theo khi viết từng màn hình.
 3. `ibelick/improve-ui` và `ibelick/fixing-accessibility`: rà lại trước khi gọi agent `danh-gia`.
 4. Gửi ảnh màn hình cho chủ dự án xem phần nhìn ở T-003.

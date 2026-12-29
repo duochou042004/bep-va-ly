@@ -113,7 +113,7 @@ IndexedDB, xin trình duyệt giữ lâu dài (`navigator.storage.persist()`). G
 | Kho | Giữ gì |
 |---|---|
 | `state` | Kết quả `GET /api/pos/state` lần cuối: thiết bị, quán, người đang đăng nhập, menu, ca đang mở. Thêm độ lệch giờ với server |
-| `cart` | Giỏ đang bán, `id` đơn và số gọi đã cấp cho giỏ đó |
+| `cart` | Giỏ đang bán, `id` đơn, số gọi đã cấp cho giỏ đó và ngày kinh doanh của số. Dòng món chỉ giữ mã, tên và giá lấy từ menu |
 | `counter` | Ngày kinh doanh và số gọi lớn nhất đã cấp. Lấy số lớn hơn giữa kho này và server |
 | `outbox` | Đơn đã thu tiền mà chưa xong việc với server, và các lần mở két chưa gửi |
 
@@ -127,6 +127,7 @@ Mỗi đơn trong `outbox` ở một trong năm bước:
 | `confirming` | Server đã có đơn, chờ gửi xác nhận cho KDS | Gửi được → xong. Mất phản hồi, 5xx, 401, 429 → gửi lại. Lỗi rõ ràng khác → xong, vì đơn đã nằm trên server |
 | `failed` | Server báo lỗi, hiện trên POS cho người xem | Bấm gửi lại → `queued` |
 
+- **Trước T-011** chưa có phiếu offline, nên: mất phản hồi thì đơn ở lại `sending`, màn hình khóa bán và cho **Gửi lại**, mở lại trang thì tự gửi lại đúng đơn đó với `soldOffline: false`. Biết đang mất mạng thì khóa luôn nút thu tiền. Chạm món trong lúc đơn trước đang gửi thì chờ có kết quả mới vào giỏ mới, đơn đó hỏng thì bỏ những lần chạm này.
 - **Tải lại trang** (OF-1b): đơn đang `sending` gửi lại ngay với `soldOffline: true`, vì tiền đã thu nên server không được từ chối. Quá 3 giây không có phản hồi thì cũng sang `printing`. Đơn đang `printing` thì hỏi nhân viên phiếu đã ra chưa, vì máy không tự biết được.
 - **Sau khi tải lại, POS luôn hỏi "Quầy pha đã làm A07 chưa?" trước khi in phiếu dải đen**, dù đơn mới thu bao lâu, vì phiếu có thể ra sau mốc 10 giây và quầy pha đã bấm "Không có phiếu" (QD-37). Đã làm → `queued` với `ticketPrinted: true`, không in. Chưa làm thì nhân viên báo quầy pha chờ phiếu, rồi mới in.
 - **Gửi lại** lần lượt theo giờ bán, từ trang POS, khi có mạng lại và mỗi 15 giây. Đơn lỗi không chặn đơn sau.
@@ -197,7 +198,13 @@ Số phiên bản nằm trong file của repo, không chép lại ở đây: `gl
 | .NET 10 | .NET 11 đã ra, nhưng brief chốt .NET 10 và bản này hỗ trợ tới 14/11/2028 |
 | PostgreSQL 18, TypeScript 6 | QD-10 |
 | SignalR client 10 | Khớp với server, không lên 11 trước server |
-| Sinh client API: `@hey-api/openapi-ts` 0.99.0, **chưa cài** | Cài ở T-003, nơi đầu tiên trang web gọi API nghiệp vụ. `openapi-typescript` chỉ nhận TypeScript 5. Gói này chưa tới 1.0 nên ghim chính xác |
+| Sinh client API: `@hey-api/openapi-ts` | `openapi-typescript` chỉ nhận TypeScript 5. Gói này chưa tới 1.0 nên ghim chính xác |
+
+## Client API của trang web
+
+API → `apps/web/openapi.json` (có trong Git) → `apps/web/src/api/` (không có trong Git, sinh lại mỗi lần `dev`, `types`, `build`).
+
+Đổi API thì chạy `pnpm check`: test `CommittedDocumentMatchesApi` ghi lại `openapi.json` rồi báo hỏng. Commit file mới và chạy lại. API trả JSON số là số, không nhận số viết trong ngoặc kép.
 
 ## Kiểm tra tự động
 

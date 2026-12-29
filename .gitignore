@@ -23,3 +23,6 @@ test-results/
 .tmp/
 *.log
 .DS_Store
+
+# Client sinh tu apps/web/openapi.json
+apps/web/src/api/

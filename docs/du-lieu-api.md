@@ -68,7 +68,7 @@ Không xóa món, size hay tùy chọn, chỉ ẩn, vì đơn cũ còn trỏ t�
 | `PUT /api/staff/{id}` | Chủ | Đổi tên, PIN, cho nghỉ |
 | `GET /api/store` | Chủ | Cấu hình quán và mốc doanh thu năm |
 | `PUT /api/store` | Chủ | Sửa cấu hình trên |
-| `GET /api/pos/state` | Thiết bị | Mọi thứ POS cần giữ để chạy offline: thiết bị, quán, danh sách tên nhân viên, người đang đăng nhập, menu đang bán và tạm hết, ca đang mở, số gọi lớn nhất đã dùng hôm nay theo chữ cái của máy, giờ server |
+| `GET /api/pos/state` | Thiết bị | Chỉ máy POS, máy khác nhận `FORBIDDEN`. Mọi thứ POS cần giữ để chạy offline: thiết bị, quán, danh sách tên nhân viên, người đang đăng nhập, menu đang bán và tạm hết, ca đang mở, số gọi lớn nhất đã dùng hôm nay theo chữ cái của máy, giờ server |
 | `GET /api/menu` | Thiết bị | Menu đang bán và tạm hết |
 | `PUT /api/products/{id}/availability` | Nhân viên | `{soldOut}`. Chỉ đổi giữa đang bán và tạm hết, món đang ẩn thì từ chối |
 | `GET /api/admin/menu` | Chủ | Menu đầy đủ, kể cả phần đã ẩn |

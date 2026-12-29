@@ -24,7 +24,7 @@ Khách order tại quầy, người pha thấy đơn ngay, TV gọi số mời l
 </div>
 
 > [!NOTE]
-> Đang dựng nền móng, **chưa có tính năng bán hàng**. Phần dưới mô tả thứ sẽ làm trong giai đoạn 1. Về sau thêm kiosk và web đặt trước.
+> Mới có **màn hình bán hàng thu tiền mặt**, chạy trên máy dev với dữ liệu mẫu. Phần dưới mô tả thứ sẽ làm trong giai đoạn 1. Về sau thêm kiosk và web đặt trước.
 
 ## Một đơn đi như thế nào
 
@@ -82,7 +82,7 @@ Khi `gh` và `glab` hỏi, chọn HTTPS và đồng ý cho Git dùng đăng nh�
 pnpm dev
 ```
 
-Mở http://127.0.0.1:4321, mong đợi hai dòng "Đã nối, <giờ>" và "Xin chào từ máy chủ". `pnpm dev` tự tạo bảng và nạp menu mẫu. Chưa có màn hình nào hiện menu, muốn xem dữ liệu thì mở http://127.0.0.1:4321/api/dev/devices/dev-pos-a để nhận máy mẫu, rồi http://127.0.0.1:4321/api/menu.
+Mở http://127.0.0.1:4321, mong đợi hai dòng "Đã nối, <giờ>" và "Xin chào từ máy chủ". `pnpm dev` tự tạo bảng và nạp menu mẫu. Bán thử: mở http://127.0.0.1:4321/api/dev/devices/dev-pos-a để nhận máy mẫu, rồi http://127.0.0.1:4321/pos.
 
 Sửa code là trang tự cập nhật. Dừng bằng Ctrl+C, dòng "Failed" lúc dừng là bình thường. PostgreSQL vẫn chạy nền, tắt bằng `docker compose stop`.
 

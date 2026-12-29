@@ -17,6 +17,10 @@ public record ShiftSummary(Guid Id, DateTimeOffset OpenedAt, DateTimeOffset? Clo
 
 public static class ShiftLedger
 {
+    public static Task<ShiftSummary?> OpenAsync(AppDbContext db, CancellationToken ct) =>
+        db.Shifts.Where(s => s.ClosedAt == null)
+            .Select(s => new ShiftSummary(s.Id, s.OpenedAt, s.ClosedAt, s.Version)).SingleOrDefaultAsync(ct);
+
     // Ghi nhận ca có thêm khoản tiền. Một câu lệnh vừa kiểm ca vừa khóa ca tới hết transaction (QD-31)
     public static async Task<IResult?> AddMoneyAsync(AppDbContext db, Guid shiftId, CancellationToken ct)
     {

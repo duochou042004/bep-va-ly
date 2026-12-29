@@ -34,8 +34,10 @@ public static class OrderEndpoints
 {
     public static void MapOrders(this WebApplication app)
     {
-        app.MapPost("/api/orders", CreateAsync).RequireStaff();
-        app.MapPut("/api/orders/{id:guid}/confirmation", ConfirmAsync).RequireDevice();
+        app.MapPost("/api/orders", CreateAsync).RequireStaff()
+            .WithName("createOrder").Produces<OrderResponse>(StatusCodes.Status201Created).Produces<OrderResponse>();
+        app.MapPut("/api/orders/{id:guid}/confirmation", ConfirmAsync).RequireDevice()
+            .WithName("confirmOrder").Produces<OrderResponse>();
     }
 
     // Thứ tự các bước ở docs/kien-truc.md, mục "Server nhận đơn"
@@ -160,7 +162,7 @@ public static class OrderEndpoints
             // Mã đơn hay mã khoản tiền đã có, có thể của quán khác: trả như nhau để không lộ (CH-1)
             return unique.ConstraintName == "ux_orders_call_number"
                 ? ApiError.Problem(StatusCodes.Status409Conflict, "CALL_NUMBER_TAKEN",
-                    ("nextCallNumber", await NextCallNumberAsync(db, device.CallLetter!, order.BusinessDate, ct)))
+                    ("nextCallNumber", $"{device.CallLetter}{await LastCallNumberAsync(db, device.CallLetter!, order.BusinessDate, ct) + 1:00}"))
                 : ApiError.Problem(StatusCodes.Status404NotFound, "NOT_FOUND");
         }
         await transaction.CommitAsync(ct);
@@ -194,13 +196,14 @@ public static class OrderEndpoints
     private static Task<Order?> FindAsync(AppDbContext db, Guid id, CancellationToken ct) =>
         db.Orders.AsNoTracking().SingleOrDefaultAsync(o => o.Id == id, ct);
 
-    private static async Task<string> NextCallNumberAsync(
+    // Số lớn nhất đã dùng trong ngày theo chữ cái, chưa có đơn nào thì 0
+    public static async Task<int> LastCallNumberAsync(
         AppDbContext db, string letter, DateOnly businessDate, CancellationToken ct)
     {
         // Số dài hơn là số lớn hơn: A100 sau A99
         var last = await db.Orders.Where(o => o.BusinessDate == businessDate && o.CallNumber.StartsWith(letter))
             .OrderByDescending(o => o.CallNumber.Length).ThenByDescending(o => o.CallNumber)
             .Select(o => o.CallNumber).FirstOrDefaultAsync(ct);
-        return $"{letter}{(last is null ? 0 : int.Parse(last.AsSpan(1), CultureInfo.InvariantCulture)) + 1:00}";
+        return last is null ? 0 : int.Parse(last.AsSpan(1), CultureInfo.InvariantCulture);
     }
 }

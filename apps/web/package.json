@@ -3,10 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "astro dev --ignore-lock",
-    "types": "astro check",
+    "dev": "openapi-ts && astro dev --ignore-lock",
+    "types": "openapi-ts && astro check",
     "test": "node --test \"src/**/*.test.ts\"",
-    "build": "astro build"
+    "build": "openapi-ts && astro build"
   },
   "dependencies": {
     "@astrojs/react": "7.1.11",
@@ -17,6 +17,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@hey-api/openapi-ts": "0.99.0",
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
