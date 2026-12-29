@@ -75,11 +75,21 @@ test("bỏ qua số của agent phụ, số cũ trước khi nén, và dòng đa
 });
 
 test("không đo được thì báo một lần, phiên mới mở thì im lặng", () => {
-  const lines = Array(60).fill(JSON.stringify({ type: "assistant", message: {} }));
-  assert.equal(run("UserPromptSubmit", lines.slice(0, 5)), null);
+  const lines = Array(201).fill(JSON.stringify({ type: "attachment" }));
+  assert.equal(run("PostToolUse", lines.slice(0, 60)), null);
   assert.equal(run("Stop", lines), null);
   assert.match(context(run("UserPromptSubmit", lines)), /Không đo được/);
   assert.equal(run("UserPromptSubmit", lines), null);
+});
+
+test("định dạng đổi giữa phiên thì báo, không lùi về số cũ", () => {
+  const noUsage = JSON.stringify({ type: "assistant", message: {} });
+  assert.match(context(run("PostToolUse", [reply(100_000), noUsage])), /Không đo được/);
+  const renamed = JSON.stringify({ type: "assistant", message: { usage: { tokens: 1 } } });
+  assert.match(context(run("PostToolUse", [reply(100_000), renamed], { session_id: "s2" })), /Không đo được/);
+  const failed = JSON.stringify({ type: "assistant", message: { usage: { ...usage(1502), input_tokens: 0 } } });
+  const zero = failed.replace(/:(1000|500)\b/g, ":0");
+  assert.match(context(run("PostToolUse", [reply(260_000), zero], { session_id: "s3" })), /260K/);
 });
 
 test("thiếu file ghi phiên thì báo, file trạng thái hỏng thì coi như chưa có", () => {
