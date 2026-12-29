@@ -195,6 +195,8 @@ for (const [width, height] of [
 test("tải lại trang thì giỏ và số gọi còn nguyên, bỏ món hoàn tác được", async ({ page }) => {
   await tap(page, /^Cà phê sữa đá/);
   await tap(page, /^Bạc xỉu/);
+  // Ô ghi chú của món trước còn hiện tới khi món mới lưu xong
+  await expect(page.getByRole("region", { name: "Tùy chọn cho Bạc xỉu" })).toBeVisible();
   await page.getByLabel("Ghi chú").fill("ít ngọt");
   await expect(slip(page)).toContainText("ít ngọt");
   const before = await slip(page).locator("h2").textContent();

@@ -37,6 +37,15 @@ const openKds = async (page: Page) => {
   await expect(page.getByRole("status")).toHaveText(/đơn đang làm$/);
 };
 
+// Đơn của pos.spec.ts chạy cùng lúc làm thẻ xê dịch. Test đo vị trí thì chỉ giữ đơn của quầy B
+const onlyCounterB = (page: Page) =>
+  page.route(ACTIVE, async (route) => {
+    const response = await route.fetch();
+    const active = await response.json();
+    const orders = active.orders.filter((o: { callNumber: string }) => o.callNumber.startsWith("B"));
+    await route.fulfill({ response, json: { ...active, orders } });
+  });
+
 // Bán thẳng qua API, mỗi tên món một dòng với tùy chọn mặc định
 async function sell(names: string[], { confirm = true, note = "" } = {}) {
   const state: PosState = await (await pos.get("/api/pos/state")).json();
@@ -99,6 +108,8 @@ test.beforeAll(async ({ playwright, baseURL }) => {
   await pos.get("/api/dev/devices/dev-pos-b");
 });
 test.afterAll(() => pos.dispose());
+// Trang còn tự tải lại lúc test vừa xong
+test.afterEach(({ page }) => page.unrouteAll({ behavior: "ignoreErrors" }));
 
 // Lượt trước để lại đơn trong bvl_e2e. Làm xong hết để thẻ của test nằm trong màn hình
 test.beforeEach(async ({ page }) => {
@@ -166,6 +177,7 @@ test("bấm xong từng món, món cuối thì đơn rời màn hình, hoàn tá
 });
 
 test("chạm đúp Xong đơn không làm xong luôn đơn dồn vào chỗ đó", async ({ page }) => {
+  await onlyCounterB(page);
   const [first, second] = [await sell(["Cà phê đen"]), await sell(["Bạc xỉu"])];
   await openKds(page);
   const spot = await finish(page, first.callNumber).boundingBox();
@@ -193,13 +205,7 @@ test("đơn chưa xác nhận: thẻ mờ, sau 10 giây thành KIỂM PHIẾU, K
     const real = Date.now;
     Date.now = () => real() + 3 * 3600_000;
   });
-  // Đơn của pos.spec.ts chạy cùng lúc làm hàng thẻ cao lên, nên chỉ giữ đơn của quầy B
-  await page.route(ACTIVE, async (route) => {
-    const response = await route.fetch();
-    const active = await response.json();
-    const orders = active.orders.filter((o: { callNumber: string }) => o.callNumber.startsWith("B"));
-    await route.fulfill({ response, json: { ...active, orders } });
-  });
+  await onlyCounterB(page);
   const before = await sell(["Cà phê đen"]);
   await openKds(page);
   const order = await sell(["Cà phê sữa đá", "Bạc xỉu", "Latte"], { confirm: false });
