@@ -81,8 +81,9 @@ function keepNoTicket(noTicket: string[]) {
 
 async function sendNoTicket() {
   for (const id of view.noTicket) {
-    const { data } = await confirmOrder({ path: { id }, signal: AbortSignal.timeout(NO_ANSWER_MS) });
+    const { data, error, response } = await confirmOrder({ path: { id }, signal: AbortSignal.timeout(NO_ANSWER_MS) });
     if (data?.id === id) void load();
+    else if (failureOf(error, response)?.code === "FORBIDDEN") set({ phase: "not-kds" });
   }
 }
 

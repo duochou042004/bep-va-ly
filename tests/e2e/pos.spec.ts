@@ -265,14 +265,23 @@ test("đơn chưa rõ gửi lại mà bị từ chối thì nhắc số tiền �
   await expect(slip(page)).toContainText("Đã lưu");
   await expect(held).toBeHidden();
 
-  // Khách bỏ về: bỏ hết món thì vẫn nhắc để trả tiền, đơn của khách kế tiếp thì không
+  // Làm đúng lời báo: bỏ món hết, chọn món khác cho chính khách đó. Vẫn phải nhắc
   await page.waitForTimeout(500);
   await loseThenRefuse();
   await tap(page, "Bỏ Cà phê sữa đá M");
   await expect(held).toBeVisible();
   await page.waitForTimeout(500);
   await tap(page, /^Bạc xỉu/);
-  await expect(slip(page)).toContainText("Bạc xỉu");
+  await expect(page.getByTestId("total")).toHaveText("32.000 đ");
+  await expect(held).toBeVisible();
+  await payButton(page).click();
+  await expect(held).toBeVisible();
+
+  // Khách lấy lại tiền
+  await tap(page, "Đã trả lại hết tiền cho khách");
+  await expect(held).toBeHidden();
+  await page.reload();
+  await expect(page.getByTestId("total")).toHaveText("32.000 đ");
   await expect(held).toBeHidden();
 });
 

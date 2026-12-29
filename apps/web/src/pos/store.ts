@@ -137,9 +137,8 @@ export function addProduct(product: MenuProduct) {
       set({ error: `Mỗi đơn tối đa ${MAX_LINES} dòng món.` });
       return;
     }
-    // Giỏ đã bỏ hết món thì món mới là của khách khác
-    const held = base.cart.lines.length > 0 ? base.cart.held : undefined;
-    const cart = { ...base.cart, lines, held };
+    // Bỏ hết món rồi chọn món khác vẫn có thể là khách đó, nên chỉ returnHeld hoặc đơn lưu được mới bỏ lời nhắc
+    const cart = { ...base.cart, lines, held: view.cart?.held };
     await save({ ...base, cart });
     if ("counter" in base) counter = base.counter;
     set({ cart, selected: key, last: null, error: null });
@@ -189,6 +188,14 @@ export const undoRemove = () =>
         ? { removed: null, selected: view.removed.line.key }
         : {},
   );
+
+export const returnHeld = () =>
+  run(async () => {
+    if (!view.cart) return;
+    const cart = { ...view.cart, held: undefined };
+    await save({ cart });
+    set({ cart });
+  });
 
 export const selectLine = (key: string) => set({ selected: key });
 export const setPaying = (paying: boolean) => set({ paying, error: null });

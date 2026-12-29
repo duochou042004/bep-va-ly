@@ -218,10 +218,13 @@ function Slip({ view, lines }: { view: store.View; lines: LineView[] }) {
         </p>
       )}
       {cart?.held && (
-        <p className="error" role="alert">
+        <div className="error" role="alert">
           Đơn này đã cầm tiền của khách: khách đưa {formatMoney(cart.held.tendered)}, đã báo thối{" "}
           {formatMoney(cart.held.change)}. Đừng thu lại từ đầu, chỉ thu thêm hoặc trả lại phần chênh.
-        </p>
+          <button type="button" onClick={store.returnHeld}>
+            Đã trả lại hết tiền cho khách
+          </button>
+        </div>
       )}
       <p className="total">
         <span>Tổng</span>

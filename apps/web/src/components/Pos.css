@@ -262,6 +262,11 @@
   padding-top: 0.5rem;
   overflow-wrap: anywhere;
 }
+.slip .error button {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+}
 .total {
   display: flex;
   justify-content: space-between;
