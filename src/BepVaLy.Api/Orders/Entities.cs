@@ -12,6 +12,7 @@ public class Order : IStoreOwned
     public required string CallNumber { get; init; }
     public DateOnly BusinessDate { get; init; }
     public DateTimeOffset SoldAt { get; init; }
+    public DateTimeOffset CreatedAt { get; init; }
     public required string Status { get; init; }
     public required string PaymentStatus { get; init; }
     public long Subtotal { get; init; }
@@ -20,6 +21,7 @@ public class Order : IStoreOwned
     public required byte[] ContentHash { get; init; }
     public DateTimeOffset? ConfirmedAt { get; init; }
     public string? ConfirmedBy { get; init; }
+    public DateTimeOffset? ReadyAt { get; init; }
     public List<OrderItem> Items { get; init; } = [];
 }
 
@@ -38,6 +40,7 @@ public class OrderItem : IStoreOwned
     public long UnitPrice { get; init; }
     public short Quantity { get; init; }
     public required string Note { get; init; }
+    public DateTimeOffset? DoneAt { get; init; }
     public List<OrderItemModifier> Modifiers { get; init; } = [];
 }
 

@@ -29,10 +29,10 @@ public class OrderTests(ApiFixture api)
 
     private Task<object?> SqlAsync(string sql) => ApiFixture.ExecuteAsync(api.Database, sql);
 
-    private static CartItem Coffee(int quantity = 1) =>
+    internal static CartItem Coffee(int quantity = 1) =>
         new(CoffeeM, "Cà phê sữa đá", "M", 29000, quantity, "", [Sugar, Ice]);
 
-    private static OrderRequest Request(Shop shop, string callNumber = "A01", params CartItem[] items)
+    internal static OrderRequest Request(Shop shop, string callNumber = "A01", params CartItem[] items)
     {
         if (items.Length == 0)
             items = [Coffee()];
@@ -50,7 +50,7 @@ public class OrderTests(ApiFixture api)
         return (await response.Content.ReadFromJsonAsync<OrderResponse>(Ct))!;
     }
 
-    private static async Task<JsonElement> AssertErrorAsync(HttpResponseMessage response, HttpStatusCode status, string code)
+    internal static async Task<JsonElement> AssertErrorAsync(HttpResponseMessage response, HttpStatusCode status, string code)
     {
         var body = await response.Content.ReadAsStringAsync(Ct);
         Assert.True(status == response.StatusCode, body);

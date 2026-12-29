@@ -1,68 +1,3 @@
-/* Cỡ chữ gốc lớn dần theo màn hình, mọi kích thước khác tính theo rem. 1366px là 16px */
-html:has(.pos, .notice) {
-  font-size: clamp(16px, 0.6vw + 7.8px, 22px);
-}
-body:has(.pos, .notice) {
-  margin: 0;
-}
-
-:where(.pos, .notice) {
-  & button {
-    min-width: var(--touch);
-    min-height: var(--touch);
-    padding: 0.4rem 0.8rem;
-    border: 0.125rem solid var(--rule);
-    border-radius: var(--radius);
-    background: var(--paper);
-    color: inherit;
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-  & button:active:not(:disabled) {
-    transform: translateY(0.1rem);
-  }
-  & button[aria-pressed="true"] {
-    border-color: var(--accent);
-    background: var(--accent-tint);
-    color: var(--accent);
-  }
-  & button:disabled {
-    border-style: dashed;
-    background: transparent;
-    color: var(--ink-soft);
-    cursor: not-allowed;
-  }
-  & button.primary {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--paper);
-    font-weight: 800;
-  }
-  & button.primary:disabled {
-    border-color: var(--rule);
-    background: transparent;
-    color: var(--ink-soft);
-  }
-  & h1,
-  & h2,
-  & h3,
-  & p,
-  & ul {
-    margin: 0;
-    padding: 0;
-  }
-  & ul {
-    list-style: none;
-  }
-  & h2,
-  & h3 {
-    font-size: 1.125rem;
-    font-weight: 600;
-  }
-}
-
 .pos {
   display: grid;
   grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) 26.5rem;
@@ -138,12 +73,6 @@ body:has(.pos, .notice) {
     font-weight: 400;
   }
 }
-.blank {
-  border-radius: var(--radius);
-  background: var(--rule);
-  opacity: 0.45;
-}
-
 .options {
   box-sizing: border-box;
   min-height: 15.5rem;
@@ -333,13 +262,10 @@ body:has(.pos, .notice) {
   padding-top: 0.5rem;
   overflow-wrap: anywhere;
 }
-.error {
+.slip .error button {
+  display: block;
+  width: 100%;
   margin-top: 0.5rem;
-  padding: 0.6rem 0.75rem;
-  border-radius: var(--radius);
-  background: var(--alert-tint);
-  color: var(--alert);
-  font-weight: 600;
 }
 .total {
   display: flex;
@@ -457,25 +383,5 @@ body:has(.pos, .notice) {
   & .offline {
     color: var(--alert);
     font-weight: 600;
-  }
-}
-
-.notice {
-  display: grid;
-  place-content: center;
-  justify-items: start;
-  gap: 1rem;
-  height: 100dvh;
-  max-width: 34rem;
-  margin: 0 auto;
-
-  & h1 {
-    font-size: 2.25rem;
-    font-weight: 800;
-    line-height: 1.2;
-  }
-  & button {
-    padding: 0 2rem;
-    font-size: 1.25rem;
   }
 }

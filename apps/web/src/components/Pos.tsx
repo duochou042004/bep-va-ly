@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { MenuProduct, PosState } from "../api";
 import { type Cart, changeOf, formatMoney, type LineView, MAX_QUANTITY, tenderSuggestions, totalOf } from "../pos/cart";
 import * as store from "../pos/store";
+import { Notice } from "./Notice";
 import "./Pos.css";
 
 export function Pos() {
@@ -33,20 +34,6 @@ export function Pos() {
         </span>
         <span>{server.currentStaff ? `Ca của ${server.currentStaff.name}` : "Chưa đăng nhập"}</span>
       </footer>
-    </main>
-  );
-}
-
-function Notice(props: { title: string; children: React.ReactNode; action?: string; onAction?: () => void }) {
-  return (
-    <main className="notice" role="alert">
-      <h1>{props.title}</h1>
-      <p>{props.children}</p>
-      {props.action && (
-        <button type="button" className="primary" onClick={props.onAction}>
-          {props.action}
-        </button>
-      )}
     </main>
   );
 }
@@ -229,6 +216,15 @@ function Slip({ view, lines }: { view: store.View; lines: LineView[] }) {
         <p className="error" role="alert">
           {view.error}
         </p>
+      )}
+      {cart?.held && (
+        <div className="error" role="alert">
+          Đơn này đã cầm tiền của khách: khách đưa {formatMoney(cart.held.tendered)}, đã báo thối{" "}
+          {formatMoney(cart.held.change)}. Đừng thu lại từ đầu, chỉ thu thêm hoặc trả lại phần chênh.
+          <button type="button" onClick={store.returnHeld}>
+            Đã trả lại hết tiền cho khách
+          </button>
+        </div>
       )}
       <p className="total">
         <span>Tổng</span>

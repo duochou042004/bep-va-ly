@@ -20,7 +20,7 @@ Khách order tại quầy, người pha thấy đơn ngay, TV gọi số mời l
 </div>
 
 > [!NOTE]
-> Mới có **màn hình bán hàng thu tiền mặt**, chạy trên máy dev với dữ liệu mẫu. Phần dưới mô tả thứ sẽ làm trong giai đoạn 1. Về sau thêm kiosk và web đặt trước.
+> Mới có **màn hình bán hàng thu tiền mặt** và **màn hình pha chế**, chạy trên máy dev với dữ liệu mẫu. Phần dưới mô tả thứ sẽ làm trong giai đoạn 1. Về sau thêm kiosk và web đặt trước.
 
 ## Một đơn đi như thế nào
 
@@ -72,7 +72,9 @@ Khi `gh` và `glab` hỏi, chọn HTTPS và đồng ý cho Git dùng đăng nh�
 pnpm dev
 ```
 
-Mở http://127.0.0.1:4321, mong đợi hai dòng "Đã nối, <giờ>" và "Xin chào từ máy chủ". `pnpm dev` tự tạo bảng và nạp menu mẫu. Bán thử: mở http://127.0.0.1:4321/api/dev/devices/dev-pos-a để nhận máy mẫu, rồi http://127.0.0.1:4321/pos.
+Mở http://127.0.0.1:4321/api/dev/devices/dev-pos-a để nhận máy bán hàng mẫu, mong đợi hai dòng "Đã nối, <giờ>" và "Đã nối". `pnpm dev` tự tạo bảng và nạp menu mẫu. Bán thử ở http://127.0.0.1:4321/pos.
+
+Xem đơn vừa bán ở màn hình pha chế: trong cửa sổ ẩn danh, mở http://127.0.0.1:4321/api/dev/devices/dev-kds rồi http://127.0.0.1:4321/kds. Phải tách cửa sổ vì mỗi trình duyệt chỉ nhớ một máy.
 
 Sửa code là trang tự cập nhật. Dừng bằng Ctrl+C, dòng "Failed" lúc dừng là bình thường. PostgreSQL vẫn chạy nền, tắt bằng `docker compose stop`.
 

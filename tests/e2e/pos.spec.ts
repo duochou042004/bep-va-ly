@@ -65,6 +65,8 @@ test("bán đơn điển hình trong 5 chạm, tiền thối ở lại tới đ�
   await confirmed;
   await expect.poll(() => outbox(page)).toEqual([]);
 
+  // Ô món bỏ qua lần chạm trong 0,5 giây sau khi thu tiền (BH-7a)
+  await page.waitForTimeout(500);
   await tap(page, /^Latte/);
   await expect(page.getByTestId("change")).toBeHidden();
   const number = (text: string | null) => Number(text?.match(/A(\d+)/)?.[1]);
@@ -195,6 +197,8 @@ for (const [width, height] of [
 test("tải lại trang thì giỏ và số gọi còn nguyên, bỏ món hoàn tác được", async ({ page }) => {
   await tap(page, /^Cà phê sữa đá/);
   await tap(page, /^Bạc xỉu/);
+  // Ô ghi chú của món trước còn hiện tới khi món mới lưu xong
+  await expect(page.getByRole("region", { name: "Tùy chọn cho Bạc xỉu" })).toBeVisible();
   await page.getByLabel("Ghi chú").fill("ít ngọt");
   await expect(slip(page)).toContainText("ít ngọt");
   const before = await slip(page).locator("h2").textContent();
@@ -229,12 +233,60 @@ test("giá đổi thì giữ giỏ, hiện giá mới, thu lại bằng đúng m
   await expect(page.getByRole("alert")).toContainText("Đơn chưa được lưu. Giá vừa đổi.");
   await expect(page.getByTestId("total")).toHaveText("31.000 đ");
   expect(await outbox(page)).toEqual([]);
+  await expect(page.getByText("đã cầm tiền của khách")).toBeHidden();
   await page.reload();
   await expect(page.getByTestId("total")).toHaveText("31.000 đ");
   await page.route(ORDERS, (route) => route.abort());
   await pay(page);
   await expect.poll(() => sent.length).toBe(2);
   expect(sent[1]?.postDataJSON()).toMatchObject({ id: sent[0]?.postDataJSON().id, total: 31000 });
+});
+
+test("đơn chưa rõ gửi lại mà bị từ chối thì nhắc số tiền đã cầm, tới khi lưu được (BH-5)", async ({ page }) => {
+  const held = slip(page).getByText(/đã cầm tiền của khách: khách đưa 50.000 đ, đã báo thối 21.000 đ/);
+  const loseThenRefuse = async () => {
+    await page.route(ORDERS, (route) => route.abort(), { times: 1 });
+    await tap(page, /^Cà phê sữa đá/);
+    await pay(page, "50.000 đ");
+    await expect(page.getByRole("heading", { name: /^Chưa rõ đơn/ })).toBeVisible();
+    await page.route(ORDERS, (route) => route.fulfill({ status: 409, json: { code: "ITEM_SOLD_OUT", items: [] } }), {
+      times: 1,
+    });
+    await tap(page, "Gửi lại");
+    await expect(held).toBeVisible();
+  };
+
+  await loseThenRefuse();
+  await expect(page.getByRole("alert").first()).toContainText("Đơn chưa được lưu. Có món vừa hết.");
+  // Còn nguyên khi sửa đơn, tải lại trang và lúc thu tiền
+  await tap(page, "Thêm một Cà phê sữa đá M");
+  await expect(page.getByTestId("total")).toHaveText("58.000 đ");
+  await page.reload();
+  await expect(held).toBeVisible();
+  await payButton(page).click();
+  await expect(held).toBeVisible();
+  await tap(page, "Đủ tiền");
+  await expect(slip(page)).toContainText("Đã lưu");
+  await expect(held).toBeHidden();
+
+  // Làm đúng lời báo: bỏ món hết, chọn món khác cho chính khách đó. Vẫn phải nhắc
+  await page.waitForTimeout(500);
+  await loseThenRefuse();
+  await tap(page, "Bỏ Cà phê sữa đá M");
+  await expect(held).toBeVisible();
+  await page.waitForTimeout(500);
+  await tap(page, /^Bạc xỉu/);
+  await expect(page.getByTestId("total")).toHaveText("32.000 đ");
+  await expect(held).toBeVisible();
+  await payButton(page).click();
+  await expect(held).toBeVisible();
+
+  // Khách lấy lại tiền
+  await tap(page, "Đã trả lại hết tiền cho khách");
+  await expect(held).toBeHidden();
+  await page.reload();
+  await expect(page.getByTestId("total")).toHaveText("32.000 đ");
+  await expect(held).toBeHidden();
 });
 
 test("số gọi bị trùng thì tự lấy số mới, vẫn một đơn (BH-7e)", async ({ page, browser }) => {

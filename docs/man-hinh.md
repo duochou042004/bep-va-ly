@@ -57,6 +57,11 @@ Tablet ngang
 └──────────────┘ └──────────────────────────────┘
 ```
 
+- Hai dạng này nằm nguyên chỗ và nguyên cỡ của thẻ thường, chỉ đổi nội dung.
+- Chạm món là đánh dấu xong, chạm lần nữa là bỏ dấu. "Vừa xong" giữ ba đơn gần nhất.
+- Có thẻ rời đi thì các thẻ sau dồn chỗ, nên màn hình bỏ qua lần chạm trong 0,5 giây sau đó.
+- Nút "Xong đơn" chỉ có viền màu nhấn, vì mỗi thẻ có một nút.
+
 ## Màn hình gọi số
 
 TV

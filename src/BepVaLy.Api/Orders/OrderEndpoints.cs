@@ -7,6 +7,7 @@ using BepVaLy.Api.Data;
 using BepVaLy.Api.Identity;
 using BepVaLy.Api.Payments;
 using BepVaLy.Api.Shifts;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -42,7 +43,7 @@ public static class OrderEndpoints
 
     // Thứ tự các bước ở docs/kien-truc.md, mục "Server nhận đơn"
     private static async Task<IResult> CreateAsync(
-        OrderRequest request, AppDbContext db, CurrentDevice current, TimeProvider clock, CancellationToken ct)
+        OrderRequest request, AppDbContext db, CurrentDevice current, TimeProvider clock, IHubContext<StoreHub> hub, CancellationToken ct)
     {
         if (request.StaffId != current.StaffId)
             return ApiError.Problem(StatusCodes.Status403Forbidden, "FORBIDDEN");
@@ -65,7 +66,7 @@ public static class OrderEndpoints
         if (await FindAsync(db, request.Id, ct) is { } existing)
             return await ResendAsync(db, existing, hash, ct);
 
-        var result = await SaveAsync(request, hash, db, current, clock, ct);
+        var result = await SaveAsync(request, hash, db, current, clock, hub, ct);
         // Yêu cầu y hệt có thể vừa chen vào, rồi ca đóng hay giá đổi. Đơn đã lưu thì không được báo lỗi
         if (result is not IStatusCodeHttpResult { StatusCode: StatusCodes.Status201Created }
             && await FindAsync(db, request.Id, ct) is { } inserted)
@@ -74,7 +75,8 @@ public static class OrderEndpoints
     }
 
     private static async Task<IResult> SaveAsync(
-        OrderRequest request, byte[] hash, AppDbContext db, CurrentDevice current, TimeProvider clock, CancellationToken ct)
+        OrderRequest request, byte[] hash, AppDbContext db, CurrentDevice current, TimeProvider clock, IHubContext<StoreHub> hub,
+        CancellationToken ct)
     {
         // T-015 làm VietQR, T-010 làm giảm giá
         if (request.Payment.Method != "cash")
@@ -107,6 +109,7 @@ public static class OrderEndpoints
             CallNumber = request.CallNumber,
             BusinessDate = device.Store!.BusinessDateAt(now),
             SoldAt = now,
+            CreatedAt = now,
             Status = "in_progress",
             PaymentStatus = "paid",
             Subtotal = request.Total,
@@ -166,34 +169,40 @@ public static class OrderEndpoints
                 : ApiError.Problem(StatusCodes.Status404NotFound, "NOT_FOUND");
         }
         await transaction.CommitAsync(ct);
+        await hub.ChangedAsync(device.StoreId, "orders");
         return Results.Created((string?)null, OrderResponse.From(order, PaymentSummary.From(payment)));
     }
 
     // Chỉ lần đầu trên đơn "Đang làm" được ghi (QD-30)
     private static async Task<IResult> ConfirmAsync(
-        Guid id, AppDbContext db, CurrentDevice current, TimeProvider clock, CancellationToken ct)
+        Guid id, AppDbContext db, CurrentDevice current, TimeProvider clock, IHubContext<StoreHub> hub, CancellationToken ct)
     {
         var kind = current.Device!.Kind;
         if (kind is not ("pos" or "kds"))
             return ApiError.Problem(StatusCodes.Status403Forbidden, "FORBIDDEN");
 
         var now = clock.GetUtcNow();
-        await db.Orders.Where(o => o.Id == id && o.Status == "in_progress" && o.ConfirmedAt == null)
+        var confirmed = await db.Orders.Where(o => o.Id == id && o.Status == "in_progress" && o.ConfirmedAt == null)
             .ExecuteUpdateAsync(set => set.SetProperty(o => o.ConfirmedAt, now).SetProperty(o => o.ConfirmedBy, kind), ct);
+        if (confirmed > 0)
+            await hub.ChangedAsync(current.StoreId, "orders");
         return await FindAsync(db, id, ct) is { } order
-            ? Results.Ok(OrderResponse.From(order, await PaymentLedger.OfOrderAsync(db, id, ct)))
+            ? Results.Ok(await ResponseAsync(db, order, ct))
             : ApiError.Problem(StatusCodes.Status404NotFound, "NOT_FOUND");
     }
 
     private static async Task<IResult> ResendAsync(AppDbContext db, Order order, byte[] hash, CancellationToken ct)
     {
-        var response = OrderResponse.From(order, await PaymentLedger.OfOrderAsync(db, order.Id, ct));
+        var response = await ResponseAsync(db, order, ct);
         return order.ContentHash.SequenceEqual(hash)
             ? Results.Ok(response)
             : ApiError.Problem(StatusCodes.Status409Conflict, "ORDER_CONFLICT", ("order", response));
     }
 
-    private static Task<Order?> FindAsync(AppDbContext db, Guid id, CancellationToken ct) =>
+    internal static async Task<OrderResponse> ResponseAsync(AppDbContext db, Order order, CancellationToken ct) =>
+        OrderResponse.From(order, await PaymentLedger.OfOrderAsync(db, order.Id, ct));
+
+    internal static Task<Order?> FindAsync(AppDbContext db, Guid id, CancellationToken ct) =>
         db.Orders.AsNoTracking().SingleOrDefaultAsync(o => o.Id == id, ct);
 
     // Số lớn nhất đã dùng trong ngày theo chữ cái, chưa có đơn nào thì 0

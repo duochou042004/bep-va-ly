@@ -74,3 +74,83 @@ body {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Cỡ chữ gốc lớn dần theo màn hình, mọi kích thước khác tính theo rem. 1366px là 16px */
+html:has(.pos, .kds, .notice) {
+  font-size: clamp(16px, 0.6vw + 7.8px, 22px);
+}
+body:has(.pos, .kds, .notice) {
+  margin: 0;
+}
+
+:where(.pos, .kds, .notice) {
+  & button {
+    min-width: var(--touch);
+    min-height: var(--touch);
+    padding: 0.4rem 0.8rem;
+    border: 0.125rem solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  & button[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent-tint);
+    color: var(--accent);
+  }
+  & button:disabled {
+    border-style: dashed;
+    background: transparent;
+    color: var(--ink-soft);
+    cursor: not-allowed;
+  }
+  & button.primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--paper);
+    font-weight: 800;
+  }
+  & button.primary:disabled {
+    border-color: var(--rule);
+    background: transparent;
+    color: var(--ink-soft);
+  }
+  & button:active:not(:disabled) {
+    transform: translateY(0.1rem);
+  }
+  & h1,
+  & h2,
+  & h3,
+  & p,
+  & ul {
+    margin: 0;
+    padding: 0;
+  }
+  & ul {
+    list-style: none;
+  }
+  & h2,
+  & h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+}
+
+.blank {
+  border-radius: var(--radius);
+  background: var(--rule);
+  opacity: 0.45;
+}
+
+.error {
+  margin-top: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius);
+  background: var(--alert-tint);
+  color: var(--alert);
+  font-weight: 600;
+}

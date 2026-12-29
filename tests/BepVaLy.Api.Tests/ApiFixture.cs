@@ -30,6 +30,8 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         Assert.Equal(0, await RunApiAsync("migrate", Database));
         Assert.Equal(0, await RunApiAsync("seed", Database));
         await ExecuteAsync(Database, TenantB.Sql);
+        // Bật máy chủ trước khi các lớp test chạy song song. Không thì có thể sinh hai máy chủ, tin realtime gửi ở bên này không tới bên kia
+        CreateClient().Dispose();
     }
 
     public override async ValueTask DisposeAsync()

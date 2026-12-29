@@ -114,6 +114,117 @@
         }
       }
     },
+    "/api/orders/active": {
+      "get": {
+        "tags": [
+          "KitchenEndpoints"
+        ],
+        "operationId": "getActiveOrders",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActiveOrders"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/{id}/items/{itemId}/done": {
+      "put": {
+        "tags": [
+          "BepVaLy.Api"
+        ],
+        "operationId": "setItemDone",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemDoneRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/{id}/ready": {
+      "put": {
+        "tags": [
+          "BepVaLy.Api"
+        ],
+        "operationId": "setOrderReady",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderReadyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/pos/state": {
       "get": {
         "tags": [
@@ -137,6 +248,132 @@
   },
   "components": {
     "schemas": {
+      "ActiveItem": {
+        "required": [
+          "id",
+          "productName",
+          "variantName",
+          "quantity",
+          "note",
+          "modifiers",
+          "doneAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "variantName": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "note": {
+            "type": "string"
+          },
+          "modifiers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "doneAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "ActiveOrder": {
+        "required": [
+          "id",
+          "callNumber",
+          "status",
+          "soldAt",
+          "createdAt",
+          "confirmedAt",
+          "readyAt",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "callNumber": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "soldAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "confirmedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "readyAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActiveItem"
+            }
+          }
+        }
+      },
+      "ActiveOrders": {
+        "required": [
+          "serverTime",
+          "warnMinutes",
+          "lateMinutes",
+          "orders"
+        ],
+        "type": "object",
+        "properties": {
+          "serverTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "warnMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lateMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "orders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActiveOrder"
+            }
+          }
+        }
+      },
       "CartItem": {
         "required": [
           "variantId",
@@ -216,6 +453,17 @@
           "databaseTime": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "ItemDoneRequest": {
+        "required": [
+          "done"
+        ],
+        "type": "object",
+        "properties": {
+          "done": {
+            "type": "boolean"
           }
         }
       },
@@ -377,6 +625,17 @@
             "format": "int64"
           },
           "isDefault": {
+            "type": "boolean"
+          }
+        }
+      },
+      "OrderReadyRequest": {
+        "required": [
+          "ready"
+        ],
+        "type": "object",
+        "properties": {
+          "ready": {
             "type": "boolean"
           }
         }
@@ -750,6 +1009,9 @@
     },
     {
       "name": "OrderEndpoints"
+    },
+    {
+      "name": "KitchenEndpoints"
     },
     {
       "name": "PosStateEndpoints"

@@ -10,6 +10,8 @@ public class Store : ITenantOwned
     public required string Address { get; init; }
     public required string Timezone { get; init; }
     public TimeSpan DayCutoff { get; init; }
+    public short KdsWarnMinutes { get; init; }
+    public short KdsLateMinutes { get; init; }
 
     // Công thức ở docs/du-lieu-api.md, mục "Quy ước dữ liệu"
     public DateOnly BusinessDateAt(DateTimeOffset time) => DateOnly.FromDateTime(
