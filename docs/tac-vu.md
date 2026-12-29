@@ -1,40 +1,12 @@
-# Chi tiết tác vụ T-002 đến T-005
+# Chi tiết tác vụ T-003 đến T-005
 
 > Chỉ ghi điều tài liệu khác chưa nói: ranh giới, thứ tự làm, cách kiểm tra. Tiêu chí nghiệm thu ở [đặc tả](dac-ta.md), bảng và API ở [du-lieu-api.md](du-lieu-api.md), luồng xử lý ở [kien-truc.md](kien-truc.md).
 > Tác vụ xong thì xóa mục của nó ở đây. Bằng chứng nằm ở `bang-chung/`.
 
-**Áp dụng cho cả bốn tác vụ:**
+**Áp dụng cho cả ba tác vụ:**
 - Trước T-006 chưa có ghép thiết bị và PIN. Danh tính lấy theo QD-42.
 - Gặp phần thuộc tác vụ sau thì server từ chối bằng `VALIDATION_FAILED`, không làm nửa vời: `vietqr` (T-015), `soldOffline` và `ticketPrinted` (T-011), giảm giá khác 0 (T-010).
 - Test ghi dữ liệu chỉ chạy trên database riêng (`ApiFixture`, hoặc `bvl_e2e` cho test đầu cuối), không đụng database dev `bvl`.
-
-## T-002: API tạo đơn tiền mặt, chống trùng
-
-**Kết quả:** `POST /api/orders` kiểu "kiểm chặt" và `PUT /api/orders/{id}/confirmation` chạy đúng `kien-truc.md`, mục "Server nhận đơn".
-
-**Làm rõ:**
-- Người bán là nhân viên mẫu theo QD-42. `staffId` khác người đó thì `403 FORBIDDEN`.
-- `content_hash`: SHA-256 của JSON UTF-8 do server ghi lại từ dữ liệu đã đọc, trường và dòng theo đúng thứ tự trong hợp đồng. Không băm thẳng thân yêu cầu, vì khoảng trắng hay thứ tự trường khác nhau không phải là đơn khác.
-- Gộp lượt hỏi database, vì S4 cho thấy mỗi lượt đều tốn (nhật ký quyết định, "Số đo NM-6"). Ghi số lượt của một đơn vào bằng chứng.
-- `cashTendered` nhỏ hơn `total` thì `VALIDATION_FAILED`.
-- Id món, size, tùy chọn hoặc ca của tenant khác thì `404 NOT_FOUND`.
-
-**Test phải có:**
-
-| Mã | Kiểm tra |
-|---|---|
-| BH-7 | 10 yêu cầu giống hệt cùng lúc: 1 lần `201`, 9 lần `200`, một đơn, một khoản tiền |
-| BH-7b, BH-7c, BH-7d, BH-7e | Như đặc tả. BH-7e chỉ phần đơn online |
-| BH-2 | Giá trong yêu cầu lệch thì `PRICE_CHANGED` kèm giá mới, không lưu gì |
-| BH-8c | Món tạm hết hoặc ẩn thì `ITEM_SOLD_OUT`, không lưu gì |
-| BH-1 | Thiếu nhóm bắt buộc, vượt số tối đa: `ITEM_OPTIONS_INVALID` |
-| BH-5 | Tiền thối đúng |
-| – | Ca đã đóng: `SHIFT_CLOSED`. Đóng ca chen giữa lúc bán không để lại đơn ngoài ca |
-| QD-03 | Bán lúc 03:59 và 04:00 rơi vào hai ngày kinh doanh khác nhau |
-| QD-30 | Xác nhận hai lần chỉ ghi lần đầu |
-| CH-1 | Xem hoặc xác nhận đơn của tenant khác: `404` |
-
-**Không làm:** gửi sự kiện realtime (T-004), đơn offline (T-011), nhật ký giảm giá (T-010).
 
 ## T-003: Màn hình POS: chọn món, thu tiền mặt
 
@@ -46,6 +18,8 @@
 - IndexedDB có kho `cart`, `counter`, `outbox`. `outbox` mới có bước `sending` và `confirming`. Kho `state` và ba bước còn lại để T-011.
 - Quá 3 giây không có phản hồi: giữ nguyên đơn, báo "Chưa rõ đơn A08 đã lưu chưa" kèm nút **Gửi lại**. Gửi lại dùng đúng `id` và nội dung cũ. Tải lại trang cũng vậy. Chưa bán được đơn kế tiếp cho tới khi rõ, vì chưa có phiếu offline.
 - Phần nhìn làm theo `man-hinh.md`, mục "Làm phần nhìn cho giao diện thật". **Gửi ảnh cho chủ dự án xem**, đây là lần đầu có giao diện thật.
+- Khóa trong `errors` của `VALIDATION_FAILED` có ba kiểu viết (`CallNumber`, `$.soldAt`, `payment.cashTendered`). Trang web chỉ dựa vào `code`. Cần dựa vào khóa thì thống nhất ở server trước.
+- Server đếm ghi chú 200 ký tự theo UTF-16, bằng `maxlength` của ô nhập.
 - Bảng tùy chọn hiện đúng tên trong dữ liệu ("Ít đường"). Bản vẽ trong `man-hinh.md` viết tắt.
 - Các nút Báo hết món, Đơn hôm nay, Đóng ca, Giảm giá, VietQR chưa hiện, vì chưa làm.
 
