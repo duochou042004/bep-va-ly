@@ -5,9 +5,8 @@ Talk to me in English. Write docs and UI in Vietnamese, and code names in Englis
 READ IN ORDER
 1. CLAUDE.md
 2. docs/ban-giao/HANDOFF.md
-3. In docs/tac-vu.md: the shared rules at the top and the T-004 section
-4. docs/man-hinh.md: "KDS", "Chuẩn giao diện", "Phần nhìn"
-5. "Trạng thái đơn", "Mất phản hồi mà đã in phiếu" and "Realtime" in docs/kien-truc.md, and "Đơn đang làm", "Mã lỗi" and "Sự kiện realtime" in docs/du-lieu-api.md
+3. In docs/tac-vu.md: the shared rules at the top and the T-023 section
+4. docs/man-hinh.md, all of it
 Open other documents only when you need them; CLAUDE.md lists what is where.
 
 CHECK BEFORE CHANGING ANYTHING
@@ -18,23 +17,23 @@ CHECK BEFORE CHANGING ANYTHING
 - If reality differs from the handoff, trust reality, tell me what differs, and stop if work could be lost.
 
 NEXT TASK
-T-004: the kitchen screen (KDS) at /kds with realtime updates. Requirements KD-1 and KD-3, decision QD-30. An order sold at /pos must show within 2 seconds, and items or whole orders can be marked done and undone. Include the small /pos fix listed in the T-004 section. Send me screenshots.
-Done when: T-004 is merged with every test its section lists. If context is still under 250K, go on to T-005; its trial at the cafe needs me, so stop there and arrange it.
+First, close T-004: run the danh-gia agent on 01925ae..5c0d5d3 only, repeating the full test suites. It was merged on my exception without a passing review, so the backlog still says "đang làm". If it passes, mark it "xong" as HANDOFF.md says.
+Then T-023: redesign the look of /pos and /kds, before T-005 (decision QD-44). I find the current look bad, not just unfinished. First show me 2 or 3 clearly different directions as throwaway mock-ups, each with both screens and real menu items, then STOP and let me choose. After I choose, apply it to the real screens and send screenshots for my approval before merging. Keep the approved tap flow and the existing tests.
+Done when: I approved the look and T-023 is merged. If context is still under 250K, go on to T-005; its trial at the cafe needs me, so stop there and arrange it.
 
 UNFINISHED / RISKS
-- NM-1 to NM-8 and T-001 to T-003 are merged. There is no unfinished branch.
-- The look of /pos is NOT approved: I find it raw and treat it as a working draft. The tap flow is approved. Reuse the look for now; do not start a redesign unless I ask.
+- NM-1 to NM-8 and T-001 to T-004 are merged. There is no unfinished branch. The look of both screens is NOT approved.
 - Screenshots never go into Git (QD-43). Send them to me in chat.
 - When the API changes, commit the regenerated apps/web/openapi.json.
-- 0001_schema.sql and Schema.cs have already run. Never edit them; change tables or grants with a new migration.
+- 0001_schema.sql and Schema.cs have already run. Never edit them; use a new migration.
 - Money rules: whole đồng, the server recalculates prices, paid orders are never deleted or edited.
-- When testing, break the code on purpose and see the test fail. API tests run in an order that changes with the build path, so no test may rely on rows another test left.
+- When testing, break the code on purpose and see the test fail. No test may rely on rows another test left.
 - Selling works only in Development until T-006: the seller is a fixed sample person (QD-42).
 - NM-9 (real Cloudflare test) is blocked until I agree to the 5 USD/month plan. Don't create anything there.
-- PRs need two green checks, "check" and "gitleaks", and an up-to-date branch. Review any PR that edits ci.yml or the check scripts with extra care: it can turn itself green.
-- The find-skills skill is not installed: its installer blocks it over a critical security audit. Don't bypass that unless I say so.
+- PRs need two green checks, "check" and "gitleaks", and an up-to-date branch. Review any PR that edits ci.yml or the check scripts with extra care.
+- The find-skills skill is blocked by a critical security audit. Don't bypass that unless I say so.
 - macOS, Windows Chrome, real touch screens and receipt paper are untested.
-- Stop dev servers by the exact process you started, never by a pgrep -f match: that can hit the Claude app.
+- Stop dev servers by the exact process you started, never by a pgrep -f match.
 
 DO NOT
 - Build anything without a requirement or decision code, or parts that belong to later tasks.
@@ -43,6 +42,6 @@ DO NOT
 - Spend money or create cloud resources without asking me.
 
 ASK ME
-Only what docs/quy-trinh.md lists under "Khi nào phải dừng để hỏi". Decide everything else yourself.
+The design choice above, and what docs/quy-trinh.md lists under "Khi nào phải dừng để hỏi". Decide everything else yourself.
 
 Give me a short report of your checks, then start.

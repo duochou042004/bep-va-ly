@@ -86,7 +86,7 @@ TV
 
 ## Phần nhìn
 
-> **Chưa được duyệt.** Chủ dự án xem ảnh T-003 ngày 29/12/2026: còn thô, coi là bản nháp để chạy thử tính năng, không phải thiết kế chính thức. Luồng thao tác (QD-28) không đổi.
+> **Không được duyệt.** Chủ dự án xem ảnh T-003 và T-004 ngày 29/12/2026: không chỉ thô mà xấu. Làm lại ở T-023 (QD-44). Phần dưới tả bản đang chạy. Luồng thao tác (QD-28) không đổi.
 
 Giá trị màu, chữ và khoảng cách nằm ở `apps/web/src/styles/global.css`. Bảng này chỉ nói dùng thế nào.
 
