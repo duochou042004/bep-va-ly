@@ -16,16 +16,34 @@ public static class DeviceAuth
         builder.AddEndpointFilter(async (context, next) =>
         {
             var http = context.HttpContext;
-            var device = await FindAsync(
-                http.RequestServices.GetRequiredService<AppDbContext>(),
-                http.Request.Cookies[CookieName],
-                http.RequestAborted);
-            if (device is null)
-                return ApiError.Problem(StatusCodes.Status401Unauthorized, "DEVICE_NOT_REGISTERED");
+            if (await FindAsync(http) is not { } device)
+                return NotRegistered();
 
             http.RequestServices.GetRequiredService<CurrentDevice>().Device = device;
             return await next(context);
         });
+
+    // Như RequireDevice, cho hub: bộ lọc của endpoint không chạy với SignalR
+    public static void RequireDeviceToConnect(this IEndpointConventionBuilder builder) =>
+        builder.Add(endpoint =>
+        {
+            var connect = endpoint.RequestDelegate!;
+            endpoint.RequestDelegate = async http =>
+            {
+                if (await FindAsync(http) is not { } device)
+                {
+                    await NotRegistered().ExecuteAsync(http);
+                    return;
+                }
+                http.Items[typeof(Device)] = device;
+                await connect(http);
+            };
+        });
+
+    // Hub chạy trong scope riêng, không thấy CurrentDevice của yêu cầu mở kết nối
+    public static Device ConnectedDevice(HttpContext http) => (Device)http.Items[typeof(Device)]!;
+
+    private static IResult NotRegistered() => ApiError.Problem(StatusCodes.Status401Unauthorized, "DEVICE_NOT_REGISTERED");
 
     // Trước T-006 người đang đăng nhập luôn là Lan của dữ liệu mẫu (QD-42)
     public static Guid? CurrentStaffId(CurrentDevice current, IHostEnvironment environment) =>
@@ -68,6 +86,9 @@ public static class DeviceAuth
             return Results.Redirect("/");
         }).ExcludeFromDescription();
     }
+
+    private static Task<Device?> FindAsync(HttpContext http) => FindAsync(
+        http.RequestServices.GetRequiredService<AppDbContext>(), http.Request.Cookies[CookieName], http.RequestAborted);
 
     // Lúc này chưa biết tenant, nên phải bỏ bộ lọc
     private static async Task<Device?> FindAsync(AppDbContext db, string? token, CancellationToken ct)

@@ -46,10 +46,11 @@ app.MapGet("/api/health", async (AppDbContext db, CancellationToken ct) => new H
 app.MapDevDevices();
 app.MapMenu();
 app.MapOrders();
+app.MapKitchen();
 app.MapPosState();
 if (app.Environment.IsDevelopment())
     app.MapOpenApi();
-app.MapHub<StoreHub>("/hubs/store");
+app.MapHub<StoreHub>("/hubs/store").RequireDeviceToConnect();
 
 app.Run();
 return 0;
