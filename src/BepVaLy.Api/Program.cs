@@ -2,6 +2,7 @@ using BepVaLy.Api;
 using BepVaLy.Api.Catalog;
 using BepVaLy.Api.Data;
 using BepVaLy.Api.Identity;
+using BepVaLy.Api.Orders;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -16,17 +17,31 @@ if (args is ["migrate" or "seed"])
 var appConnection = new NpgsqlConnectionStringBuilder(connectionString) { Options = "-c role=bvl_app" }.ConnectionString;
 builder.Services.AddScoped<CurrentDevice>();
 builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(appConnection));
-builder.Services.AddProblemDetails();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = ApiError.Customize);
+builder.Services.AddValidation();
+// Thiếu trường thì báo lỗi, không tự điền 0 hay null
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.RespectNullableAnnotations = true;
+    options.SerializerOptions.RespectRequiredConstructorParameters = true;
+});
+// Mặc định chỉ Development mới ném lỗi. Bật ở mọi nơi để JSON sai cũng có "code"
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
 builder.Services.AddSignalR();
 
 var app = builder.Build();
 
-app.UseExceptionHandler();
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    StatusCodeSelector = error => (error as BadHttpRequestException)?.StatusCode ?? StatusCodes.Status500InternalServerError,
+});
 
 app.MapGet("/api/health", async (AppDbContext db, CancellationToken ct) => new HealthResponse(
     await db.Database.SqlQuery<DateTimeOffset>($"""select now() as "Value" """).SingleAsync(ct)));
 app.MapDevDevices();
 app.MapMenu();
+app.MapOrders();
 app.MapHub<StoreHub>("/hubs/store");
 
 app.Run();

@@ -100,6 +100,7 @@ sequenceDiagram
 5. Thêm đơn. Trùng khóa chính nghĩa là yêu cầu y hệt vừa chen vào: hủy transaction, quay lại bước 1. Trùng số gọi: kiểm chặt thì `CALL_NUMBER_TAKEN`, tiền đã nhận thì quay về savepoint, thêm lại với `call_number_duplicate`.
 6. Thêm món, khoản tiền, nhật ký giảm giá. Commit, rồi mới gửi sự kiện.
 
+- **Trước khi trả lỗi ở bước 2 đến 5, tìm lại đơn theo `id`.** Yêu cầu y hệt có thể vừa lưu xong, rồi ca đóng hay giá đổi. Báo lỗi lúc đó thì POS đưa lại giỏ và thu tiền lần hai.
 - Đơn mới có `ticketPrinted` vào thẳng "Hoàn tất". Đơn mới khác là "Đang làm".
 - Đơn có `soldOffline: false` đòi `staffId` trùng người đang đăng nhập. Đơn `soldOffline: true` chỉ cần cookie thiết bị và `staffId` thuộc tenant, vì lúc gửi lại có thể đã đổi người hoặc hết phiên.
 - **Thứ tự khóa:** đơn trước, ca sau. Bước 5 không ngược thứ tự này, vì đơn vừa thêm chưa ai khác thấy.

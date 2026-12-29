@@ -8,6 +8,8 @@ namespace BepVaLy.Api.Identity;
 public static class DeviceAuth
 {
     private const string CookieName = "bvl_device";
+    private static readonly Guid SampleTenantId = Guid.Parse("0198c000-0000-7000-8000-000000000003");
+    private static readonly Guid SampleStaffId = Guid.Parse("0198c000-0000-7000-8000-000000000002");
 
     // Quyền "Thiết bị" trong docs/du-lieu-api.md
     public static TBuilder RequireDevice<TBuilder>(this TBuilder builder) where TBuilder : IEndpointConventionBuilder =>
@@ -21,7 +23,22 @@ public static class DeviceAuth
             if (device is null)
                 return ApiError.Problem(StatusCodes.Status401Unauthorized, "DEVICE_NOT_REGISTERED");
 
-            http.RequestServices.GetRequiredService<CurrentDevice>().TenantId = device.TenantId;
+            http.RequestServices.GetRequiredService<CurrentDevice>().Device = device;
+            return await next(context);
+        });
+
+    // Quyền "Nhân viên". Trước T-006 người đang đăng nhập luôn là Lan của dữ liệu mẫu (QD-42)
+    public static TBuilder RequireStaff<TBuilder>(this TBuilder builder) where TBuilder : IEndpointConventionBuilder =>
+        builder.RequireDevice().AddEndpointFilter(async (context, next) =>
+        {
+            var services = context.HttpContext.RequestServices;
+            var current = services.GetRequiredService<CurrentDevice>();
+            if (current.Device!.Kind != "pos")
+                return ApiError.Problem(StatusCodes.Status403Forbidden, "FORBIDDEN");
+            if (!services.GetRequiredService<IHostEnvironment>().IsDevelopment() || current.TenantId != SampleTenantId)
+                return ApiError.Problem(StatusCodes.Status401Unauthorized, "SESSION_REQUIRED");
+
+            current.StaffId = SampleStaffId;
             return await next(context);
         });
 
@@ -54,7 +71,7 @@ public static class DeviceAuth
         if (string.IsNullOrEmpty(token))
             return null;
         var hash = SHA256.HashData(Encoding.UTF8.GetBytes(token));
-        return await db.Devices.IgnoreQueryFilters().AsNoTracking()
+        return await db.Devices.IgnoreQueryFilters().AsNoTracking().Include(d => d.Store)
             .SingleOrDefaultAsync(d => d.TokenHash == hash && d.RevokedAt == null, ct);
     }
 }

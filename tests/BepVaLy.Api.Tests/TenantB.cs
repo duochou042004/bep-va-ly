@@ -1,9 +1,18 @@
+using BepVaLy.Api.Identity;
+
 namespace BepVaLy.Api.Tests;
 
 // Quán thứ hai, chỉ có trong test (CH-1). Menu có đủ thứ đã ẩn, và "position" ngược với thứ tự tên
 public static class TenantB
 {
     public static readonly Guid Id = Guid.Parse("0198b000-0000-7000-8000-000000000001");
+    public static readonly Guid StoreId = Guid.Parse("0198b000-0000-7000-8000-000000000002");
+    public static readonly Guid ShiftId = Guid.Parse("0198b000-0000-7000-8000-000000000060");
+    public static readonly Guid VariantId = Guid.Parse("0198b000-0000-7000-8000-000000000034");
+    public static readonly Guid ModifierId = Guid.Parse("0198b000-0000-7000-8000-000000000050");
+    public static readonly Guid OrderId = Guid.Parse("0198b000-0000-7000-8000-000000000070");
+    public static readonly Guid PaymentId = Guid.Parse("0198b000-0000-7000-8000-000000000100");
+    public static readonly Device Device = new() { TenantId = Id, StoreId = StoreId, Name = "Quầy B", Kind = "pos" };
 
     public const string Sql = """
         create function pg_temp.id(n integer) returns uuid language sql immutable
@@ -46,5 +55,31 @@ public static class TenantB
           (pg_temp.id(1), pg_temp.id(20), pg_temp.id(40), 2),
           (pg_temp.id(1), pg_temp.id(20), pg_temp.id(41), 1),
           (pg_temp.id(1), pg_temp.id(20), pg_temp.id(42), 0);
+
+        -- Quán thứ hai của cùng tenant, và một đơn ở mỗi quán: id(n) của quán chính, id(n + 1) của quán kia
+        insert into stores (id, tenant_id, name) values (pg_temp.id(5), pg_temp.id(1), 'Quán B2');
+        insert into devices (id, tenant_id, store_id, name, kind, call_letter)
+          values (pg_temp.id(6), pg_temp.id(1), pg_temp.id(5), 'Quầy B2', 'pos', 'A');
+        insert into staff (id, tenant_id, name, role, pin_hash) values (pg_temp.id(7), pg_temp.id(1), 'B: Mai', 'staff', '!');
+        create temp table shop (i, store_id, device_id) as
+          values (0, pg_temp.id(2), pg_temp.id(3)), (1, pg_temp.id(5), pg_temp.id(6));
+        insert into shifts (id, tenant_id, store_id, opening_cash, opened_by, opened_device_id)
+          select pg_temp.id(60 + i), pg_temp.id(1), store_id, 0, pg_temp.id(7), device_id from shop;
+        insert into orders (id, tenant_id, store_id, device_id, staff_id, call_number, business_date, sold_at, status,
+            subtotal, content_hash)
+          select pg_temp.id(70 + i), pg_temp.id(1), store_id, device_id, pg_temp.id(7), 'A01', '2027-01-05', now(),
+            'in_progress', 1000, '' from shop;
+        insert into order_items (id, tenant_id, store_id, order_id, position, product_id, variant_id, product_name,
+            variant_name, base_price, unit_price, quantity)
+          select pg_temp.id(80 + i), pg_temp.id(1), store_id, pg_temp.id(70 + i), 1, pg_temp.id(22), pg_temp.id(34),
+            'B: món khác', '', 1000, 1000, 1 from shop;
+        insert into order_item_modifiers (id, tenant_id, store_id, order_item_id, modifier_id, group_name, modifier_name,
+            price_delta, is_default)
+          select pg_temp.id(90 + i), pg_temp.id(1), store_id, pg_temp.id(80 + i), pg_temp.id(50), 'B: nhóm A', 'A', 0, false
+          from shop;
+        insert into payments (id, tenant_id, store_id, order_id, shift_id, business_date, method, amount, cash_tendered,
+            confirmed_by, paid_at)
+          select pg_temp.id(100 + i), pg_temp.id(1), store_id, pg_temp.id(70 + i), pg_temp.id(60 + i), '2027-01-05', 'cash',
+            1000, 1000, pg_temp.id(7), now() from shop;
         """;
 }
