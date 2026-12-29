@@ -7,7 +7,7 @@ Khách order tại quầy, người pha thấy đơn ngay, TV gọi số mời l
 
 [![CI của PR gần nhất](https://img.shields.io/github/actions/workflow/status/duochou042004/bep-va-ly/ci.yml?event=pull_request&style=flat-square&logo=githubactions&logoColor=white&label=CI%20c%E1%BB%A7a%20PR%20g%E1%BA%A7n%20nh%E1%BA%A5t)](https://github.com/duochou042004/bep-va-ly/actions/workflows/ci.yml)
 [![Commit gần nhất](https://img.shields.io/github/last-commit/duochou042004/bep-va-ly/develop?style=flat-square&label=commit&color=2a3899)](https://github.com/duochou042004/bep-va-ly/commits/develop)
-[![Trạng thái: đang dựng nền móng](https://img.shields.io/badge/tr%E1%BA%A1ng%20th%C3%A1i-%C4%91ang%20d%E1%BB%B1ng%20n%E1%BB%81n%20m%C3%B3ng-f6c63c?style=flat-square)](docs/backlog.md)
+[![Trạng thái: đang làm giai đoạn 1](https://img.shields.io/badge/tr%E1%BA%A1ng%20th%C3%A1i-%C4%91ang%20l%C3%A0m%20giai%20%C4%91o%E1%BA%A1n%201-f6c63c?style=flat-square)](docs/backlog.md)
 
 ![.NET SDK](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fduochou042004%2Fbep-va-ly%2Fdevelop%2Fglobal.json&query=%24.sdk.version&style=flat-square&logo=dotnet&logoColor=white&label=.NET%20SDK&color=512bd4)
 ![Astro](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fduochou042004%2Fbep-va-ly%2Fdevelop%2Fapps%2Fweb%2Fpackage.json&query=%24.dependencies.astro&style=flat-square&logo=astro&logoColor=white&label=Astro&color=bc52ee)

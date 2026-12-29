@@ -31,10 +31,10 @@ Mỗi bảng có một module sở hữu. Module khác gọi qua interface, khô
 
 | Module | Bảng sở hữu | Module khác được gọi | Gọi tới |
 |---|---|---|---|
-| `Identity` | `tenants`, `stores`, `devices`, `staff`, `audit_logs`, `data_protection_keys` | Phiên hiện tại, cấu hình quán, ngày kinh doanh, ghi nhật ký | – |
-| `Catalog` | `categories`, `products`, `variants`, `modifier_groups`, `modifiers`, `product_modifier_groups` | Tính giá và kiểm tra một giỏ hàng | `Identity` |
+| `Identity` | `tenants`, `stores`, `devices`, `staff`, `audit_logs`, `data_protection_keys` | Phiên hiện tại, cấu hình quán, ngày kinh doanh, danh sách nhân viên, ghi nhật ký | – |
+| `Catalog` | `categories`, `products`, `variants`, `modifier_groups`, `modifiers`, `product_modifier_groups` | Đọc menu, tính giá và kiểm tra một giỏ hàng | `Identity` |
 | `Payments` | `payments`, `refunds` | Ghi khoản thu, ghi khoản hoàn, tổng tiền mặt theo ca | `Identity` |
-| `Shifts` | `shifts`, `cash_movements` | Ghi nhận ca có thêm khoản tiền | `Payments`, `Identity` |
+| `Shifts` | `shifts`, `cash_movements` | Đọc ca đang mở, ghi nhận ca có thêm khoản tiền | `Payments`, `Identity` |
 | `Orders` (gồm KDS và gọi số) | `orders`, `order_items`, `order_item_modifiers` | – | `Catalog`, `Payments`, `Shifts`, `Identity` |
 | `Reports` | – | – | Ngoại lệ: đọc thẳng mọi bảng, không ghi |
 
