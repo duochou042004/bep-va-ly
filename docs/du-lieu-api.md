@@ -84,8 +84,8 @@ Không xóa món, size hay tùy chọn, chỉ ẩn, vì đơn cũ còn trỏ t�
 | `GET /api/orders/active` | Thiết bị | Đơn "Đang làm" và "Sẵn sàng", theo giờ bán, kèm giờ server và ngưỡng thời gian. KDS và màn hình gọi số cùng dùng |
 | `GET /api/orders` | Nhân viên hoặc Chủ | Lọc `businessDate`, `status`, `callNumber`, `needsReview`. Phân trang |
 | `GET /api/orders/{id}` | Nhân viên hoặc Chủ | Chi tiết một đơn, dùng cả để in lại |
-| `PUT /api/orders/{id}/items/{itemId}/done` | Thiết bị | `{done}`. Món cuối xong thì đơn "Sẵn sàng" |
-| `PUT /api/orders/{id}/ready` | Thiết bị | `{ready}`. `true` là xong cả đơn, `false` là hoàn tác |
+| `PUT /api/orders/{id}/items/{itemId}/done` | Thiết bị | Chỉ máy KDS, máy khác nhận `FORBIDDEN`. `{done}`. Món cuối xong thì đơn "Sẵn sàng", bỏ xong một món của đơn "Sẵn sàng" thì đơn về "Đang làm" |
+| `PUT /api/orders/{id}/ready` | Thiết bị | Chỉ máy KDS. `{ready}`. `true` là xong cả đơn, `false` là hoàn tác |
 | `POST /api/orders/{id}/refund` | Nhân viên | `{id, reason, method}`. Đơn chưa hoàn tất thì hủy và hoàn, đơn hoàn tất thì chỉ hoàn |
 | `GET /api/shifts/current` | Nhân viên | Ca đang mở, số phải có và `version` |
 | `POST /api/shifts` | Nhân viên | `{id, openingCash}`. Mở ca |
@@ -147,7 +147,7 @@ Không xóa món, size hay tùy chọn, chỉ ẩn, vì đơn cũ còn trỏ t�
 
 ### Đơn đang làm
 
-`GET /api/orders/active`, theo `soldAt` tăng dần. `modifiers` là tên các tùy chọn khác mặc định, giữ nguyên văn.
+`GET /api/orders/active`, theo `soldAt` tăng dần. `modifiers` là tên các tùy chọn khác mặc định, giữ nguyên văn, xếp theo tên nhóm rồi tên tùy chọn.
 
 ```json
 {
@@ -197,7 +197,7 @@ Không xóa món, size hay tùy chọn, chỉ ẩn, vì đơn cũ còn trỏ t�
 - Từ 1 đến 100 dòng món. Số gọi tối đa 4 chữ số.
 - Mã đơn hay mã khoản tiền đã có ở nơi khác đều trả `404 NOT_FOUND`, để không lộ dữ liệu của quán khác.
 
-Trả về, cũng là `order` trong mã lỗi và kết quả của `PUT /api/orders/{id}/confirmation`:
+Trả về, cũng là `order` trong mã lỗi và kết quả của `PUT /api/orders/{id}/confirmation`, `.../done`, `.../ready`. Hai lệnh sau gửi lại khi đơn đã đúng như yêu cầu thì trả `200` mà không đổi gì:
 
 ```json
 {
@@ -275,7 +275,7 @@ Một hub `/hubs/store`, vào bằng cookie thiết bị hoặc cookie quản tr
 | `shift` | Mở, đóng ca, có khoản tiền mới | POS: `GET /api/shifts/current` |
 | `store` | Đổi cấu hình, thiết bị, nhân viên | Mọi màn hình: tải lại cấu hình của mình |
 
-Khung repo (NM-4) mới có hub, chưa có đăng nhập và nhóm. Nó chỉ gửi tin thử `test` cho chính kết nối vừa vào, bỏ khi làm `changed`.
+Chưa có cookie thiết bị thì `401 DEVICE_NOT_REGISTERED` ngay lúc nối. Lệnh không đổi gì thì không gửi sự kiện. Hiện mới có `topic` `orders`, và chưa nhận cookie quản trị.
 
 Client gộp các sự kiện cùng `topic` tới trong lúc đang tải thành một lần tải thêm.
 

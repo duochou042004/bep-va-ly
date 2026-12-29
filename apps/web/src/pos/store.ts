@@ -1,10 +1,12 @@
 import { confirmOrder, createOrder, getPosState, type MenuProduct, type OrderRequest, type PosState } from "../api";
+import { failureOf, NO_ANSWER_MS } from "../failure";
 import {
   addLine,
   businessDateAt,
   type Cart,
   type CartLine,
   type Counter,
+  changeOf,
   formatCallNumber,
   type LineView,
   MAX_LINES,
@@ -17,7 +19,6 @@ import {
 } from "./cart";
 import { load, type OutboxEntry, save } from "./db";
 
-const NO_ANSWER_MS = 3000;
 const OFFLINE_RETRY_MS = 5000;
 const CONFIRM_RETRY_MS = 15_000;
 // Chạm đúp nút thu tiền: chạm thứ hai rơi xuống ô món vừa hiện ra ở đúng chỗ đó (BH-7a)
@@ -78,15 +79,6 @@ export function payBlocker(current: View, lines: LineView[]): string | null {
   return lines.length === 0 ? "Chưa có món" : null;
 }
 
-// Phản hồi 4xx có "code" là lỗi rõ ràng, còn lại đều là mất phản hồi (docs/du-lieu-api.md, mục "Mã lỗi")
-type Failure = { code: string; nextCallNumber?: string };
-function failureOf(error: unknown, response?: Response): Failure | null {
-  const failure = error as Partial<Failure> | undefined;
-  return response && response.status >= 400 && response.status < 500 && typeof failure?.code === "string"
-    ? (failure as Failure)
-    : null;
-}
-
 const MESSAGES: Record<string, string> = {
   PRICE_CHANGED: "Giá vừa đổi. Báo khách tổng mới rồi thu lại.",
   ITEM_SOLD_OUT: "Có món vừa hết. Bỏ món đó rồi thu lại.",
@@ -145,7 +137,9 @@ export function addProduct(product: MenuProduct) {
       set({ error: `Mỗi đơn tối đa ${MAX_LINES} dòng món.` });
       return;
     }
-    const cart = { ...base.cart, lines };
+    // Giỏ đã bỏ hết món thì món mới là của khách khác
+    const held = base.cart.lines.length > 0 ? base.cart.held : undefined;
+    const cart = { ...base.cart, lines, held };
     await save({ ...base, cart });
     if ("counter" in base) counter = base.counter;
     set({ cart, selected: key, last: null, error: null });
@@ -231,10 +225,11 @@ export function pay(orderId: string, tendered: number) {
 
 export const resend = () =>
   run(async () => {
-    if (view.last && view.saving === "unsure") await send(view.last);
+    if (view.last && view.saving === "unsure") await send(view.last, true);
   });
 
-async function send(entry: OutboxEntry): Promise<void> {
+// "wasUnsure": đơn từng mất phản hồi, nên khách đã đưa tiền và có thể đã nhận tiền thối
+async function send(entry: OutboxEntry, wasUnsure = false): Promise<void> {
   set({ last: entry, saving: "sending" });
   const { data, error, response } = await createOrder({
     body: entry.request,
@@ -270,15 +265,18 @@ async function send(entry: OutboxEntry): Promise<void> {
     };
     await save({ outbox: renumbered, counter: { businessDate, last } });
     counter = { businessDate, last };
-    return send(renumbered);
+    return send(renumbered, wasUnsure);
   }
 
   // Lỗi rõ ràng: đơn chưa được lưu, đưa lại giỏ để sửa
   round++;
-  let cart = entry.cart;
+  const { total, payment } = entry.request;
+  const tendered = payment.cashTendered ?? total;
+  const held = wasUnsure ? { tendered, change: changeOf(total, tendered) } : entry.cart.held;
+  let cart: Cart = { ...entry.cart, held };
   if (failure.code === "ORDER_CONFLICT" && view.server) {
     const fresh = newCart(view.server);
-    cart = { ...fresh.cart, lines: entry.cart.lines };
+    cart = { ...fresh.cart, lines: entry.cart.lines, held };
     counter = fresh.counter;
   }
   await save({ cart, sent: entry.request.id, counter: counter ?? undefined });

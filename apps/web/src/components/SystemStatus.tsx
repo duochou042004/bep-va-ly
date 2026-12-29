@@ -2,7 +2,7 @@ import { HubConnectionBuilder } from "@microsoft/signalr";
 import { useEffect, useState } from "react";
 import { formatTime } from "../formatTime";
 
-// Trang thử của khung repo (NM-4), thay bằng màn hình thật từ T-003
+// Trang chủ để xem máy này đã nối được chưa
 export function SystemStatus() {
   const [database, setDatabase] = useState("Đang kiểm tra…");
   const [realtime, setRealtime] = useState("Đang kết nối…");
@@ -20,11 +20,15 @@ export function SystemStatus() {
       });
 
     const connection = new HubConnectionBuilder().withUrl("/hubs/store").withAutomaticReconnect().build();
-    connection.on("test", setRealtime);
+    connection.onreconnecting(() => setRealtime("Mất kết nối, đang thử lại"));
+    connection.onreconnected(() => setRealtime("Đã nối"));
     connection.onclose(() => setRealtime("Mất kết nối"));
-    connection.start().catch(() => {
-      if (!abort.signal.aborted) setRealtime("Lỗi, chưa kết nối được");
-    });
+    connection.start().then(
+      () => setRealtime("Đã nối"),
+      () => {
+        if (!abort.signal.aborted) setRealtime("Chưa nối được. Máy này có thể chưa đăng ký");
+      },
+    );
 
     return () => {
       abort.abort();

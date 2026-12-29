@@ -10,7 +10,14 @@ export type CartLine = {
   quantity: number;
   note: string;
 };
-export type Cart = { orderId: string; callNumber: string; businessDate: string; lines: CartLine[] };
+export type Cart = {
+  orderId: string;
+  callNumber: string;
+  businessDate: string;
+  lines: CartLine[];
+  // Tiền khách đã đưa cho đơn từng "chưa rõ" rồi bị từ chối, để không thu hai lần
+  held?: { tendered: number; change: number };
+};
 export type Counter = { businessDate: string; last: number };
 
 export type OptionGroup = { group: MenuModifierGroup; selected: MenuModifier[] };
