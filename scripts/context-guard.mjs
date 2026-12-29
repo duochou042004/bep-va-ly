@@ -1,0 +1,86 @@
+// Nhắc Claude khi context tới ngưỡng trong docs/quy-trinh.md. Hook trong .claude/settings.json gọi file này.
+// Dữ liệu hook không có số token, nên đọc từ phản hồi API gần nhất trong file ghi phiên.
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const START = 250_000;
+const SOFT = 300_000;
+const HARD = 400_000;
+const STEP = 50_000; // giữa một lượt, chỉ nhắc lại sau mỗi 50K
+
+const input = JSON.parse(readFileSync(0, "utf8"));
+const event = input.hook_event_name;
+if (input.agent_id || !existsSync(input.transcript_path)) process.exit(0);
+
+// Trả số token, null khi vừa nén xong nên chưa có số mới, undefined khi không tìm thấy số nào
+const readTokens = (lines) => {
+  for (const line of lines.toReversed()) {
+    if (!line.includes('"usage"') && !line.includes('"compact_boundary"')) continue;
+    let entry;
+    try {
+      entry = JSON.parse(line);
+    } catch {
+      continue; // dòng đang ghi dở
+    }
+    if (entry.isSidechain) continue;
+    if (entry.type === "system" && entry.subtype === "compact_boundary") return null;
+    const usage = entry.type === "assistant" && entry.message?.usage;
+    if (!usage) continue;
+    const total =
+      usage.input_tokens + usage.cache_creation_input_tokens + usage.cache_read_input_tokens + usage.output_tokens;
+    if (total > 0) return total;
+  }
+};
+
+const lines = readFileSync(input.transcript_path, "utf8").trimEnd().split("\n");
+const tokens = readTokens(lines);
+
+const stateFile = join(tmpdir(), `bep-va-ly-context-${input.session_id}.json`);
+const state = existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, "utf8")) : { reminded: 0, blocked: 0 };
+const save = (change) => writeFileSync(stateFile, JSON.stringify({ ...state, ...change }));
+const say = (text) => {
+  if (event !== "Stop")
+    console.log(
+      JSON.stringify({ systemMessage: text, hookSpecificOutput: { hookEventName: event, additionalContext: text } }),
+    );
+};
+
+if (!(tokens >= START)) {
+  // Không đo được thì phải nói, kẻo tưởng là đang thấp
+  if (Number.isNaN(tokens) || (tokens === undefined && lines.length > 50)) {
+    if (!state.unknown) {
+      save({ unknown: true });
+      say("Không đo được context từ file ghi phiên. Tự đo bằng get_usage hoặc /context (docs/quy-trinh.md).");
+    }
+  } else if (state.reminded || state.blocked) save({ reminded: 0, blocked: 0 });
+  process.exit(0);
+}
+
+const step = Math.floor(tokens / STEP);
+const action =
+  tokens >= HARD
+    ? "Giới hạn cứng: bàn giao phải đã xong. Chưa xong thì chỉ làm skill ban-giao, không làm gì khác."
+    : tokens >= SOFT
+      ? "Giới hạn mềm: không nhận tác vụ mới. Hoàn thành hoặc tạm dừng an toàn bước đang làm, rồi dùng skill ban-giao."
+      : "Làm xong vòng tác vụ hiện tại rồi dùng skill ban-giao.";
+const text = `Context ${Math.round(tokens / 1000)}K. ${action}`;
+
+if (event === "Stop") {
+  // Mỗi mốc chỉ chặn một lần, nên không lặp vô hạn và vẫn dừng được để hỏi chủ dự án
+  if (tokens < SOFT || step <= state.blocked) process.exit(0);
+  const check = spawnSync(process.execPath, [fileURLToPath(new URL("check-docs.mjs", import.meta.url)), "--handoff"], {
+    encoding: "utf8",
+    timeout: 60_000,
+  });
+  save({ blocked: step });
+  if (check.status !== 0)
+    console.log(
+      JSON.stringify({ decision: "block", reason: `${text}\nBàn giao chưa đạt:\n${check.stderr.slice(0, 3000)}` }),
+    );
+} else if (event === "UserPromptSubmit" || step > state.reminded) {
+  save({ reminded: step });
+  say(text);
+}

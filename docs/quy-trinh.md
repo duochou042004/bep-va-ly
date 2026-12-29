@@ -59,7 +59,8 @@ Ngoài danh sách này, Claude tự quyết và làm tiếp.
 | Từ 300K (giới hạn mềm) | Không nhận tác vụ mới. Hoàn thành hoặc tạm dừng an toàn bước đang làm, rồi bàn giao |
 | Từ 400K (giới hạn cứng) | Bàn giao phải đã xong. Không làm thêm gì |
 
-- **Đo:** công cụ `get_usage` trên ứng dụng desktop, `/context` trong terminal. NM-7 thêm hook tự nhắc.
+- **Đo:** công cụ `get_usage` trên ứng dụng desktop, `/context` trong terminal.
+- **Hook tự nhắc** (`scripts/context-guard.mjs`, QD-40): báo mức và việc phải làm khi có tin nhắn mới, và giữa lượt sau mỗi 50K. Từ 300K, kết thúc lượt mà `check-docs.mjs --handoff` chưa đạt thì bị chặn, mỗi mốc 50K một lần. Hook chỉ nhắc, không thay việc tự đo: Claude Code cho qua khi hook lỗi.
 - `.claude/settings.json` ghim điểm tự nén ở 1M, vì mặc định là khoảng 367K, thấp hơn giới hạn cứng.
 - **Đổi máy an toàn:** bàn giao chỉ đạt khi mọi thứ đã push. Việc dở nằm ở commit `wip` trên nhánh tác vụ đã push, **không merge vào `develop`**, không để trong stash hay file chưa commit. Bản bàn giao luôn nằm trên `develop` và ghi tên nhánh dở, nên máy mới clone về là thấy. `node scripts/check-docs.mjs --handoff` kiểm tra điều này.
 - Máy nhận chạy `sh scripts/setup-clone.sh` một lần, rồi làm theo `PROMPT.md`.

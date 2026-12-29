@@ -471,6 +471,65 @@ grant update (done_at) on order_items to bvl_app;
 
 **Thiết bị và tài khoản chủ đầu tiên** tạo bằng lệnh trên server, vì lúc đó chưa ai đăng nhập được. Chủ mất điện thoại nhận mã xác thực thì cũng đặt lại bằng lệnh đó.
 
+### Menu
+
+`GET /api/menu` trả danh mục và món theo `position`, rồi theo tên. Bỏ mọi thứ đã ẩn, món không còn size nào, và danh mục không còn món nào.
+
+```json
+{
+  "categories": [
+    { "id": "…", "name": "Cà phê", "products": [
+      { "id": "…", "name": "Cà phê sữa đá", "soldOut": false,
+        "variants": [{ "id": "…", "name": "M", "price": 29000, "isDefault": true }],
+        "modifierGroupIds": ["…"] }
+    ] }
+  ],
+  "modifierGroups": [
+    { "id": "…", "name": "Đường", "minSelect": 1, "maxSelect": 1,
+      "modifiers": [{ "id": "…", "name": "Ít", "priceDelta": 0, "isDefault": false }] }
+  ]
+}
+```
+
+### Trạng thái máy bán hàng
+
+`GET /api/pos/state`. `currentStaff` và `shift` là `null` khi chưa đăng nhập, chưa mở ca. `lastCallNumber` là số lớn nhất hôm nay theo chữ cái của máy, chưa bán đơn nào thì `0`.
+
+```json
+{
+  "serverTime": "2027-01-05T09:12:30+07:00",
+  "businessDate": "2027-01-05",
+  "device": { "id": "…", "name": "Quầy", "callLetter": "A" },
+  "store": { "name": "Bếp & Ly", "address": "", "timezone": "Asia/Ho_Chi_Minh", "dayCutoff": "04:00" },
+  "staff": [{ "id": "…", "name": "Lan" }],
+  "currentStaff": { "id": "…", "name": "Lan", "role": "staff" },
+  "shift": { "id": "…", "openedAt": "2027-01-05T06:30:00+07:00", "version": 12 },
+  "lastCallNumber": 7,
+  "menu": {}
+}
+```
+
+`menu` có dạng như `GET /api/menu`.
+
+### Đơn đang làm
+
+`GET /api/orders/active`, theo `soldAt` tăng dần. `modifiers` chỉ gồm tùy chọn khác mặc định.
+
+```json
+{
+  "serverTime": "2027-01-05T09:12:30+07:00",
+  "warnMinutes": 5,
+  "lateMinutes": 10,
+  "orders": [
+    { "id": "…", "callNumber": "A08", "status": "in_progress",
+      "soldAt": "2027-01-05T09:12:28+07:00", "createdAt": "2027-01-05T09:12:28+07:00",
+      "confirmedAt": null, "readyAt": null,
+      "items": [{ "id": "…", "productName": "Cà phê sữa đá", "variantName": "M", "quantity": 1,
+                  "note": "", "modifiers": ["Ít đường"], "doneAt": null }] }
+  ]
+}
+```
+
 ### Tạo đơn
 
 ```json
