@@ -2,7 +2,7 @@
 - Commit: `a7611c505dd178631821aa537eca2b5c3c019c87`
 - Thời điểm: 2026-12-29 12:27, GMT+7
 - Đánh giá: ĐẠT (vòng 2)
-- Context sau merge: chờ ghi
+- Context sau merge: 265.255 token (đo bằng `get_usage`)
 
 ## Lệnh và kết quả
 
