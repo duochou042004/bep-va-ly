@@ -1,4 +1,4 @@
-// Kiểm tra thiết kế NM-3: chạy SQL trong docs/du-lieu-api.md trên PostgreSQL thật, thử trường hợp khó,
+// Kiểm tra thiết kế NM-3: chạy migration trên PostgreSQL thật, thử trường hợp khó,
 // gửi trùng đồng thời, và soát bảng đối chiếu yêu cầu. Dùng: node spikes/nm-3-du-lieu/kiem-tra.mjs
 import { readFileSync } from "node:fs";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
@@ -12,7 +12,7 @@ const thu = (ten, ok) => (ok ? console.log(`đạt: ${ten}`) : loi.push(ten));
 const duLieu = doc("docs/du-lieu-api.md");
 const dacTa = doc("docs/dac-ta.md");
 const kienTruc = doc("docs/kien-truc.md");
-const sql = [...duLieu.matchAll(/^```sql\n([\s\S]*?)^```/gm)].map((m) => m[1]).join("\n");
+const sql = doc("src/BepVaLy.Api/Data/Migrations/0001_schema.sql");
 const hang = (s) => s.split("\n").filter((l) => l.startsWith("|")).map((l) => l.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim()));
 
 const may = ["docker", "podman"].find((c) => spawnSync(c, ["info"], { stdio: "ignore" }).status === 0);
@@ -31,7 +31,7 @@ try {
   }
 
   chay(sql);
-  console.log("đạt: SQL trong tài liệu chạy được trên " + chay("show server_version"));
+  console.log("đạt: migration chạy được trên " + chay("show server_version"));
 
   const kq = spawnSync(may, psql, { input: readFileSync(new URL("tinh-huong.sql", import.meta.url)), encoding: "utf8" });
   const dong = kq.stderr.split("\n").filter((l) => /đạt:|HỎNG|ERROR/.test(l)).map((l) => l.replace(/^NOTICE:\s+/, ""));

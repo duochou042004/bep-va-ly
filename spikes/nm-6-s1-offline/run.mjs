@@ -22,7 +22,7 @@ const random = () => {
 const between = (a, b) => a + random() * (b - a);
 const read = (f) => readFileSync(new URL(f, import.meta.url), "utf8").normalize("NFC");
 
-// --- PostgreSQL: bảng từ docs/du-lieu-api.md, hàm sell và dữ liệu mẫu từ thử nghiệm NM-3 ---
+// --- PostgreSQL: bảng từ src/BepVaLy.Api/Data/Migrations/0001_schema.sql, hàm sell và dữ liệu mẫu từ thử nghiệm NM-3 ---
 const engine = ["docker", "podman"].find((c) => spawnSync(c, ["info"], { stdio: "ignore" }).status === 0);
 if (!engine) throw new Error("Cần Docker hoặc Podman đang chạy");
 const box = `bvl-s1-${process.pid}`;
@@ -185,7 +185,7 @@ try {
     if (i > 60) throw new Error("PostgreSQL không khởi động được");
     await sleep(500);
   }
-  const tables = [...read("../../docs/du-lieu-api.md").matchAll(/^```sql\n([\s\S]*?)^```/gm)].map((m) => m[1]).join("\n");
+  const tables = read("../../src/BepVaLy.Api/Data/Migrations/0001_schema.sql");
   const sell = read("../nm-3-du-lieu/tinh-huong.sql").split("-- Mọi thứ từ đây chạy bằng tài khoản của ứng dụng")[0];
   execFileSync(engine, psql, { input: `${tables}\n${sell}\ngrant usage on schema public to bvl_app;`, stdio: ["pipe", "ignore", "pipe"] });
 

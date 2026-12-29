@@ -1,4 +1,4 @@
--- Thử thiết kế NM-3 trên các bảng lấy từ docs/du-lieu-api.md. Sai ở đâu thì dừng ở đó.
+-- Thử thiết kế NM-3 trên các bảng của src/BepVaLy.Api/Data/Migrations/0001_schema.sql. Sai ở đâu thì dừng ở đó.
 -- Hai hàm sell và refund_order mô phỏng "Server nhận đơn" trong docs/kien-truc.md. Dùng một lần, không chép sang sản phẩm.
 \set ON_ERROR_STOP on
 

@@ -1,42 +1,12 @@
-# Chi tiết tác vụ T-001 đến T-005
+# Chi tiết tác vụ T-002 đến T-005
 
 > Chỉ ghi điều tài liệu khác chưa nói: ranh giới, thứ tự làm, cách kiểm tra. Tiêu chí nghiệm thu ở [đặc tả](dac-ta.md), bảng và API ở [du-lieu-api.md](du-lieu-api.md), luồng xử lý ở [kien-truc.md](kien-truc.md).
 > Tác vụ xong thì xóa mục của nó ở đây. Bằng chứng nằm ở `bang-chung/`.
 
-**Áp dụng cho cả năm tác vụ:**
+**Áp dụng cho cả bốn tác vụ:**
 - Trước T-006 chưa có ghép thiết bị và PIN. Danh tính lấy theo QD-42.
 - Gặp phần thuộc tác vụ sau thì server từ chối bằng `VALIDATION_FAILED`, không làm nửa vời: `vietqr` (T-015), `soldOffline` và `ticketPrinted` (T-011), giảm giá khác 0 (T-010).
-- Test ghi dữ liệu chỉ chạy trên database riêng do T-001 dựng, không đụng database dev `bvl`.
-
-## T-001: Bảng menu, dữ liệu mẫu, API đọc menu
-
-**Kết quả:** clone mới chạy `pnpm dev`, mở `/api/dev/devices/dev-pos-a` rồi `/api/menu` thì thấy menu mẫu.
-
-**Làm theo thứ tự:**
-1. **Migration** (QD-41): chuyển nguyên các khối SQL trong `du-lieu-api.md` sang `src/BepVaLy.Api/Data/Migrations/0001_schema.sql`, nhúng vào assembly. Chỉ sửa một chỗ: `create role bvl_app` phải bỏ qua khi vai trò đã có, vì vai trò dùng chung cho mọi database trên máy chủ. Trong `du-lieu-api.md` thay các khối SQL bằng đường dẫn, và cho `spikes/nm-3-du-lieu/kiem-tra.mjs` đọc file mới.
-2. **Lệnh:** `dotnet run --project src/BepVaLy.Api -- migrate` và `-- seed`, chạy xong thì thoát. `seed` từ chối khi không phải môi trường `Development`. `pnpm dev` chạy cả hai trước khi mở API. API không tự migrate lúc khởi động (QD-36).
-3. **Kết nối:** `migrate` và `seed` dùng tài khoản `postgres`. API dùng cùng chuỗi kết nối, thêm `Options=-c role=bvl_app`, nên dev và test cũng bị chặn quyền như chạy thật.
-4. **Dữ liệu mẫu:** "Bộ nền" trong `du-lieu-api.md`, id cố định, `on conflict do nothing`. `pin_hash` ghi `!` (không khớp PIN nào), T-006 đặt PIN mẫu. Ca đang mở do Lan mở trên POS `A`, tiền đầu ca 500.000.
-5. **Danh tính** (QD-42), nằm trong module `Identity`: đọc cookie `bvl_device`, băm SHA-256, tìm `devices.token_hash` chưa bị thu hồi. Không có thì `401 DEVICE_NOT_REGISTERED`. Cookie có `Secure` ở mọi môi trường trừ `Development`.
-6. **Thực thể EF** chỉ cho bảng tác vụ này đọc: `Device`, `Category`, `Product`, `Variant`, `ModifierGroup`, `Modifier`, `ProductModifierGroup`. Tên cột đổi bằng `JsonNamingPolicy.SnakeCaseLower`, không thêm thư viện. Bộ lọc theo tenant đặt ở `AppDbContext`, trừ lúc tìm thiết bị theo cookie, vì khi đó chưa biết tenant.
-7. **`GET /api/menu`** trong module `Catalog`, dạng trả về ở `du-lieu-api.md`, mục "Menu".
-8. **Test:** `tests/BepVaLy.Api.Tests` tạo một database tên ngẫu nhiên, migrate, seed, xong thì xóa. Test đầu cuối dùng database `bvl_e2e`, khai trong `playwright.config.ts`.
-
-**Test phải có:**
-
-| Mã | Kiểm tra |
-|---|---|
-| BH-1 | Menu trả đúng `minSelect`, `maxSelect`. "Làm nóng" bắt buộc và không có tùy chọn mặc định |
-| – | Có Trà vải với `soldOut: true`. Không có Cold brew, size, tùy chọn hay nhóm đã ẩn. Đúng thứ tự `position` |
-| CH-1 | Thiết bị của tenant B chỉ thấy menu của B |
-| CH-1 | Mọi thực thể có `TenantId` đều có bộ lọc: quét mô hình EF, thiếu thì hỏng |
-| – | Mọi thực thể đọc được một dòng từ database thật, để bắt tên cột sai |
-| HT-3 | Kết nối của API chạy `delete from orders` thì bị PostgreSQL từ chối |
-| – | Không có cookie, cookie lạ, thiết bị đã thu hồi: đều `401 DEVICE_NOT_REGISTERED` |
-| – | `seed` chạy hai lần không đổi số dòng. `seed` ở `Production` thoát khác 0 và không ghi gì. `/api/dev/...` ở `Production` trả `404` |
-| QD-42 | Cookie do `/api/dev/devices/{mã}` đặt có `HttpOnly`, `SameSite=Strict`, không có `Secure` |
-
-**Không làm:** trang web hiện menu (T-003), sửa menu (T-012), `GET /api/pos/state` (T-003), sự kiện `changed` (T-004).
+- Test ghi dữ liệu chỉ chạy trên database riêng (`ApiFixture`, hoặc `bvl_e2e` cho test đầu cuối), không đụng database dev `bvl`.
 
 ## T-002: API tạo đơn tiền mặt, chống trùng
 
