@@ -281,6 +281,8 @@ test("lần bấm không lưu được thì báo, và bấm lại được", asy
 });
 
 test("đang tải, trống, lỗi, máy lạ và máy không phải KDS", async ({ page }) => {
+  // Hub nối xong thì trang tự tải lại, tranh với từng bước ở đây
+  await page.route("**/hubs/**", (route) => route.abort());
   let answer = () => {};
   const held = new Promise<void>((resolve) => {
     answer = resolve;
