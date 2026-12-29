@@ -19,7 +19,7 @@ public static class MenuEndpoints
         app.MapGet("/api/menu", (AppDbContext db, CancellationToken ct) => ReadAsync(db, ct)).RequireDevice();
 
     // Bỏ mọi thứ đã ẩn, món không còn size nào, và danh mục không còn món nào
-    private static async Task<Menu> ReadAsync(AppDbContext db, CancellationToken ct)
+    public static async Task<Menu> ReadAsync(AppDbContext db, CancellationToken ct)
     {
         var categories = await db.Categories
             .Where(c => c.IsActive && c.Products.Any(p => p.Status != "hidden" && p.Variants.Any(v => v.IsActive)))

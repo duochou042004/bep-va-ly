@@ -21,6 +21,7 @@ public interface IStoreOwned : ITenantOwned
 public class AppDbContext(DbContextOptions<AppDbContext> options, CurrentDevice current) : DbContext(options)
 {
     public DbSet<Device> Devices => Set<Device>();
+    public DbSet<Staff> Staff => Set<Staff>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<ModifierGroup> ModifierGroups => Set<ModifierGroup>();
     public DbSet<Modifier> Modifiers => Set<Modifier>();
@@ -35,6 +36,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, CurrentDevice 
     {
         Map<Device>(modelBuilder, "devices");
         Map<Store>(modelBuilder, "stores");
+        Map<Staff>(modelBuilder, "staff");
         Map<Category>(modelBuilder, "categories");
         Map<Product>(modelBuilder, "products");
         Map<Variant>(modelBuilder, "variants");

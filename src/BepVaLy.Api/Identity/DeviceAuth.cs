@@ -27,7 +27,11 @@ public static class DeviceAuth
             return await next(context);
         });
 
-    // Quyền "Nhân viên". Trước T-006 người đang đăng nhập luôn là Lan của dữ liệu mẫu (QD-42)
+    // Trước T-006 người đang đăng nhập luôn là Lan của dữ liệu mẫu (QD-42)
+    public static Guid? CurrentStaffId(CurrentDevice current, IHostEnvironment environment) =>
+        environment.IsDevelopment() && current.TenantId == SampleTenantId ? SampleStaffId : null;
+
+    // Quyền "Nhân viên"
     public static TBuilder RequireStaff<TBuilder>(this TBuilder builder) where TBuilder : IEndpointConventionBuilder =>
         builder.RequireDevice().AddEndpointFilter(async (context, next) =>
         {
@@ -35,10 +39,10 @@ public static class DeviceAuth
             var current = services.GetRequiredService<CurrentDevice>();
             if (current.Device!.Kind != "pos")
                 return ApiError.Problem(StatusCodes.Status403Forbidden, "FORBIDDEN");
-            if (!services.GetRequiredService<IHostEnvironment>().IsDevelopment() || current.TenantId != SampleTenantId)
+            if (CurrentStaffId(current, services.GetRequiredService<IHostEnvironment>()) is not { } staffId)
                 return ApiError.Problem(StatusCodes.Status401Unauthorized, "SESSION_REQUIRED");
 
-            current.StaffId = SampleStaffId;
+            current.StaffId = staffId;
             return await next(context);
         });
 
@@ -62,7 +66,7 @@ public static class DeviceAuth
                 MaxAge = TimeSpan.FromDays(365),
             });
             return Results.Redirect("/");
-        });
+        }).ExcludeFromDescription();
     }
 
     // Lúc này chưa biết tenant, nên phải bỏ bộ lọc

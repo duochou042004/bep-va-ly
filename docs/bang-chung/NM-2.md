@@ -9,7 +9,7 @@
 |---|---|
 | `node scripts/check-docs.mjs` | ĐẠT: 38 yêu cầu, 29 tác vụ. 10/10 mục giai đoạn 1 truy được |
 | Lệnh tự kiểm bản phác, ghi ở [man-hinh.md](../man-hinh.md) | 28 đạt, 0 hỏng. Đơn điển hình 5 chạm |
-| Chụp ba màn hình bằng Chrome | [Có đơn](NM-2/co-don.png), [đang tải](NM-2/dang-tai.png), [lỗi](NM-2/loi.png), [trống](NM-2/trong.png), [mất mạng](NM-2/mat-mang.png) |
+| Chụp ba màn hình bằng Chrome | Có đơn, đang tải, lỗi, trống, mất mạng. Ảnh không còn trong repo (QD-43), mở bản phác để xem lại |
 | Chủ dự án xem bản phác, 27/12/2026 | Đồng ý luồng thao tác (QD-28). Nhận xét phần nhìn còn thô (QD-29) |
 
 ## Kết luận của agent đánh giá

@@ -7,7 +7,7 @@ Khách order tại quầy, người pha thấy đơn ngay, TV gọi số mời l
 
 [![CI của PR gần nhất](https://img.shields.io/github/actions/workflow/status/duochou042004/bep-va-ly/ci.yml?event=pull_request&style=flat-square&logo=githubactions&logoColor=white&label=CI%20c%E1%BB%A7a%20PR%20g%E1%BA%A7n%20nh%E1%BA%A5t)](https://github.com/duochou042004/bep-va-ly/actions/workflows/ci.yml)
 [![Commit gần nhất](https://img.shields.io/github/last-commit/duochou042004/bep-va-ly/develop?style=flat-square&label=commit&color=2a3899)](https://github.com/duochou042004/bep-va-ly/commits/develop)
-[![Trạng thái: đang dựng nền móng](https://img.shields.io/badge/tr%E1%BA%A1ng%20th%C3%A1i-%C4%91ang%20d%E1%BB%B1ng%20n%E1%BB%81n%20m%C3%B3ng-f6c63c?style=flat-square)](docs/backlog.md)
+[![Trạng thái: đang làm giai đoạn 1](https://img.shields.io/badge/tr%E1%BA%A1ng%20th%C3%A1i-%C4%91ang%20l%C3%A0m%20giai%20%C4%91o%E1%BA%A1n%201-f6c63c?style=flat-square)](docs/backlog.md)
 
 ![.NET SDK](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fduochou042004%2Fbep-va-ly%2Fdevelop%2Fglobal.json&query=%24.sdk.version&style=flat-square&logo=dotnet&logoColor=white&label=.NET%20SDK&color=512bd4)
 ![Astro](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fduochou042004%2Fbep-va-ly%2Fdevelop%2Fapps%2Fweb%2Fpackage.json&query=%24.dependencies.astro&style=flat-square&logo=astro&logoColor=white&label=Astro&color=bc52ee)
@@ -17,14 +17,10 @@ Khách order tại quầy, người pha thấy đơn ngay, TV gọi số mời l
 
 [Bắt đầu](#bắt-đầu-trên-máy-mới) · [Khi gặp lỗi](#khi-gặp-lỗi) · [Tài liệu](#tài-liệu) · [Đang làm tới đâu](docs/backlog.md)
 
-<img src="docs/bang-chung/NM-2/co-don.png" alt="Bản phác ba màn hình: bán hàng với đơn A15, pha chế với sáu đơn đang làm, và màn hình gọi số" width="900">
-
-<sub>Bản phác bấm thử ở NM-2: bán hàng, pha chế, gọi số. Phần nhìn chưa phải bản cuối.</sub>
-
 </div>
 
 > [!NOTE]
-> Đang dựng nền móng, **chưa có tính năng bán hàng**. Phần dưới mô tả thứ sẽ làm trong giai đoạn 1. Về sau thêm kiosk và web đặt trước.
+> Mới có **màn hình bán hàng thu tiền mặt**, chạy trên máy dev với dữ liệu mẫu. Phần dưới mô tả thứ sẽ làm trong giai đoạn 1. Về sau thêm kiosk và web đặt trước.
 
 ## Một đơn đi như thế nào
 
@@ -39,12 +35,6 @@ flowchart LR
 - 📶 **Mất mạng vẫn bán:** nhận tiền mặt, in phiếu cho người pha, có mạng thì tự đồng bộ.
 - 🔁 **Không trùng đơn:** gửi lại bao nhiêu lần cũng chỉ một đơn, một khoản tiền.
 - 🔒 **Tiền luôn khớp:** máy chủ tính lại giá, đơn đã trả tiền không xóa, không sửa.
-
-<details>
-<summary><b>Xem màn hình khi mất mạng</b></summary>
-<br>
-<img src="docs/bang-chung/NM-2/mat-mang.png" alt="Bản phác khi mất mạng: quầy chỉ nhận tiền mặt, màn hình pha chế và gọi số báo số có thể đã cũ" width="900">
-</details>
 
 ## Bắt đầu trên máy mới
 
@@ -82,7 +72,7 @@ Khi `gh` và `glab` hỏi, chọn HTTPS và đồng ý cho Git dùng đăng nh�
 pnpm dev
 ```
 
-Mở http://127.0.0.1:4321, mong đợi hai dòng "Đã nối, <giờ>" và "Xin chào từ máy chủ". `pnpm dev` tự tạo bảng và nạp menu mẫu. Chưa có màn hình nào hiện menu, muốn xem dữ liệu thì mở http://127.0.0.1:4321/api/dev/devices/dev-pos-a để nhận máy mẫu, rồi http://127.0.0.1:4321/api/menu.
+Mở http://127.0.0.1:4321, mong đợi hai dòng "Đã nối, <giờ>" và "Xin chào từ máy chủ". `pnpm dev` tự tạo bảng và nạp menu mẫu. Bán thử: mở http://127.0.0.1:4321/api/dev/devices/dev-pos-a để nhận máy mẫu, rồi http://127.0.0.1:4321/pos.
 
 Sửa code là trang tự cập nhật. Dừng bằng Ctrl+C, dòng "Failed" lúc dừng là bình thường. PostgreSQL vẫn chạy nền, tắt bằng `docker compose stop`.
 

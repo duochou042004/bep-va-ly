@@ -25,23 +25,7 @@ public class OrderTests(ApiFixture api)
 
     private static Guid Id(int n) => Guid.Parse($"0198c000-0000-7000-8000-{n:D12}");
 
-    // Mỗi test một quán riêng của tenant mẫu, có ca đang mở, nên số gọi và ca không đụng nhau
-    private sealed record Shop(Guid StoreId, Guid ShiftId, string Pos, string Kds, string Display);
-
-    private async Task<Shop> OpenShopAsync()
-    {
-        var shop = new Shop(Guid.CreateVersion7(), Guid.CreateVersion7(), $"{Guid.NewGuid()}", $"{Guid.NewGuid()}", $"{Guid.NewGuid()}");
-        await SqlAsync($"""
-            insert into stores (id, tenant_id, name) values ('{shop.StoreId}', '{Id(3)}', 'Quán thử');
-            insert into devices (id, tenant_id, store_id, name, kind, call_letter, token_hash, registered_at) values
-              ('{shop.StoreId}', '{Id(3)}', '{shop.StoreId}', 'Quầy', 'pos', 'A', sha256('{shop.Pos}'), now()),
-              (default, '{Id(3)}', '{shop.StoreId}', 'Pha chế', 'kds', null, sha256('{shop.Kds}'), now()),
-              (default, '{Id(3)}', '{shop.StoreId}', 'Gọi số', 'display', null, sha256('{shop.Display}'), now());
-            insert into shifts (id, tenant_id, store_id, opening_cash, opened_by, opened_device_id)
-              values ('{shop.ShiftId}', '{Id(3)}', '{shop.StoreId}', 0, '{Staff}', '{shop.StoreId}')
-            """);
-        return shop;
-    }
+    private Task<Shop> OpenShopAsync() => Shop.OpenAsync(api);
 
     private Task<object?> SqlAsync(string sql) => ApiFixture.ExecuteAsync(api.Database, sql);
 

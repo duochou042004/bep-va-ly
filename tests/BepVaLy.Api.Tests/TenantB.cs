@@ -60,7 +60,9 @@ public static class TenantB
         insert into stores (id, tenant_id, name) values (pg_temp.id(5), pg_temp.id(1), 'Quán B2');
         insert into devices (id, tenant_id, store_id, name, kind, call_letter)
           values (pg_temp.id(6), pg_temp.id(1), pg_temp.id(5), 'Quầy B2', 'pos', 'A');
-        insert into staff (id, tenant_id, name, role, pin_hash) values (pg_temp.id(7), pg_temp.id(1), 'B: Mai', 'staff', '!');
+        insert into staff (id, tenant_id, name, role, is_active, pin_hash) values
+          (pg_temp.id(7), pg_temp.id(1), 'B: Mai', 'staff', true, '!'),
+          (pg_temp.id(8), pg_temp.id(1), 'B: đã nghỉ', 'staff', false, '!');
         create temp table shop (i, store_id, device_id) as
           values (0, pg_temp.id(2), pg_temp.id(3)), (1, pg_temp.id(5), pg_temp.id(6));
         insert into shifts (id, tenant_id, store_id, opening_cash, opened_by, opened_device_id)

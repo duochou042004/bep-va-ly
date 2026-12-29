@@ -23,3 +23,10 @@ test-results/
 .tmp/
 *.log
 .DS_Store
+
+# Client sinh tu apps/web/openapi.json
+apps/web/src/api/
+
+# Anh chup giao dien de o may, khong commit (QD-43)
+docs/bang-chung/**/*.png
+!docs/bang-chung/NM-6/*.png

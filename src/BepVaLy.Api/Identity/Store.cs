@@ -6,6 +6,8 @@ public class Store : ITenantOwned
 {
     public Guid Id { get; init; }
     public Guid TenantId { get; init; }
+    public required string Name { get; init; }
+    public required string Address { get; init; }
     public required string Timezone { get; init; }
     public TimeSpan DayCutoff { get; init; }
 
