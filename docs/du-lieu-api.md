@@ -193,6 +193,22 @@ Không xóa món, size hay tùy chọn, chỉ ẩn, vì đơn cũ còn trỏ t�
 }
 ```
 
+- Thiếu trường nào cũng là `VALIDATION_FAILED`, kể cả trường được phép `null`.
+- Từ 1 đến 100 dòng món. Số gọi tối đa 4 chữ số.
+- Mã đơn hay mã khoản tiền đã có ở nơi khác đều trả `404 NOT_FOUND`, để không lộ dữ liệu của quán khác.
+
+Trả về, cũng là `order` trong mã lỗi và kết quả của `PUT /api/orders/{id}/confirmation`:
+
+```json
+{
+  "id": "…", "callNumber": "A08", "status": "in_progress", "paymentStatus": "paid",
+  "businessDate": "2027-01-05", "soldAt": "2027-01-05T02:12:30+00:00",
+  "confirmedAt": null, "confirmedBy": null,
+  "subtotal": 29000, "discountAmount": 0, "total": 29000,
+  "payment": { "id": "…", "method": "cash", "amount": 29000, "cashTendered": 50000, "changeDue": 21000 }
+}
+```
+
 Có hai cách nhận, thứ tự xử lý ở [kien-truc.md](kien-truc.md), mục "Server nhận đơn":
 
 | Cách nhận | Khi | Đơn có vấn đề |
@@ -229,6 +245,15 @@ Có hai cách nhận, thứ tự xử lý ở [kien-truc.md](kien-truc.md), mụ
 | 409 | `UNSYNCED_ORDERS` | Máy đang đóng ca còn đơn chưa đồng bộ | `pendingOrders` |
 | 429 | `LOGIN_LOCKED` | Sai 5 lần | `lockedUntil` |
 | 429 | `RATE_LIMITED` | Gọi quá nhiều | |
+
+**`items` trong mã lỗi** chỉ gồm các dòng có vấn đề, với tên và giá đúng theo menu. `index` là vị trí trong `items` của yêu cầu, tính từ 0. Trống khi từng giá đều đúng mà chỉ `total` sai.
+
+```json
+{ "index": 0, "variantId": "…", "productName": "Latte", "variantName": "M", "basePrice": 45000,
+  "modifiers": [{ "modifierId": "…", "priceDelta": 8000 }] }
+```
+
+`shift` gồm `id`, `openedAt`, `closedAt`, `version`.
 
 **Lỗi rõ ràng và mất phản hồi:** phản hồi 4xx có `code` là lỗi rõ ràng (OF-1e). Còn lại, gồm hết 3 giây, đứt kết nối, 5xx, hay trang lỗi của tầng trung gian không có `code`, đều là mất phản hồi (OF-1d).
 

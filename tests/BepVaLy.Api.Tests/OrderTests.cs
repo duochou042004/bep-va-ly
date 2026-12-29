@@ -254,13 +254,13 @@ public class OrderTests(ApiFixture api)
 
     // BH-7e, phần đơn online
     [Theory]
-    [InlineData("A09", "A10")]
-    [InlineData("A99", "A100")]
-    [InlineData("A100", "A101")]
-    public async Task TakenCallNumberReturnsNextOne(string taken, string next)
+    [InlineData("A02", "A09", "A10")]
+    [InlineData("A02", "A99", "A100")]
+    [InlineData("A99", "A100", "A101")]
+    public async Task TakenCallNumberReturnsNextOne(string earlier, string taken, string next)
     {
         var shop = await OpenShopAsync();
-        await ReadAsync(await PostAsync(shop, Request(shop, "A02")), HttpStatusCode.Created);
+        await ReadAsync(await PostAsync(shop, Request(shop, earlier)), HttpStatusCode.Created);
         await ReadAsync(await PostAsync(shop, Request(shop, "B500")), HttpStatusCode.Created);
         await ReadAsync(await PostAsync(shop, Request(shop, taken)), HttpStatusCode.Created);
 
