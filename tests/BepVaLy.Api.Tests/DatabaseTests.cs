@@ -8,8 +8,6 @@ using Xunit;
 
 namespace BepVaLy.Api.Tests;
 
-// Cùng nhóm với OrderTests để không chạy song song: có test đếm dòng của mọi bảng
-[Collection("Ghi dữ liệu")]
 public class DatabaseTests(ApiFixture api)
 {
     private const string CountRows = """
@@ -72,13 +70,24 @@ public class DatabaseTests(ApiFixture api)
     [Fact]
     public async Task MigrateAndSeedTwiceChangeNothing()
     {
-        var before = await ApiFixture.ExecuteAsync(api.Database, CountRows);
+        // Database riêng, vì test khác đang ghi vào database chung
+        var database = ApiFixture.NewDatabase();
+        try
+        {
+            Assert.Equal(0, await ApiFixture.RunApiAsync("migrate", database));
+            Assert.Equal(0, await ApiFixture.RunApiAsync("seed", database));
+            var before = await ApiFixture.ExecuteAsync(database, CountRows);
 
-        Assert.Equal(0, await ApiFixture.RunApiAsync("migrate", api.Database));
-        Assert.Equal(0, await ApiFixture.RunApiAsync("seed", api.Database));
+            Assert.Equal(0, await ApiFixture.RunApiAsync("migrate", database));
+            Assert.Equal(0, await ApiFixture.RunApiAsync("seed", database));
 
-        Assert.Contains("products=26", Assert.IsType<string>(before));
-        Assert.Equal(before, await ApiFixture.ExecuteAsync(api.Database, CountRows));
+            Assert.Contains("products=20", Assert.IsType<string>(before));
+            Assert.Equal(before, await ApiFixture.ExecuteAsync(database, CountRows));
+        }
+        finally
+        {
+            await ApiFixture.DropAsync(database);
+        }
     }
 
     [Fact]

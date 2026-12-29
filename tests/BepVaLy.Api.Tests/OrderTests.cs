@@ -14,7 +14,6 @@ using Xunit;
 
 namespace BepVaLy.Api.Tests;
 
-[Collection("Ghi dữ liệu")]
 public class OrderTests(ApiFixture api)
 {
     // Mã trong seed.sql
@@ -535,6 +534,11 @@ public class OrderTests(ApiFixture api)
     [InlineData("soldOffline", "true")]
     [InlineData("ticketPrinted", "true")]
     [InlineData("id", "\"x\"")]
+    [InlineData("id", "\"00000000-0000-0000-0000-000000000000\"")]
+    [InlineData("payment.id", "\"00000000-0000-0000-0000-000000000000\"")]
+    [InlineData("items", "[null]")]
+    [InlineData("items.0.modifiers", "[null]")]
+    [InlineData("items.0.modifiers", "null")]
     public async Task InvalidFieldIsRejected(string path, string? value)
     {
         var shop = await OpenShopAsync();
@@ -549,6 +553,21 @@ public class OrderTests(ApiFixture api)
 
         Assert.NotEmpty(problem.GetProperty("errors").EnumerateObject());
         await AssertSavedAsync(shop, 0);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("null")]
+    [InlineData("{")]
+    public async Task UnreadableBodyIsRejected(string body)
+    {
+        var shop = await OpenShopAsync();
+
+        var response = await api.CreateDeviceClient(shop.Pos).PostAsync(
+            "/api/orders", new StringContent(body, Encoding.UTF8, "application/json"), Ct);
+
+        var problem = await AssertErrorAsync(response, HttpStatusCode.BadRequest, "VALIDATION_FAILED");
+        Assert.NotEmpty(problem.GetProperty("errors").EnumerateObject());
     }
 
     [Fact]

@@ -44,6 +44,13 @@ public static class OrderEndpoints
     {
         if (request.StaffId != current.StaffId)
             return ApiError.Problem(StatusCodes.Status403Forbidden, "FORBIDDEN");
+        // Trình đọc JSON không kiểm phần tử null trong danh sách. Mã toàn số 0 thì EF Core tự thay bằng mã khác
+        if (request.Id == Guid.Empty)
+            return ApiError.Invalid("id", "Thiếu mã");
+        if (request.Payment.Id == Guid.Empty)
+            return ApiError.Invalid("payment.id", "Thiếu mã");
+        if (request.Items.Any(i => i is null || i.Modifiers.Any(m => m is null)))
+            return ApiError.Invalid("items", "Có phần tử null");
         // T-011 làm phần bán lúc mất mạng
         if (request.SoldOffline)
             return ApiError.Invalid("soldOffline", "Chưa hỗ trợ");

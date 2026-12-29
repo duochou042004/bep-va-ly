@@ -19,8 +19,8 @@ public static class ApiError
             return;
         var extensions = context.ProblemDetails.Extensions;
         extensions.TryAdd("code", "VALIDATION_FAILED");
-        if (context.Exception?.InnerException is JsonException json)
-            extensions.TryAdd("errors", Errors(json.Path ?? "$", "Thiếu trường hoặc sai kiểu"));
+        if (context.Exception is { } error)
+            extensions.TryAdd("errors", Errors((error.InnerException as JsonException)?.Path ?? "$", "Thiếu trường hoặc sai kiểu"));
     }
 
     private static Dictionary<string, string[]> Errors(string field, string message) => new() { [field] = [message] };
