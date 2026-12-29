@@ -204,7 +204,7 @@ Số phiên bản nằm trong file của repo, không chép lại ở đây: `gl
 
 | Loại test | Kiểm tra điều gì | Nằm ở |
 |---|---|---|
-| API | Endpoint thật với PostgreSQL thật (QD-09) | `tests/BepVaLy.Api.Tests` |
+| API | Endpoint thật với PostgreSQL thật (QD-09), trên một database tạo mới cho mỗi lượt | `tests/BepVaLy.Api.Tests` |
 | Logic trang web | Hàm thuần, không cần trình duyệt | `*.test.ts` cạnh code trong `apps/web` |
 | Script | Hook ngưỡng context (QD-40), và `check-docs.mjs` bắt được lỗi cài sẵn | `scripts/*.test.mjs` |
-| Đầu cuối | Trang, API, database và SignalR ghép lại, trên Chromium | `tests/e2e` |
+| Đầu cuối | Trang, API, database và SignalR ghép lại, trên Chromium. Database `bvl_e2e` | `tests/e2e` |

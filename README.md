@@ -82,7 +82,9 @@ Khi `gh` và `glab` hỏi, chọn HTTPS và đồng ý cho Git dùng đăng nh�
 pnpm dev
 ```
 
-Mở http://127.0.0.1:4321, mong đợi hai dòng "Đã nối, <giờ>" và "Xin chào từ máy chủ". Sửa code là trang tự cập nhật. Dừng bằng Ctrl+C, dòng "Failed" lúc dừng là bình thường. PostgreSQL vẫn chạy nền, tắt bằng `docker compose stop`.
+Mở http://127.0.0.1:4321, mong đợi hai dòng "Đã nối, <giờ>" và "Xin chào từ máy chủ". `pnpm dev` tự tạo bảng và nạp menu mẫu. Chưa có màn hình nào hiện menu, muốn xem dữ liệu thì mở http://127.0.0.1:4321/api/dev/devices/dev-pos-a để nhận máy mẫu, rồi http://127.0.0.1:4321/api/menu.
+
+Sửa code là trang tự cập nhật. Dừng bằng Ctrl+C, dòng "Failed" lúc dừng là bình thường. PostgreSQL vẫn chạy nền, tắt bằng `docker compose stop`.
 
 **4. Chạy mọi kiểm tra:**
 

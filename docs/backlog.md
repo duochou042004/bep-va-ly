@@ -23,7 +23,7 @@ T-001 đến T-005 là lát cắt mỏng, đem ra quán dùng thử rồi mới 
 
 | Mã | Việc | Yêu cầu | Cần trước | Trạng thái |
 |---|---|---|---|---|
-| T-001 | Bảng menu, dữ liệu mẫu, API đọc menu | BH-1, CH-1 | NM-8 | chờ |
+| T-001 | Bảng menu, dữ liệu mẫu, API đọc menu | BH-1, CH-1 | NM-8 | đang làm |
 | T-002 | API tạo đơn tiền mặt, chống trùng | BH-2, BH-5, BH-7, QD-30, QD-31 | T-001 | chờ |
 | T-003 | Màn hình POS: chọn món, thu tiền mặt | BH-1, BH-3, BH-5, BH-7, QD-29, QD-30 | T-002 | chờ |
 | T-004 | KDS và realtime | KD-1, KD-3, QD-30 | T-002 | chờ |
