@@ -17,10 +17,6 @@ Khách order tại quầy, người pha thấy đơn ngay, TV gọi số mời l
 
 [Bắt đầu](#bắt-đầu-trên-máy-mới) · [Khi gặp lỗi](#khi-gặp-lỗi) · [Tài liệu](#tài-liệu) · [Đang làm tới đâu](docs/backlog.md)
 
-<img src="docs/bang-chung/NM-2/co-don.png" alt="Bản phác ba màn hình: bán hàng với đơn A15, pha chế với sáu đơn đang làm, và màn hình gọi số" width="900">
-
-<sub>Bản phác bấm thử ở NM-2: bán hàng, pha chế, gọi số. Phần nhìn chưa phải bản cuối.</sub>
-
 </div>
 
 > [!NOTE]
@@ -39,12 +35,6 @@ flowchart LR
 - 📶 **Mất mạng vẫn bán:** nhận tiền mặt, in phiếu cho người pha, có mạng thì tự đồng bộ.
 - 🔁 **Không trùng đơn:** gửi lại bao nhiêu lần cũng chỉ một đơn, một khoản tiền.
 - 🔒 **Tiền luôn khớp:** máy chủ tính lại giá, đơn đã trả tiền không xóa, không sửa.
-
-<details>
-<summary><b>Xem màn hình khi mất mạng</b></summary>
-<br>
-<img src="docs/bang-chung/NM-2/mat-mang.png" alt="Bản phác khi mất mạng: quầy chỉ nhận tiền mặt, màn hình pha chế và gọi số báo số có thể đã cũ" width="900">
-</details>
 
 ## Bắt đầu trên máy mới
 

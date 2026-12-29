@@ -74,12 +74,14 @@ TV
 | Chống bấm nhầm | Xóa món thì cho hoàn tác thay vì hỏi lại. Hủy và hoàn tiền luôn hỏi lý do. Chạm đúp không sinh hai đơn |
 | KDS | Tên món từ 28px, đọc ở khoảng 0,7 m. Số đơn từ 48px, đọc ở khoảng 1,1 m trên tablet 10 inch (tính theo quy tắc chiều cao chữ = khoảng cách / 200) |
 | TV | Số từ 160px, đọc ở khoảng 11 m trên TV 43 inch (tính theo quy tắc chiều cao chữ = khoảng cách / 200) |
-| Bốn trạng thái | Đang tải, lỗi, trống, mất mạng: mỗi màn hình có đủ, và có ảnh chụp trong bằng chứng |
+| Bốn trạng thái | Đang tải, lỗi, trống, mất mạng: mỗi màn hình có đủ, và chụp lại để xem khi nghiệm thu. Ảnh để ở máy, không commit (QD-43) |
 | Tiếng Việt dài | Dữ liệu mẫu có tên món 60 ký tự và ghi chú 200 ký tự. Xuống dòng, không tràn, không cắt mất giá |
 | Kích thước thử | POS 1366×768 và 1920×1080, KDS 1280×800, TV 1920×1080, quản trị 390×844 (giả định, chưa mua thiết bị). Thử lại trên máy thật khi có |
 | Phong cách | Lấy ý từ phiếu order giấy: nền sáng ấm, chữ đậm, một màu nhấn, font Be Vietnam Pro lưu trong repo. Không dùng lưới thẻ số liệu kiểu dashboard |
 
 ## Phần nhìn
+
+> **Chưa được duyệt.** Chủ dự án xem ảnh T-003 ngày 29/12/2026: còn thô, coi là bản nháp để chạy thử tính năng, không phải thiết kế chính thức. Luồng thao tác (QD-28) không đổi.
 
 Giá trị màu, chữ và khoảng cách nằm ở `apps/web/src/styles/global.css`. Bảng này chỉ nói dùng thế nào.
 
