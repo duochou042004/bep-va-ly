@@ -5,7 +5,7 @@ Talk to me in English. Write docs and UI in Vietnamese, and code names in Englis
 READ IN ORDER
 1. CLAUDE.md
 2. docs/ban-giao/HANDOFF.md
-3. On branch task/nm-6-thu-rui-ro: the NM-6 and NM-9 rows in docs/backlog.md, and "Số đo NM-6" in docs/quyet-dinh.md
+3. The NM-8 row in docs/backlog.md, and "Bước 4" in docs/nguon/Bep-Va-Ly-Chuan-Bi-Phat-Trien.md
 Open other documents only when you need them; CLAUDE.md lists what is where.
 
 CHECK BEFORE CHANGING ANYTHING
@@ -16,21 +16,17 @@ CHECK BEFORE CHANGING ANYTHING
 - If reality differs from the handoff, trust reality, tell me what differs, and stop if work could be lost.
 
 NEXT TASK
-1. Finish NM-6 (technical risk tests S1 to S4). The work is done and pushed on branch task/nm-6-thu-rui-ro at 7419936, with no PR yet. The evaluator failed round 1 on four small points; all four are fixed, and round 2 has not run.
-   - git switch task/nm-6-thu-rui-ro. If develop moved, merge it in.
-   - Run pnpm check, then agent danh-gia with only: NM-6, that branch, base commit 62a05bb.
-   - Pass: follow the "hoan-thanh" skill (evidence file, PR, merge, GitLab sync). Fail: stop and ask me, because two rounds are used up.
-2. Then start NM-7 from docs/backlog.md.
-Done when: NM-6 is merged into develop with evidence, and NM-7 meets its row in the backlog.
+1. NM-8, handoff acceptance. Plant three errors in a temporary clone and show that each is caught: a wrong commit in the handoff, a task marked done without evidence, and a prompt of 4,000 characters or more. For "session B finishes the work from the prompt alone", NM-6 is a real case: one session left it unfinished, the next got only the prompt and merged it (PR 15). Check that yourself before using it as evidence.
+2. Then start T-001 from docs/tac-vu.md. It was written so that you need not ask me anything.
+Done when: NM-8 meets its row in the backlog, and T-001 is merged with every test its section lists.
 
 UNFINISHED / RISKS
-- NM-1 to NM-5 are merged. NM-6 is the only unmerged branch.
-- S4 works locally but is not proven on Cloudflare. I decided on 28/12/2026 not to pay for Cloudflare during development. The real test is NM-9, blocked until I agree to the 5 USD/month plan. Don't create anything there.
-- The new 10 ms check in the S4 measure.mjs has only been syntax-checked.
-- Pull requests into develop and main need two green checks, "check" and "gitleaks", and an up-to-date branch. Review any PR that edits ci.yml or the check scripts with extra care: it can turn itself green.
-- The deploy pipeline is only a design (QD-36). T-022 builds it after NM-9.
-- All clones on one machine share one dev database. Tests only read today; T-001 must split off a test database.
-- Podman on Linux works. macOS, Windows Chrome and real receipt paper are untested.
+- NM-1 to NM-7 are merged. There is no unfinished branch.
+- A new hook reminds you about context at 250K, 300K and 400K, and blocks ending a turn from 300K if the handoff is not valid. If it misbehaves, see QD-40 in docs/quyet-dinh.md. Its known gap is in docs/bang-chung/NM-7.md; fix it in NM-8.
+- NM-9 (real Cloudflare test) is blocked until I agree to the 5 USD/month plan. Don't create anything there.
+- PRs need two green checks, "check" and "gitleaks", and an up-to-date branch. Review any PR that edits ci.yml or the check scripts with extra care: it can turn itself green.
+- All clones on one machine share one dev database. T-001 must split off a test database before any test writes data.
+- macOS, Windows Chrome and real receipt paper are untested.
 - Stop dev servers by the exact process you started, never by a pgrep -f match: that can hit the Claude app.
 
 DO NOT
