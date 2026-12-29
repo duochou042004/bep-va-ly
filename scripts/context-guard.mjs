@@ -15,10 +15,11 @@ const input = JSON.parse(readFileSync(0, "utf8"));
 const event = input.hook_event_name;
 if (input.agent_id) process.exit(0);
 
-// Trả số token, null khi vừa nén xong nên chưa có số mới, undefined khi không tìm thấy số nào
+// Trả số token, null khi vừa nén xong nên chưa có số mới, undefined khi chưa có phản hồi nào,
+// NaN khi phản hồi mới nhất không đọc được số. Không lùi về số cũ, vì số cũ thấp hơn thực tế.
 const readTokens = (lines) => {
   for (const line of lines.toReversed()) {
-    if (!line.includes('"usage"') && !line.includes('"compact_boundary"')) continue;
+    if (!line.includes('"assistant"') && !line.includes('"compact_boundary"')) continue;
     let entry;
     try {
       entry = JSON.parse(line);
@@ -27,11 +28,11 @@ const readTokens = (lines) => {
     }
     if (entry.isSidechain) continue;
     if (entry.type === "system" && entry.subtype === "compact_boundary") return null;
-    const usage = entry.type === "assistant" && entry.message?.usage;
-    if (!usage) continue;
+    if (entry.type !== "assistant") continue;
+    const usage = entry.message?.usage ?? {};
     const total =
       usage.input_tokens + usage.cache_creation_input_tokens + usage.cache_read_input_tokens + usage.output_tokens;
-    if (total > 0) return total;
+    if (total !== 0) return total; // 0 là tin báo lỗi do Claude Code tự ghi
   }
 };
 
@@ -53,9 +54,9 @@ const say = (text) =>
   );
 
 if (!(tokens >= START)) {
-  // Không đo được thì phải nói, kẻo tưởng là đang thấp
+  // Không đo được thì phải nói, kẻo tưởng là đang thấp. Phiên mới có thể ghi hơn 50 dòng trước phản hồi đầu tiên
   const missing = !hasTranscript && event === "PostToolUse"; // phiên mới mở thì file chưa có là bình thường
-  if (Number.isNaN(tokens) || missing || (tokens === undefined && lines.length > 50)) {
+  if (Number.isNaN(tokens) || missing || (tokens === undefined && lines.length > 200)) {
     if (!state.unknown && event !== "Stop") {
       save({ unknown: true });
       say("Không đo được context từ file ghi phiên. Tự đo bằng get_usage hoặc /context (docs/quy-trinh.md).");
