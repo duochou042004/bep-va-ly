@@ -8,6 +8,10 @@ namespace BepVaLy.Api.Data.Migrations;
 [Migration("0001_schema")]
 public class Schema : Migration
 {
-    protected override void Up(MigrationBuilder migrationBuilder) =>
+    protected override void Up(MigrationBuilder migrationBuilder)
+    {
         migrationBuilder.Sql(DatabaseCommands.ReadSql("0001_schema.sql"));
+        // EF Core tạo bảng này trước, nên lệnh cấp quyền cho mọi bảng dính cả nó
+        migrationBuilder.Sql("""revoke all on "__EFMigrationsHistory" from bvl_app""");
+    }
 }

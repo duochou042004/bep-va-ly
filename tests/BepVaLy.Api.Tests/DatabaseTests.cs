@@ -51,15 +51,17 @@ public class DatabaseTests(ApiFixture api)
     private static async Task<List<Guid>> ReadAsync<T>(AppDbContext db) where T : class, ITenantOwned =>
         [.. (await db.Set<T>().AsNoTracking().ToListAsync(Ct)).Select(e => e.TenantId)];
 
-    // HT-3
-    [Fact]
-    public async Task ApiConnectionCannotDeleteOrders()
+    // HT-3, và lịch sử migration chỉ tài khoản quản trị được ghi
+    [Theory]
+    [InlineData("delete from orders")]
+    [InlineData("""insert into "__EFMigrationsHistory" values ('x', 'x')""")]
+    public async Task ApiConnectionIsDenied(string sql)
     {
         using var scope = api.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
         var error = await Assert.ThrowsAsync<PostgresException>(
-            () => db.Database.ExecuteSqlRawAsync("delete from orders", Ct));
+            () => db.Database.ExecuteSqlRawAsync(sql, Ct));
 
         Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, error.SqlState);
     }
