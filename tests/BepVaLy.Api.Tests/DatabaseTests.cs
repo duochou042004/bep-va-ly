@@ -8,6 +8,8 @@ using Xunit;
 
 namespace BepVaLy.Api.Tests;
 
+// Cùng nhóm với OrderTests để không chạy song song: có test đếm dòng của mọi bảng
+[Collection("Ghi dữ liệu")]
 public class DatabaseTests(ApiFixture api)
 {
     private const string CountRows = """
@@ -33,23 +35,24 @@ public class DatabaseTests(ApiFixture api)
 
     // Đọc thật từng bảng: bắt tên cột sai, và bộ lọc có mà lọc sai
     [Fact]
-    public async Task EveryEntityReadsOnlyRowsOfCurrentTenant()
+    public async Task EveryEntityReadsOnlyRowsOfCurrentTenantAndStore()
     {
         using var scope = api.Services.CreateScope();
-        scope.ServiceProvider.GetRequiredService<CurrentDevice>().TenantId = TenantB.Id;
+        scope.ServiceProvider.GetRequiredService<CurrentDevice>().Device = TenantB.Device;
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var read = GetType().GetMethod(nameof(ReadAsync), BindingFlags.NonPublic | BindingFlags.Static)!;
 
         foreach (var entity in db.Model.GetEntityTypes())
         {
-            var rows = await (Task<List<Guid>>)read.MakeGenericMethod(entity.ClrType).Invoke(null, [db])!;
+            var rows = await (Task<List<ITenantOwned>>)read.MakeGenericMethod(entity.ClrType).Invoke(null, [db])!;
             Assert.NotEmpty(rows);
-            Assert.All(rows, tenantId => Assert.Equal(TenantB.Id, tenantId));
+            Assert.All(rows, row => Assert.Equal(TenantB.Id, row.TenantId));
+            Assert.All(rows.OfType<IStoreOwned>(), row => Assert.Equal(TenantB.StoreId, row.StoreId));
         }
     }
 
-    private static async Task<List<Guid>> ReadAsync<T>(AppDbContext db) where T : class, ITenantOwned =>
-        [.. (await db.Set<T>().AsNoTracking().ToListAsync(Ct)).Select(e => e.TenantId)];
+    private static async Task<List<ITenantOwned>> ReadAsync<T>(AppDbContext db) where T : class, ITenantOwned =>
+        [.. await db.Set<T>().AsNoTracking().ToListAsync(Ct)];
 
     // HT-3, và lịch sử migration chỉ tài khoản quản trị được ghi
     [Theory]
