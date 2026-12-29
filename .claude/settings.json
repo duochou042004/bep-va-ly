@@ -2,5 +2,49 @@
   "autoCompactWindow": 1000000,
   "permissions": {
     "deny": ["Read(./.env)", "Read(./.env.local)", "Read(./.env.production)"]
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/scripts/context-guard.mjs"
+            ],
+            "timeout": 90
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/scripts/context-guard.mjs"
+            ],
+            "timeout": 90
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/scripts/context-guard.mjs"
+            ],
+            "timeout": 90
+          }
+        ]
+      }
+    ]
   }
 }

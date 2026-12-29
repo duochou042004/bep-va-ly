@@ -15,7 +15,7 @@
     "check:lint": "biome ci --error-on-warnings",
     "check:types": "tsc && pnpm --filter web types",
     "check:dotnet": "dotnet restore --locked-mode && dotnet format --no-restore --verify-no-changes && dotnet build --no-restore",
-    "check:test": "dotnet test --no-build && pnpm --filter web test",
+    "check:test": "node --test scripts/*.test.mjs && dotnet test --no-build && pnpm --filter web test",
     "check:build": "pnpm --filter web build",
     "check:e2e": "playwright test",
     "format": "biome check --write && dotnet format"

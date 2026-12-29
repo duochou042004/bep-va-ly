@@ -407,7 +407,7 @@ grant update (done_at) on order_items to bvl_app;
 - **Phân trang** bằng con trỏ: `?cursor=&limit=` (mặc định 50, tối đa 200), trả `{ "items": [], "nextCursor": null }`.
 - **Lỗi** theo `ProblemDetails`, luôn có `code`. Dữ liệu kèm theo nằm cùng cấp với `code`.
 - Id thuộc tenant hoặc quán khác luôn cho `404 NOT_FOUND`, dù nằm trên đường dẫn, trong thân yêu cầu hay là `id` client tự tạo (CH-1).
-- **Phiên:** cookie `HttpOnly`, `Secure`, `SameSite=Strict`. Cookie thiết bị và cookie người dùng tách riêng.
+- **Phiên:** cookie `HttpOnly`, `Secure` (trừ môi trường `Development`, QD-42), `SameSite=Strict`. Cookie thiết bị và cookie người dùng tách riêng.
 
 | Quyền | Nghĩa |
 |---|---|
@@ -471,6 +471,65 @@ grant update (done_at) on order_items to bvl_app;
 
 **Thiết bị và tài khoản chủ đầu tiên** tạo bằng lệnh trên server, vì lúc đó chưa ai đăng nhập được. Chủ mất điện thoại nhận mã xác thực thì cũng đặt lại bằng lệnh đó.
 
+### Menu
+
+`GET /api/menu` trả danh mục và món theo `position`, rồi theo tên. Bỏ mọi thứ đã ẩn, món không còn size nào, và danh mục không còn món nào.
+
+```json
+{
+  "categories": [
+    { "id": "…", "name": "Cà phê", "products": [
+      { "id": "…", "name": "Cà phê sữa đá", "soldOut": false,
+        "variants": [{ "id": "…", "name": "M", "price": 29000, "isDefault": true }],
+        "modifierGroupIds": ["…"] }
+    ] }
+  ],
+  "modifierGroups": [
+    { "id": "…", "name": "Đường", "minSelect": 1, "maxSelect": 1,
+      "modifiers": [{ "id": "…", "name": "Ít đường", "priceDelta": 0, "isDefault": false }] }
+  ]
+}
+```
+
+### Trạng thái máy bán hàng
+
+`GET /api/pos/state`. `currentStaff` và `shift` là `null` khi chưa đăng nhập, chưa mở ca. `lastCallNumber` là số lớn nhất hôm nay theo chữ cái của máy, chưa bán đơn nào thì `0`.
+
+```json
+{
+  "serverTime": "2027-01-05T09:12:30+07:00",
+  "businessDate": "2027-01-05",
+  "device": { "id": "…", "name": "Quầy", "callLetter": "A" },
+  "store": { "name": "Bếp & Ly", "address": "", "timezone": "Asia/Ho_Chi_Minh", "dayCutoff": "04:00" },
+  "staff": [{ "id": "…", "name": "Lan" }],
+  "currentStaff": { "id": "…", "name": "Lan", "role": "staff" },
+  "shift": { "id": "…", "openedAt": "2027-01-05T06:30:00+07:00", "version": 12 },
+  "lastCallNumber": 7,
+  "menu": {}
+}
+```
+
+`menu` có dạng như `GET /api/menu`.
+
+### Đơn đang làm
+
+`GET /api/orders/active`, theo `soldAt` tăng dần. `modifiers` là tên các tùy chọn khác mặc định, giữ nguyên văn.
+
+```json
+{
+  "serverTime": "2027-01-05T09:12:30+07:00",
+  "warnMinutes": 5,
+  "lateMinutes": 10,
+  "orders": [
+    { "id": "…", "callNumber": "A08", "status": "in_progress",
+      "soldAt": "2027-01-05T09:12:28+07:00", "createdAt": "2027-01-05T09:12:28+07:00",
+      "confirmedAt": null, "readyAt": null,
+      "items": [{ "id": "…", "productName": "Cà phê sữa đá", "variantName": "M", "quantity": 1,
+                  "note": "", "modifiers": ["Ít đường"], "doneAt": null }] }
+  ]
+}
+```
+
 ### Tạo đơn
 
 ```json
@@ -489,7 +548,7 @@ grant update (done_at) on order_items to bvl_app;
       "quantity": 1, "note": "",
       "modifiers": [
         { "modifierId": "0198c000-0000-7000-8000-000000000201",
-          "groupName": "Đường", "name": "Ít", "priceDelta": 0, "isDefault": false }
+          "groupName": "Đường", "name": "Ít đường", "priceDelta": 0, "isDefault": false }
       ]
     }
   ],
@@ -616,13 +675,15 @@ Nạp bằng một lệnh, chạy lại không nhân đôi, từ chối chạy �
 - Tài khoản nhận tiền là số giả.
 - 1 ca đang mở, để T-002 đến T-005 bán được trước khi có màn hình mở ca (T-008).
 
+Tên tùy chọn phải tự đủ nghĩa ("Ít đường", không phải "Ít"), vì đơn, KDS và phiếu chỉ ghi tên này, không ghép với tên nhóm.
+
 | Nhóm tùy chọn | Chọn | Tùy chọn (đậm là mặc định) |
 |---|---|---|
-| Đường | bắt buộc, 1 | Ít, **Vừa**, Nhiều |
-| Đá | bắt buộc, 1 | Không đá, Ít, **Vừa** |
+| Đường | bắt buộc, 1 | Ít đường, **Vừa đường**, Nhiều đường |
+| Đá | bắt buộc, 1 | Không đá, Ít đá, **Vừa đá** |
 | Sữa | bắt buộc, 1 | **Sữa đặc**, Sữa tươi, Sữa yến mạch +8.000 |
 | Topping | 0 đến 3 | Trân châu +5.000, Thạch cà phê +5.000, Kem muối +10.000 |
-| Làm nóng | bắt buộc, 1, không có mặc định | Có, Không |
+| Làm nóng | bắt buộc, 1, không có mặc định | Làm nóng, Không làm nóng |
 
 | Danh mục | Món và giá (nghìn đồng, M/L là size) | Nhóm tùy chọn |
 |---|---|---|
@@ -630,6 +691,8 @@ Nạp bằng một lệnh, chạy lại không nhân đôi, từ chối chạy �
 | Trà | Trà đào 39/45, Trà vải 39/45, Trà sen vàng 42/49, Trà tắc 25/30, Trà sữa truyền thống 35/42, "Trà sữa ô long nướng kem trứng muối, trân châu đường đen nhỏ" 55 | Đường, Đá, Topping |
 | Đá xay | Matcha đá xay 55, Socola đá xay 55, Cà phê đá xay 52 | Đường, Topping |
 | Bánh | Croissant bơ 32, Bánh mì que 15, Tiramisu 45, Bánh chuối 28 | Làm nóng cho Croissant bơ và Bánh mì que |
+
+Món có hai size thì M là mặc định. Món một giá có một size tên rỗng, cũng là mặc định.
 
 Đủ các ca cần thử: 20 món, 5 nhóm, món có và không có size, tên món 60 ký tự, nhóm bắt buộc không có mặc định (BH-1), một món tạm hết (Trà vải), một món ẩn (Cold brew), và một ghi chú 200 ký tự trong bộ bán hàng.
 

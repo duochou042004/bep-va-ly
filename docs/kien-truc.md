@@ -196,7 +196,7 @@ Số phiên bản nằm trong file của repo, không chép lại ở đây: `gl
 | .NET 10 | .NET 11 đã ra, nhưng brief chốt .NET 10 và bản này hỗ trợ tới 14/11/2028 |
 | PostgreSQL 18, TypeScript 6 | QD-10 |
 | SignalR client 10 | Khớp với server, không lên 11 trước server |
-| Sinh client API: `@hey-api/openapi-ts` 0.99.0, **chưa cài** | Cài ở tác vụ đầu tiên có API nghiệp vụ. `openapi-typescript` chỉ nhận TypeScript 5. Gói này chưa tới 1.0 nên ghim chính xác |
+| Sinh client API: `@hey-api/openapi-ts` 0.99.0, **chưa cài** | Cài ở T-003, nơi đầu tiên trang web gọi API nghiệp vụ. `openapi-typescript` chỉ nhận TypeScript 5. Gói này chưa tới 1.0 nên ghim chính xác |
 
 ## Kiểm tra tự động
 
@@ -206,4 +206,5 @@ Số phiên bản nằm trong file của repo, không chép lại ở đây: `gl
 |---|---|---|
 | API | Endpoint thật với PostgreSQL thật (QD-09) | `tests/BepVaLy.Api.Tests` |
 | Logic trang web | Hàm thuần, không cần trình duyệt | `*.test.ts` cạnh code trong `apps/web` |
+| Script | Hook ngưỡng context (QD-40) | `scripts/*.test.mjs` |
 | Đầu cuối | Trang, API, database và SignalR ghép lại, trên Chromium | `tests/e2e` |
