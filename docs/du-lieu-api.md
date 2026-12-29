@@ -1,6 +1,6 @@
 # Dữ liệu và hợp đồng API
 
-> Nguồn đúng về bảng, cột, ràng buộc và quyền là migration: [0001_schema.sql](../src/BepVaLy.Api/Data/Migrations/0001_schema.sql) (QD-41).
+> Nguồn đúng về bảng, cột, ràng buộc và quyền là migration: [0001_schema.sql](../src/BepVaLy.Api/Data/Migrations/0001_schema.sql) (QD-41). Riêng quyền trên bảng lịch sử của EF Core nằm ở `Schema.cs` cạnh đó.
 > Kiểm tra: `node spikes/nm-3-du-lieu/kiem-tra.mjs`. Script chạy đúng file SQL này trên PostgreSQL thật, thử các trường hợp khó, và soát bảng đối chiếu ở cuối file.
 > Luồng xử lý và trạng thái đơn ở [kien-truc.md](kien-truc.md).
 

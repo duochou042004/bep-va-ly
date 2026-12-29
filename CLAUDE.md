@@ -27,7 +27,7 @@ Dùng skill `nhan-viec`. Thực tế trong repo khác bản bàn giao thì tin t
 | Việc | File |
 |---|---|
 | Yêu cầu, thuật ngữ | `docs/dac-ta.md` |
-| Chi tiết T-001 đến T-005 | `docs/tac-vu.md` |
+| Chi tiết T-002 đến T-005 | `docs/tac-vu.md` |
 | Màn hình, chuẩn giao diện | `docs/man-hinh.md` |
 | Trạng thái đơn, offline, realtime | `docs/kien-truc.md` |
 | Bảng, quy ước API | `docs/du-lieu-api.md` |
