@@ -692,6 +692,8 @@ Tên tùy chọn phải tự đủ nghĩa ("Ít đường", không phải "Ít")
 | Đá xay | Matcha đá xay 55, Socola đá xay 55, Cà phê đá xay 52 | Đường, Topping |
 | Bánh | Croissant bơ 32, Bánh mì que 15, Tiramisu 45, Bánh chuối 28 | Làm nóng cho Croissant bơ và Bánh mì que |
 
+Món có hai size thì M là mặc định. Món một giá có một size tên rỗng, cũng là mặc định.
+
 Đủ các ca cần thử: 20 món, 5 nhóm, món có và không có size, tên món 60 ký tự, nhóm bắt buộc không có mặc định (BH-1), một món tạm hết (Trà vải), một món ẩn (Cold brew), và một ghi chú 200 ký tự trong bộ bán hàng.
 
 **Bộ bán hàng** (T-019, để đối chứng báo cáo): 14 ngày, mỗi ngày 2 ca, khoảng 60 đơn, sinh từ hạt ngẫu nhiên cố định nên lần nào cũng ra cùng con số. Có đủ: tiền mặt và VietQR, giảm giá, hủy, hoàn sang ngày sau, hoàn đơn VietQR bằng tiền mặt, nộp và rút két, ca lệch tiền, đơn offline có dấu, đơn bán trước và sau 04:00.
