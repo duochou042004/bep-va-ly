@@ -34,13 +34,13 @@ const column = (page: Page, name: string) => page.getByRole("region", { name });
 // Hình món trên kệ, và những hình còn nhạt vì chưa pha xong
 const glasses = (page: Page, name: string) => column(page, name).locator("svg");
 const pending = (page: Page, name: string) => column(page, name).locator(".pending svg");
-// Chữ hay hình tràn khỏi kệ của nó, tràn xuống kệ dưới, hoặc đè lên tên kệ
+// Chữ hay hình tràn khỏi kệ của nó, tràn xuống kệ dưới, hoặc đè lên tên kệ. Kem của ly đá xay vẽ vượt khung svg nên đo từng nét
 const overflowing = (page: Page) =>
   page.evaluate(() =>
     [...document.querySelectorAll(".display section")].flatMap((section) => {
       const outer = section.getBoundingClientRect();
       const top = section.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
-      return [...section.querySelectorAll("li, h2, p, .glasses, svg, b")]
+      return [...section.querySelectorAll("li, h2, p, .glasses, svg, svg *, b")]
         .filter((e) => {
           const box = e.getBoundingClientRect();
           const inside = e.closest("li")?.getBoundingClientRect() ?? outer;

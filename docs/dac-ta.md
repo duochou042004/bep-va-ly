@@ -23,7 +23,7 @@
 | KD-1 | Danh sách đơn theo thời gian | Đơn mới hiện trong 2 giây trên mạng nội bộ | 3 |
 | KD-2 | Làm nổi đơn chờ lâu | Hai ngưỡng cấu hình được | 3 |
 | KD-3 | Xong từng món hoặc cả đơn | Món cuối xong thì đơn "Sẵn sàng". Bấm nhầm hoàn tác được | 3 |
-| GS-1 | Hai cột "Đang làm", "Mời lấy" | Khớp KDS trong 2 giây. Tự hoàn tất sau số phút cấu hình | 4 |
+| GS-1 | Hai kệ "Đang làm", "Mời lấy" | Khớp KDS trong 2 giây. Tự hoàn tất sau số phút cấu hình | 4 |
 | GS-2 | Mất kết nối | Hiện cảnh báo, không để số cũ trông như số mới | 4 |
 | MN-1 | Quản lý danh mục, món, size, nhóm tùy chọn | Sửa giá không đổi đơn cũ. Ghi nhật ký sửa giá | 5 |
 | MN-2 | Đang bán / Tạm hết / Ẩn | Có hiệu lực trên POS trong 2 giây | 5 |

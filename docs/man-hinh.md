@@ -111,7 +111,7 @@ Hướng "Kệ ly", chủ dự án chọn ngày 30/12/2026 trên bản phác (QD
 | `--alert`, `--alert-tint` | Chỉ khi nhân viên phải làm gì đó: chưa chọn, mất mạng, kiểm phiếu, đơn chưa lưu |
 | `--touch`, `--gap` | Ô chạm và khoảng cách nhỏ nhất |
 
-- **Hình món** ở `apps/web/src/components/Drawing.tsx`, tìm theo tên món. Món chưa có hình ra ly trơn, vẫn bán bình thường. Hình chỉ để nhìn nhanh, tên món luôn đi kèm.
+- **Hình món** ở `apps/web/src/components/Drawing.tsx`, tìm theo tên món. Món chưa có hình ra ly trơn, vẫn bán bình thường. Hình chỉ để nhìn nhanh, tên món luôn đi kèm. Riêng TV chỉ có hình và số, vì khách nhận món theo số.
 - **Ba độ đậm:** 400 để đọc, 600 cho nút, 800 cho tên món, số tiền, số gọi và việc chính.
 - **Bị khóa** thì viền đứt, nền trong. Nút thu tiền bị khóa luôn ghi lý do ngay trong nút. Món tạm hết thì ly mờ và ghi "Tạm hết".
 - Kích thước tính theo `rem`, cỡ gốc lớn dần theo màn hình POS. Không có hiệu ứng chuyển động, đổ bóng hay chuyển màu.

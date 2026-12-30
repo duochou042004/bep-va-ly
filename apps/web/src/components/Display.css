@@ -2,7 +2,7 @@
 .display {
   --line: solid;
   display: grid;
-  grid-template: minmax(0, 1fr) 26.75rem 4.5rem / minmax(0, 1fr);
+  grid-template: minmax(0, 1fr) 27.25rem 4.5rem / minmax(0, 1fr);
   height: 100dvh;
 
   & section {
@@ -12,6 +12,8 @@
     min-height: 0;
   }
   & section:first-of-type {
+    /* TV có thể cắt mất viền màn hình */
+    padding-top: 0.75rem;
     background: var(--accent);
     color: var(--paper);
   }
@@ -68,6 +70,8 @@
   & ul {
     --glass: 10rem;
     --number: 10rem;
+    /* Đủ chỗ cho năm số có ba chữ số trên một hàng */
+    --tracking: -0.045em;
     display: grid;
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
@@ -75,8 +79,7 @@
   & li {
     font-size: var(--number);
     font-weight: 800;
-    /* Đủ chỗ cho năm số có ba chữ số trên một hàng */
-    letter-spacing: -0.045em;
+    letter-spacing: var(--tracking);
     line-height: 0.95;
     text-align: center;
   }
@@ -102,8 +105,11 @@
       bottom: 0;
     }
   }
+  & .few {
+    --tracking: 0;
+  }
   & section:first-of-type .few {
-    --glass: 16rem;
+    --glass: 13.5rem;
     --number: 14rem;
   }
   & section:last-of-type li {
