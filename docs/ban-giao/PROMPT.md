@@ -17,12 +17,12 @@ CHECK BEFORE CHANGING ANYTHING
 - If reality differs from the handoff, trust reality, tell me what differs, and stop if work could be lost.
 
 NEXT TASK
-First, T-023 (new look of /pos and /kds). It is finished on task/t-023-phan-nhin (PR 27) and I approved the screenshots, but it is NOT merged: danh-gia failed it three times, and the fix limit is used up. The last failure was one wrong number in docs/man-hinh.md, fixed in e47d334 but not reviewed again. Ask me: one more review of a67bd65..e47d334 only, or merge on my exception? Do not merge before I answer. Then update the branch from develop, record the result, mark it "xong", merge and sync GitLab.
-Then T-005: the TV call screen and auto-complete, in the new look. Its trial at the cafe needs me, so finish the software, then stop and arrange it.
-Done when: T-023 is merged, and T-005 is merged with the trial arranged.
+T-005: the TV call screen (/display) and auto-complete of ready orders, in the approved look (decision QD-45). Send me screenshots of the TV screen. The trial at the cafe needs me: finish and merge the software, then stop and arrange it with me.
+Done when: the T-005 software is merged and the trial is arranged. Mark T-005 "xong" only after the trial.
 
 UNFINISHED / RISKS
-- NM-1 to NM-8 and T-001 to T-004 are done and merged. The only unfinished branch is task/t-023-phan-nhin. Its evidence file lists small changes made after I approved the screenshots; show me those.
+- NM-1 to NM-8, T-001 to T-004 and T-023 are done and merged. There is no unfinished branch. I approved the new look; docs/bang-chung/T-023.md lists small changes made after that. Show me those on the real screens.
+- Item drawings live in the web code, found by item name. A new or renamed item shows a plain glass and still sells.
 - Screenshots never go into Git (QD-43). Send them to me in chat.
 - When the API changes, commit the regenerated apps/web/openapi.json.
 - 0001_schema.sql and Schema.cs have already run. Never edit them; use a new migration.
@@ -42,6 +42,6 @@ DO NOT
 - Spend money or create cloud resources without asking me.
 
 ASK ME
-The T-023 question above, and what docs/quy-trinh.md lists under "Khi nào phải dừng để hỏi". Decide everything else yourself.
+The trial date, and what docs/quy-trinh.md lists under "Khi nào phải dừng để hỏi". Decide everything else yourself.
 
 Give me a short report of your checks, then start.
