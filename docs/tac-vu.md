@@ -16,6 +16,6 @@
 
 **Làm rõ:**
 - **Phần máy đã làm.** Còn buổi thử. Phần tải đơn, giờ server và nối hub dùng chung cho `/kds` và `/display` nằm ở `apps/web/src/activeOrders.ts`.
-- **Thử tại quán khi chưa có deploy** (T-022 chờ NM-9): một laptop chạy ứng dụng và mở `/pos` ở `127.0.0.1`, tablet và TV mở `/kds` và `/display` qua `http://<IP laptop>`. POS phải nằm trên laptop, vì qua HTTP trình duyệt tắt `crypto.randomUUID` và service worker. `/kds` và `/display` không được dùng hai thứ đó. Chỉ mở cổng trang web ra mạng nội bộ, API và database vẫn ở `127.0.0.1`. Cách chạy ở `README.md`, mục "Dùng thử tại quán". Chỉ dùng dữ liệu mẫu, không nhận tiền thật, vì chưa có đăng nhập.
+- **Cách chạy ở quán:** `README.md`, mục "Dùng thử tại quán".
 
-**Buổi thử:** chủ dự án bán 10 đơn mẫu, một người pha, một người nhìn TV. Ghi lại số chạm mỗi đơn, chỗ bấm nhầm, chữ đọc được từ xa không, thời gian đơn lên KDS. **Cần chủ dự án tham gia**, nên phần máy làm xong thì báo và hẹn.
+**Buổi thử:** chủ dự án hẹn cuối tuần này, thứ Bảy 02/01 hoặc Chủ nhật 03/01/2027. Chủ dự án bán 10 đơn mẫu, một người pha, một người nhìn TV. Ghi lại số chạm mỗi đơn, chỗ bấm nhầm, chữ đọc được từ xa không, thời gian đơn lên KDS. **Cần chủ dự án tham gia**, nên phần máy làm xong thì báo và hẹn.

@@ -92,6 +92,52 @@ test("hub đứt thì cảnh báo và đổi dáng số, nối lại thì tự h
   expect(await color()).toBe(fresh);
 });
 
+test("hub nối lại mà tải đơn chưa được, hoặc đứt lại lúc đang tải, thì còn cảnh báo (GS-2)", async ({ page }) => {
+  const hubs: WebSocketRoute[] = [];
+  await page.routeWebSocket(/hubs\/store/, (socket) => {
+    hubs.push(socket);
+    socket.connectToServer();
+  });
+  await show(page, [order("A05")]);
+  await page.goto("/display");
+  await expect(page.getByText("A05")).toBeVisible();
+  await expect.poll(() => hubs.length).toBe(1);
+  await page.waitForTimeout(500);
+  const status = page.getByRole("status");
+  await expect(status).toBeEmpty();
+
+  await page.unroute(ACTIVE);
+  await page.route(ACTIVE, (route) => route.fulfill({ status: 500, body: "" }));
+  await hubs[0]?.close();
+  await expect(status).toHaveText(WARNING);
+  await expect.poll(() => hubs.length, { timeout: 10_000 }).toBe(2);
+  await page.waitForTimeout(1500);
+  await expect(status).toHaveText(WARNING);
+
+  // Tải được khi hub đang nối thì hết cảnh báo
+  await page.unroute(ACTIVE);
+  await show(page, [order("A06")]);
+  await expect(page.getByText("A06")).toBeVisible({ timeout: 8000 });
+  await expect(status).toBeEmpty();
+
+  // Lần tải sau khi nối lại kéo dài 2 giây, hub đứt giữa chừng
+  await page.unroute(ACTIVE);
+  await hubs[1]?.close();
+  await expect(status).toHaveText(WARNING);
+  await page.route(ACTIVE, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    await route.fulfill({
+      json: { serverTime: new Date().toISOString(), warnMinutes: 5, lateMinutes: 10, orders: [order("A07")] },
+    });
+  });
+  await expect.poll(() => hubs.length, { timeout: 10_000 }).toBe(3);
+  await page.waitForTimeout(800);
+  await page.route("**/hubs/**", (route) => route.abort());
+  await hubs[2]?.close();
+  await expect(page.getByText("A07")).toBeVisible({ timeout: 8000 });
+  await expect(status).toHaveText(WARNING);
+});
+
 test("hub còn mà quá 30 giây không tải lại được thì cảnh báo, tải được thì tự hết (GS-2)", async ({ page }) => {
   test.setTimeout(60_000);
   await show(page, [order("A05")]);

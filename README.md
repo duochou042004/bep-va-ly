@@ -88,7 +88,7 @@ Lệnh này mở trang web cho mọi máy cùng mạng, nên dùng Wi-Fi riêng 
 
 | Máy | Mở lần lượt |
 |---|---|
-| Laptop, bán hàng | `http://127.0.0.1:4321/api/dev/devices/dev-pos-a`, rồi `http://127.0.0.1:4321/pos`. Phải là `127.0.0.1`, dùng IP thì không bán được |
+| Laptop, bán hàng | `http://127.0.0.1:4321/api/dev/devices/dev-pos-a`, rồi `http://127.0.0.1:4321/pos`. Phải là `127.0.0.1`: mở qua IP thì trình duyệt tắt `crypto.randomUUID`, không bán được |
 | Tablet, pha chế | `http://<IP laptop>:4321/api/dev/devices/dev-kds`, rồi `http://<IP laptop>:4321/kds` |
 | TV, gọi số | `http://<IP laptop>:4321/api/dev/devices/dev-display`, rồi `http://<IP laptop>:4321/display`, để toàn màn hình |
 

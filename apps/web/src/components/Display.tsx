@@ -15,17 +15,18 @@ type Loaded = { data: ActiveOrders; at: number };
 export function Display() {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [problem, setProblem] = useState<"no-answer" | "not-registered" | null>(null);
-  // null: chưa biết, lúc vừa mở trang
-  const [hub, setHub] = useState<boolean | null>(null);
+  // Nối lại hub chưa đủ để hết cảnh báo, phải tải được đơn trong lúc hub đang nối
+  const [hubLost, setHubLost] = useState(false);
   const [now, setNow] = useState(0);
   useEffect(() => {
     start({
-      loaded: (data) => {
+      loaded: (data, live) => {
         setLoaded({ data, at: performance.now() });
         setProblem(null);
+        if (live) setHubLost(false);
       },
       failed: (failure) => setProblem(failure ? "not-registered" : "no-answer"),
-      hub: setHub,
+      hubLost: () => setHubLost(true),
     });
     const timer = setInterval(() => setNow(performance.now()), 1000);
     return () => clearInterval(timer);
@@ -40,7 +41,7 @@ export function Display() {
       </Notice>
     );
 
-  const stale = loaded !== null && (hub === false || now - loaded.at > STALE_MS);
+  const stale = loaded !== null && (hubLost || now - loaded.at > STALE_MS);
   const orders = loaded?.data.orders;
   return (
     <main className={stale ? "display stale" : "display"} aria-busy={!loaded}>
