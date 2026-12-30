@@ -84,7 +84,7 @@ test("/pos: chữ đủ tương phản, ô chạm đủ rộng và cách nhau �
   expect(await crowded(page)).toEqual([]);
 
   await page.context().setOffline(true);
-  await expect(page.getByText(/^Mất mạng/)).toBeVisible();
+  await expect(page.locator(".bar .offline")).toBeVisible();
   await expectReadable(page);
 });
 
@@ -138,6 +138,7 @@ test("/kds: 1280×800 thấy trọn 8 đơn", async ({ page }) => {
   await openKds(page, orders);
   for (const { callNumber } of orders)
     await expect(page.getByRole("listitem", { name: `Đơn ${callNumber}`, exact: true })).toBeInViewport({ ratio: 1 });
+  expect(await crowded(page)).toEqual([]);
   const footer = await page.locator("footer").boundingBox();
   const last = await page.getByRole("listitem", { name: "Đơn A08" }).boundingBox();
   expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThanOrEqual(footer?.y ?? 0);
