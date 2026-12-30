@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { MenuProduct, PosState } from "../api";
 import { type Cart, changeOf, formatMoney, type LineView, MAX_QUANTITY, tenderSuggestions, totalOf } from "../pos/cart";
 import * as store from "../pos/store";
+import { Drawing } from "./Drawing";
 import { Notice } from "./Notice";
 import "./Pos.css";
 
@@ -28,7 +29,7 @@ export function Pos() {
         <Menu server={server} busy={view.saving === "unsure"} line={lines.find((l) => l.line.key === view.selected)} />
       )}
       <Slip view={view} lines={lines} />
-      <footer className="status">
+      <footer className="status bar">
         <span className={view.online ? "" : "offline"} role="status">
           {view.online ? "Có mạng" : "Mất mạng, đang thử nối lại"}
         </span>
@@ -86,6 +87,7 @@ function Menu({ server, line, busy }: { server: PosState; line?: LineView; busy:
             {c.name}
           </button>
         ))}
+        <span className="brand">Bếp & Ly</span>
       </div>
       <ul className="products">
         {category?.products.map((product) => (
@@ -106,7 +108,13 @@ function Menu({ server, line, busy }: { server: PosState; line?: LineView; busy:
 function ProductButton({ product, disabled }: { product: MenuProduct; disabled: boolean }) {
   const price = (product.variants.find((v) => v.isDefault) ?? product.variants[0])?.price ?? 0;
   return (
-    <button type="button" disabled={disabled || product.soldOut} onClick={() => store.addProduct(product)}>
+    <button
+      type="button"
+      className={product.name.length > 30 ? "long" : ""}
+      disabled={disabled || product.soldOut}
+      onClick={() => store.addProduct(product)}
+    >
+      <Drawing name={product.name} />
       <span className="name">{product.name}</span>
       <span className="price">{product.soldOut ? "Tạm hết" : formatMoney(price)}</span>
     </button>

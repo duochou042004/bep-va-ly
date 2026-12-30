@@ -16,146 +16,191 @@
     align-items: center;
     gap: var(--gap) 0.75rem;
     min-height: var(--touch);
-    padding: 0.5rem 1rem;
-    border-top: 0.125rem solid var(--rule);
-    color: var(--ink-soft);
+    padding: 0.25rem 1rem;
+    font-size: 1.125rem;
 
     & .error {
       flex-basis: 100%;
       margin: 0;
     }
+    & button {
+      background: #2b4f45;
+      color: inherit;
+    }
     & strong {
-      color: var(--accent);
       font-size: 1.5rem;
       font-weight: 800;
     }
     & .network {
       margin-left: auto;
     }
-    & .offline {
-      color: var(--alert);
-      font-weight: 600;
-    }
   }
 }
+/* Mỗi đơn một hàng, cũ nhất ở trên. Số đơn thấy trọn ở docs/man-hinh.md, mục "KDS" */
 .cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(23rem, 1fr));
-  grid-auto-rows: max-content;
-  gap: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
   overflow-y: auto;
-  padding: 1rem;
+  padding: 0.25rem 0.5rem;
 
   & .blank {
-    height: 20rem;
+    height: 5rem;
   }
 }
 .kds .card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  min-width: 0;
-  padding: 0.75rem;
-  border: 0.125rem solid var(--rule);
+  flex: none;
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr) 11rem;
+  min-height: 5rem;
   border-radius: var(--radius);
   background: var(--paper);
+  overflow: hidden;
 
   & header {
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    border-bottom: 0.125rem dashed var(--rule);
-    color: var(--ink-soft);
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: center;
+    gap: 0 0.75rem;
+    padding: 0 0.875rem;
+    background: var(--ink);
+    color: var(--paper);
+
+    /* Số phút xuống dòng riêng, để số gọi thẳng cột */
+    & span {
+      width: min-content;
+      font-size: 1.0625rem;
+      line-height: 1.15;
+    }
+    /* Từ A100 thì số phút nằm một dòng dưới số gọi, để hàng không cao thêm */
+    &.long span {
+      width: auto;
+    }
   }
   & h2 {
-    color: var(--accent);
-    font-size: 3rem;
+    font-size: 3.25rem;
     font-weight: 800;
-    line-height: 1.15;
+    line-height: 1;
   }
   /* Các ô chồng nhau, cao bằng ô cao nhất */
   & .body {
-    flex: 1;
     display: grid;
-    min-height: 10rem;
 
     & > * {
       grid-area: 1 / 1;
       min-width: 0;
     }
   }
-  /* Mọi trạng thái có hàng cuối cao bằng nhau */
   & > button,
   & .wait {
+    align-self: center;
     display: grid;
     place-content: center;
-    min-height: 4.5rem;
-    font-size: 1.25rem;
+    min-height: var(--touch);
+    margin: 0.5rem;
+    padding: 0 0.5rem;
+    font-size: 1.125rem;
+    line-height: 1.15;
     text-align: center;
   }
   & .items {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
     gap: var(--gap);
+    padding-left: var(--gap);
+    /* Giấu vạch ngăn của món đầu mỗi hàng */
+    clip-path: inset(0 0 0 0.25rem);
+  }
+  & .items li {
+    position: relative;
+    display: grid;
+  }
+  & .items li::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 -0.3125rem;
+    width: 0.0625rem;
+    background: var(--rule);
   }
   & .items button {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) 1.75rem;
-    gap: 0.6rem;
-    width: 100%;
+    grid-template-columns: auto 2rem minmax(0, 1fr) 1.25rem;
+    align-items: center;
+    gap: 0.5rem;
     padding: 0.4rem 0.5rem;
-    border-color: transparent;
+    border: 0;
+    border-radius: 0;
     background: none;
     color: var(--ink);
     font-weight: 400;
     text-align: left;
   }
+  /* Thẻ cắt phần thừa ra ngoài, nên viền focus vẽ vào trong */
+  & .items button:focus-visible {
+    outline-offset: -0.2rem;
+  }
+  & .items svg {
+    width: 100%;
+  }
   & .quantity,
   & .name {
     font-size: 1.75rem;
-    font-weight: 600;
-    line-height: 1.2;
+    font-weight: 800;
+    line-height: 1.08;
+  }
+  & .name {
+    flex-basis: 100%;
   }
   & .quantity {
-    font-weight: 800;
+    font-size: 2.25rem;
   }
   & .what {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.75rem;
+    line-height: 1.2;
     overflow-wrap: anywhere;
   }
-  & .items button[aria-pressed="true"] .what {
-    color: var(--ink-soft);
-    text-decoration: line-through;
+  & .items button[aria-pressed="true"] {
+    background: var(--accent-tint);
+
+    & .what {
+      color: var(--ink-soft);
+      text-decoration: line-through;
+    }
   }
   & .written {
+    padding: 0 0.5rem;
+    background: var(--written);
+    color: var(--ink);
     font-weight: 600;
     white-space: pre-wrap;
   }
   & .tick {
-    display: grid;
-    place-content: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    border: 0.125rem solid var(--ink-soft);
-    border-radius: 0.25rem;
     color: var(--accent);
+    font-size: 1.75rem;
     font-weight: 800;
   }
   & .finish:not(:disabled) {
-    border-color: var(--accent);
+    border: 0.1875rem solid var(--accent);
     color: var(--accent);
-    font-size: 1.5rem;
+    font-size: 1.375rem;
     font-weight: 800;
   }
 
   &.waiting {
-    border-style: dashed;
-    background: transparent;
+    background: var(--counter);
 
-    & h2,
+    & header {
+      background: none;
+      color: var(--ink-soft);
+    }
     & .items button {
       color: var(--ink-soft);
+    }
+    & svg {
+      opacity: 0.4;
     }
     & .wait {
       color: var(--ink-soft);
@@ -163,20 +208,24 @@
     }
   }
   &.check {
-    border-color: var(--alert);
     background: var(--alert-tint);
 
+    & header {
+      background: var(--alert);
+    }
     & .items {
       visibility: hidden;
+    }
+    & .check {
+      align-self: center;
+      padding: 0 1rem;
     }
     & h3 {
       color: var(--alert);
       font-size: 1.75rem;
       font-weight: 800;
+      line-height: 1.1;
       text-transform: uppercase;
-    }
-    & .check p {
-      font-size: 1.5rem;
     }
   }
 }
