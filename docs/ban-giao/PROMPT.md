@@ -6,7 +6,7 @@ READ IN ORDER
 1. CLAUDE.md
 2. docs/ban-giao/HANDOFF.md
 3. In docs/tac-vu.md: the shared rules at the top and the T-005 section
-4. README.md, the section "Dùng thử tại quán"
+4. docs/man-hinh.md, all of it, and README.md, "Dùng thử tại quán"
 5. docs/bang-chung/T-005.md
 Open other documents only when you need them; CLAUDE.md lists what is where.
 
@@ -18,12 +18,12 @@ CHECK BEFORE CHANGING ANYTHING
 - If reality differs from the handoff, trust reality, tell me what differs, and stop if work could be lost.
 
 NEXT TASK
-The T-005 trial at the cafe, Sunday morning, 3 January 2027. The software (TV screen /display, auto-complete of ready orders) is merged. Help me set up the three screens, sell 10 sample orders with no real money, and note: taps per order, mis-taps, time for an order to reach the KDS, and whether the TV numbers are readable from a distance.
-Done when: the results are in docs/bang-chung/T-005.md, T-005 is "xong", and its section in docs/tac-vu.md is removed. Then agree the next task with me; the backlog says T-006.
-If it is before the trial, ask me what I want. Don't start T-006 on your own.
+1. Redesign the look of the TV screen (/display). I rejected it: two columns of text look bare and half-baked. Draw 2-3 clearly different directions in the approved "Kệ ly" style, send me pictures, and let me choose before you change code. Limits are in docs/tac-vu.md. Merge before the trial.
+2. The T-005 trial at the cafe, Sunday morning, 3 January 2027: help me set up the three screens and sell 10 sample orders with no real money. docs/tac-vu.md lists what to note.
+Done when: I approved the TV look, it is merged, the trial results are in docs/bang-chung/T-005.md, and T-005 is "xong". Then agree the next task with me. Don't start T-006 on your own.
 
 UNFINISHED / RISKS
-- NM-1 to NM-8, T-001 to T-004 and T-023 are done. No unfinished branch. I got screenshots of the TV and the small T-023 changes but have not commented on them yet.
+- NM-1 to NM-8, T-001 to T-004 and T-023 are done. No unfinished branch.
 - Before the trial: finish all old orders on /kds, then wait over 10 minutes so the TV starts empty.
 - WEB_HOST=0.0.0.0 opens the site to the whole network with no login. Private Wi-Fi only, stop it right after.
 - A TV's built-in browser may be too old. Plug a laptop into the TV.
@@ -45,6 +45,6 @@ DO NOT
 - Spend money or create cloud resources without asking me.
 
 ASK ME
-The trial results, and what docs/quy-trinh.md lists under "Khi nào phải dừng để hỏi". Decide everything else yourself.
+Which TV direction, the trial results, and what docs/quy-trinh.md lists under "Khi nào phải dừng để hỏi". Decide everything else yourself.
 
 Give me a short report of your checks, then start.

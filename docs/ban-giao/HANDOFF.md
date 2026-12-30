@@ -1,10 +1,10 @@
 # Bản bàn giao
 
 ## Mục tiêu hiện tại
-Dùng thử tại quán **sáng Chủ nhật 03/01/2027**, rồi đóng T-005.
+Làm lại phần nhìn trang TV, rồi dùng thử tại quán **sáng Chủ nhật 03/01/2027**, rồi đóng T-005.
 
 ## Trạng thái tác vụ
-NM-1 đến NM-8, T-001 đến T-004 và T-023 xong. T-005 `đang làm`: phần máy đã merge, còn buổi thử. NM-9 `chặn` cho tới khi chủ dự án đồng ý trả gói 5 USD/tháng. Danh sách ở [backlog](../backlog.md), chi tiết T-005 ở [tac-vu.md](../tac-vu.md).
+NM-1 đến NM-8, T-001 đến T-004 và T-023 xong. T-005 `đang làm`: phần máy đã merge, còn làm lại phần nhìn trang TV và buổi thử. NM-9 `chặn` cho tới khi chủ dự án đồng ý trả gói 5 USD/tháng. Danh sách ở [backlog](../backlog.md), chi tiết T-005 ở [tac-vu.md](../tac-vu.md).
 
 ## Nhánh và commit
 - Nhánh: `develop`
@@ -15,7 +15,7 @@ NM-1 đến NM-8, T-001 đến T-004 và T-023 xong. T-005 `đang làm`: phần 
 Không có. `main` mới chỉ có commit khởi tạo, chưa phát hành bản nào.
 
 ## Quyết định mới
-- Không có mã quyết định mới. Chủ dự án hẹn buổi thử sáng Chủ nhật 03/01/2027.
+- Không có mã quyết định mới. Chủ dự án không duyệt phần nhìn trang TV, chi tiết ở [tac-vu.md](../tac-vu.md). Chủ dự án hẹn buổi thử sáng Chủ nhật 03/01/2027.
 
 ## Kết quả kiểm tra
 - T-005, phần máy: agent `danh-gia` ĐẠT ở vòng 2, xem [bằng chứng](../bang-chung/T-005.md).
@@ -42,13 +42,14 @@ Không có. `main` mới chỉ có commit khởi tạo, chưa phát hành bản 
 - Bản sao GitLab đang để riêng tư, chủ dự án chưa nói muốn công khai hay không.
 - **Test lúc đạt lúc hỏng chỉ lộ khi chạy lặp cả bộ**, không lộ khi chạy riêng từng test. Sau khi thu tiền hoặc khi thẻ KDS đổi chỗ, màn hình bỏ qua lần chạm trong 0,5 giây, nên test phải chờ. Test đo vị trí thẻ thì dùng `onlyCounterB`. `kds.spec.ts` bán ở quầy B, `pos.spec.ts` ở quầy A, chạy lặp phải có `--workers=1`.
 - Hình món của phần nhìn mới nằm trong code, tìm theo tên món. Món mới hay đổi tên thì ra ly trơn, vẫn bán được.
-- Sau lúc chủ dự án duyệt ảnh, T-023 có vài đổi nhỏ, liệt kê ở bằng chứng T-023. Đã gửi ảnh, trừ dấu − và + bị khóa và hàng danh mục xuống dòng. Chủ dự án chưa nhận xét, cũng chưa nhận xét ảnh trang TV.
+- Sau lúc chủ dự án duyệt ảnh, T-023 có vài đổi nhỏ, liệt kê ở bằng chứng T-023. Đã gửi ảnh, trừ dấu − và + bị khóa và hàng danh mục xuống dòng. Chủ dự án chưa nhận xét riêng các chỗ này.
 - Đơn "Đang làm" cũ trong database dev không tự mất. Trước buổi thử phải bấm "Xong đơn" hết trên `/kds`, rồi chờ hơn 10 phút.
 - Trình duyệt có sẵn trong TV có thể quá cũ cho trang `/display`. Chưa thử, nên cắm laptop vào TV.
 - `WEB_HOST=0.0.0.0` mở trang web cho cả mạng mà chưa có đăng nhập. Chỉ bật lúc thử, tắt ngay khi xong.
 - Mở `/kds` trên máy bán hàng vẫn thấy đơn, tới khi bấm "Xong đơn" mới báo không phải máy pha chế.
 
 ## Bước tiếp theo
-1. Sáng Chủ nhật 03/01/2027: giúp chủ dự án chạy buổi thử theo `README.md`, mục "Dùng thử tại quán", và [tac-vu.md](../tac-vu.md).
-2. Ghi kết quả vào [bằng chứng T-005](../bang-chung/T-005.md), đổi T-005 thành `xong`, xóa mục T-005 trong `tac-vu.md`.
-3. Theo kết quả buổi thử mà quyết việc kế tiếp. Theo backlog là T-006.
+1. Làm lại phần nhìn `/display`: gửi hai, ba hướng cho chủ dự án chọn, sửa, đánh giá, merge trước Chủ nhật.
+2. Sáng Chủ nhật 03/01/2027: giúp chủ dự án chạy buổi thử theo `README.md`, mục "Dùng thử tại quán", và [tac-vu.md](../tac-vu.md).
+3. Ghi kết quả vào [bằng chứng T-005](../bang-chung/T-005.md), đổi T-005 thành `xong`, xóa mục T-005 trong `tac-vu.md`.
+4. Theo kết quả buổi thử mà quyết việc kế tiếp. Theo backlog là T-006.
