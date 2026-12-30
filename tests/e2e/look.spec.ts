@@ -146,3 +146,24 @@ for (const first of [1, 100])
     const last = await page.getByRole("listitem", { name: `Đơn ${orders[7]?.callNumber}` }).boundingBox();
     expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThanOrEqual(footer?.y ?? 0);
   });
+
+test("/display: chữ đủ tương phản, cả lúc mất kết nối", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto("/api/dev/devices/dev-display");
+  const orders = [
+    order("A05", ["Latte"]),
+    order("A07", ["Latte"]),
+    order("A04", ["Latte"], { status: "ready", readyAt: new Date().toISOString() }),
+    order("A06", ["Latte"], { status: "ready", readyAt: new Date().toISOString() }),
+  ];
+  await page.route("**/api/orders/active", (route) =>
+    route.fulfill({ json: { serverTime: new Date().toISOString(), warnMinutes: 5, lateMinutes: 10, orders } }),
+  );
+  await page.goto("/display");
+  await expect(page.getByText("A06")).toBeVisible();
+  await expectReadable(page);
+  await page.route("**/hubs/**", (route) => route.abort());
+  await page.reload();
+  await expect(page.getByRole("status")).toContainText("Mất kết nối");
+  await expectReadable(page);
+});

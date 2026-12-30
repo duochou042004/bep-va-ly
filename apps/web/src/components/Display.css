@@ -1,0 +1,75 @@
+/* Số cao 160px ở 1920×1080, xem docs/man-hinh.md. 1rem là 16px ở cỡ đó */
+.display {
+  display: grid;
+  grid-template: minmax(0, 1fr) 4.5rem / 1fr 1fr;
+  height: 100dvh;
+
+  & section {
+    min-width: 0;
+    padding: 0.5rem 1.5rem 0;
+  }
+  & section:last-of-type {
+    background: var(--paper);
+  }
+  & header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  & h2 {
+    font-size: 4.5rem;
+    font-weight: 800;
+    line-height: 1.15;
+  }
+  & section p {
+    color: var(--ink-soft);
+    font-size: 3rem;
+  }
+  & ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  /* Mỗi hàng số đứng trên một thanh kệ */
+  & li {
+    padding-top: 0.5rem;
+    border-bottom: 0.625rem solid var(--rule);
+    font-size: 10rem;
+    font-weight: 800;
+    line-height: 0.95;
+    text-align: center;
+  }
+  & section:first-of-type li {
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+  & section:last-of-type :is(h2, li) {
+    color: var(--accent);
+  }
+  & footer {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.5rem;
+    font-size: 2.75rem;
+    font-weight: 600;
+  }
+
+  /* Số cũ không được trông như số mới (GS-2): bỏ nền trắng và màu nhấn, viền đứt như nút bị khóa */
+  &.stale {
+    & section:last-of-type {
+      background: none;
+    }
+    & section:is(:first-of-type, :last-of-type) :is(h2, li) {
+      color: var(--ink-soft);
+      font-weight: 400;
+    }
+    & section:is(:first-of-type, :last-of-type) li {
+      border-bottom-style: dashed;
+    }
+    & footer {
+      background: var(--alert);
+      color: var(--paper);
+    }
+  }
+}
