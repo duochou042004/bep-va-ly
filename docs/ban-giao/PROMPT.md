@@ -5,7 +5,7 @@ Talk to me in English. Write docs and UI in Vietnamese, and code names in Englis
 READ IN ORDER
 1. CLAUDE.md
 2. docs/ban-giao/HANDOFF.md
-3. In docs/tac-vu.md: the shared rules at the top and the T-023 section
+3. In docs/tac-vu.md: the shared rules at the top and the T-005 section
 4. docs/man-hinh.md, all of it
 Open other documents only when you need them; CLAUDE.md lists what is where.
 
@@ -17,12 +17,12 @@ CHECK BEFORE CHANGING ANYTHING
 - If reality differs from the handoff, trust reality, tell me what differs, and stop if work could be lost.
 
 NEXT TASK
-First, close T-004: run the danh-gia agent on 01925ae..5c0d5d3 only, repeating the full test suites. It was merged on my exception without a passing review, so the backlog still says "đang làm". If it passes, mark it "xong" as HANDOFF.md says.
-Then T-023: redesign the look of /pos and /kds, before T-005 (decision QD-44). I find the current look bad, not just unfinished. First show me 2 or 3 clearly different directions as throwaway mock-ups, each with both screens and real menu items, then STOP and let me choose. After I choose, apply it to the real screens and send screenshots for my approval before merging. Keep the approved tap flow and the existing tests.
-Done when: I approved the look and T-023 is merged. If context is still under 250K, go on to T-005; its trial at the cafe needs me, so stop there and arrange it.
+First, T-023 (new look of /pos and /kds). It is finished on task/t-023-phan-nhin (PR 27) and I approved the screenshots, but it is NOT merged: danh-gia failed it three times, and the fix limit is used up. The last failure was one wrong number in docs/man-hinh.md, fixed in e47d334 but not reviewed again. Ask me: one more review of a67bd65..e47d334 only, or merge on my exception? Do not merge before I answer. Then update the branch from develop, record the result, mark it "xong", merge and sync GitLab.
+Then T-005: the TV call screen and auto-complete, in the new look. Its trial at the cafe needs me, so finish the software, then stop and arrange it.
+Done when: T-023 is merged, and T-005 is merged with the trial arranged.
 
 UNFINISHED / RISKS
-- NM-1 to NM-8 and T-001 to T-004 are merged. There is no unfinished branch. The look of both screens is NOT approved.
+- NM-1 to NM-8 and T-001 to T-004 are done and merged. The only unfinished branch is task/t-023-phan-nhin. Its evidence file lists small changes made after I approved the screenshots; show me those.
 - Screenshots never go into Git (QD-43). Send them to me in chat.
 - When the API changes, commit the regenerated apps/web/openapi.json.
 - 0001_schema.sql and Schema.cs have already run. Never edit them; use a new migration.
@@ -42,6 +42,6 @@ DO NOT
 - Spend money or create cloud resources without asking me.
 
 ASK ME
-The design choice above, and what docs/quy-trinh.md lists under "Khi nào phải dừng để hỏi". Decide everything else yourself.
+The T-023 question above, and what docs/quy-trinh.md lists under "Khi nào phải dừng để hỏi". Decide everything else yourself.
 
 Give me a short report of your checks, then start.
