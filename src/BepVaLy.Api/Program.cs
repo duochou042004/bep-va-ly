@@ -32,6 +32,7 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 // Mặc định chỉ Development mới ném lỗi. Bật ở mọi nơi để JSON sai cũng có "code"
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
 builder.Services.AddSignalR();
+builder.Services.AddHostedService<AutoComplete>();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
