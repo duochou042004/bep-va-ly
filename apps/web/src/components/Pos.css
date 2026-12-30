@@ -10,85 +10,130 @@
 .menu {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
   min-height: 0;
-  padding: 0.75rem 1rem 0;
 }
 .categories {
   display: flex;
-  gap: var(--gap);
-  border-bottom: 0.125rem solid var(--rule);
+  flex-wrap: wrap;
+  gap: 0.25rem var(--gap);
+  padding: 0 1rem;
 
   & button,
   & .blank {
-    flex: 1;
-    min-height: var(--touch);
-    border-color: transparent;
-    border-radius: 0;
+    min-width: 7rem;
+    min-height: 4.5rem;
+    padding: 0 1.75rem;
+    border-radius: 0 0 var(--radius) var(--radius);
     background: none;
-    color: var(--ink-soft);
-    font-size: 1.25rem;
+    font-size: 1.375rem;
   }
   & button[aria-pressed="true"] {
-    border-color: transparent;
-    background: none;
-    box-shadow: inset 0 -0.375rem var(--accent);
-    color: var(--ink);
+    background: var(--ink);
+  }
+  & .blank {
+    background: var(--rule);
+  }
+  & .brand {
+    align-self: center;
+    margin-left: auto;
+    padding-right: 0.5rem;
+    font-size: 1.5rem;
     font-weight: 800;
   }
 }
+/* Kệ ly: mỗi hàng món đứng trên một thanh kệ */
 .products {
+  --shelf: 0.625rem;
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
-  grid-auto-rows: minmax(6.75rem, max-content);
+  grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+  grid-auto-rows: minmax(12rem, 14rem);
   align-content: start;
-  gap: var(--gap);
+  column-gap: var(--gap);
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
 
   & li {
+    position: relative;
     display: grid;
+    padding-bottom: var(--shelf);
+  }
+  & li::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--shelf);
+    background: var(--rule);
+    box-shadow: var(--gap) 0 var(--rule);
+  }
+  /* Hàng cuối thiếu món thì kệ vẫn dài hết hàng. Bóng đổ không làm danh sách cuộn ngang */
+  & li:last-child::after {
+    box-shadow:
+      15rem 0 var(--rule),
+      30rem 0 var(--rule),
+      45rem 0 var(--rule),
+      60rem 0 var(--rule);
+  }
+  & .blank {
+    margin: 1.5rem 1rem 0;
   }
   & button {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.75rem 0.9rem;
-    border-color: transparent;
-    box-shadow: 0 0.0625rem 0 0.0625rem var(--rule);
+    display: grid;
+    grid-template: 1fr auto / auto minmax(0, 1fr);
+    column-gap: 0.75rem;
+    padding: 0.5rem 0.25rem 0 1rem;
+    border: 0;
+    border-radius: 0;
+    background: none;
     text-align: left;
   }
-  & button:disabled {
-    border-color: var(--rule);
-    box-shadow: none;
+  & svg {
+    grid-row: 1 / 3;
+    align-self: end;
+    height: 9.375rem;
   }
   & .name {
-    font-size: 1.1875rem;
-    line-height: 1.25;
+    align-self: end;
+    font-size: 1.4375rem;
+    font-weight: 800;
+    line-height: 1.12;
     overflow-wrap: anywhere;
   }
+  & .long .name {
+    font-size: 1.125rem;
+  }
   & .price {
+    padding: 0.2rem 0 0.75rem;
+    font-size: 1.1875rem;
     font-weight: 400;
+  }
+  & button:disabled {
+    & svg {
+      opacity: 0.35;
+      filter: grayscale(1);
+    }
+    & .price {
+      font-weight: 800;
+    }
   }
 }
 .options {
   box-sizing: border-box;
   min-height: 15.5rem;
-  padding: 0.75rem 1rem 1rem;
-  border-radius: var(--radius);
-  background: var(--paper);
+  padding: 0.75rem 1.5rem 1rem;
+  background: var(--counter);
 
   &.hint {
     display: grid;
     place-content: center;
-    background: none;
-    border: 0.125rem dashed var(--rule);
     color: var(--ink-soft);
+    font-size: 1.25rem;
   }
   & h2 {
-    margin-bottom: 0.4rem;
+    margin-bottom: 0.25rem;
+    font-size: 1.375rem;
+    font-weight: 800;
     line-height: 1.2;
   }
   & .groups {
@@ -143,31 +188,29 @@
   resize: none;
 }
 
-/* Tờ phiếu: mép trên răng cưa như giấy vừa xé khỏi tập order */
 .slip {
-  --tooth: 0.75rem;
   display: flex;
   flex-direction: column;
   min-height: 0;
-  margin: 0.75rem 1rem 0 0;
-  padding: 1.25rem 1rem 1rem;
+  padding: 1rem 1.25rem 1.125rem;
   background: var(--paper);
-  mask:
-    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 0.375rem repeat-x,
-    linear-gradient(#000 0 0) 0 0.375rem no-repeat;
 
+  /* Nút trên giấy trắng cần nền riêng. :where để nút thu tiền giữ màu của nó */
+  & :where(button:not(.primary, .what, :disabled)) {
+    background: var(--desk);
+  }
   & header {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     padding-bottom: 0.5rem;
-    border-bottom: 0.125rem dashed var(--rule);
     color: var(--ink-soft);
+    font-size: 1.125rem;
   }
   & h2 strong {
-    margin-left: 0.25rem;
-    color: var(--accent);
-    font-size: 2.5rem;
+    margin-left: 0.4rem;
+    color: var(--ink);
+    font-size: 3.75rem;
     font-weight: 800;
     line-height: 1;
   }
@@ -177,8 +220,9 @@
     justify-content: center;
     align-items: center;
     width: 100%;
-    min-height: 5.25rem;
-    font-size: 1.5rem;
+    min-height: 5.75rem;
+    border-radius: 2.875rem;
+    font-size: 1.875rem;
 
     & small {
       color: var(--alert);
@@ -203,15 +247,18 @@
   grid-template-columns: minmax(0, 1fr) var(--touch) 1.5rem var(--touch);
   align-items: center;
   gap: var(--gap);
-  padding: 0.35rem 0.25rem;
-  border-bottom: 0.0625rem solid var(--rule);
+  padding: 0.35rem 0.25rem 0.35rem 0.5rem;
+  border-radius: var(--radius);
 
   &.selected {
     background: var(--accent-tint);
-    box-shadow: inset 0.25rem 0 var(--accent);
+    box-shadow: inset 0.3125rem 0 var(--accent);
   }
   &.bad {
     background: var(--alert-tint);
+  }
+  &:is(.selected, .bad) .step:not(:disabled) {
+    background: var(--paper);
   }
   & .what,
   & .what[aria-pressed="true"],
@@ -221,6 +268,7 @@
     justify-content: center;
     padding: 0.2rem 0.35rem;
     border: 0;
+    border-radius: 0;
     background: none;
     color: var(--ink-soft);
     font-size: 0.9375rem;
@@ -230,9 +278,9 @@
   }
   & .name {
     color: var(--ink);
-    font-size: 1.0625rem;
-    font-weight: 600;
-    line-height: 1.25;
+    font-size: 1.1875rem;
+    font-weight: 800;
+    line-height: 1.2;
   }
   & .written {
     color: var(--ink);
@@ -245,7 +293,9 @@
   }
   & .step {
     padding: 0;
+    color: var(--accent);
     font-size: 1.5rem;
+    font-weight: 800;
   }
   & .quantity {
     font-size: 1.1875rem;
@@ -272,10 +322,10 @@
   justify-content: space-between;
   align-items: baseline;
   padding: 0.6rem 0;
-  font-size: 1.125rem;
+  font-size: 1.375rem;
 
   & strong {
-    font-size: 1.75rem;
+    font-size: 2.375rem;
     font-weight: 800;
   }
 }
@@ -294,7 +344,7 @@
 }
 .next {
   padding: 1rem 0;
-  border-top: 0.125rem dashed var(--rule);
+  border-top: 0.125rem solid var(--rule);
   color: var(--ink-soft);
 }
 .unsure {
@@ -318,7 +368,7 @@
   flex-direction: column;
   gap: 1rem;
   min-height: 0;
-  padding: 0.75rem 1rem 0;
+  padding: 0.75rem 1.5rem;
   overflow-y: auto;
 
   & header {
@@ -344,7 +394,9 @@
   }
   & .quick button {
     min-height: 5rem;
-    font-size: 1.5rem;
+    border-radius: 2.5rem;
+    font-size: 1.625rem;
+    font-weight: 800;
   }
   & label {
     display: flex;
@@ -377,11 +429,7 @@
   grid-column: 1 / -1;
   display: flex;
   justify-content: space-between;
-  padding: 0.75rem 1rem;
-  color: var(--ink-soft);
-
-  & .offline {
-    color: var(--alert);
-    font-weight: 600;
-  }
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.25rem 1.5rem;
 }

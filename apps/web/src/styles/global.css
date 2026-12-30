@@ -1,56 +1,34 @@
 /* Màu, chữ, khoảng cách dùng chung. Lý do và cách dùng ở docs/man-hinh.md, mục "Phần nhìn" */
 @font-face {
-  font-family: "Be Vietnam Pro";
-  font-weight: 400;
-  src: url("../fonts/be-vietnam-pro-latin-400-normal.woff2") format("woff2");
+  font-family: "Bricolage Grotesque";
+  font-weight: 200 800;
+  src: url("../fonts/bricolage-grotesque-latin-opsz-normal.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Be Vietnam Pro";
-  font-weight: 400;
-  src: url("../fonts/be-vietnam-pro-vietnamese-400-normal.woff2") format("woff2");
-  unicode-range:
-    U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303, U+309, U+323, U+1EA0-1EF9;
-}
-@font-face {
-  font-family: "Be Vietnam Pro";
-  font-weight: 600;
-  src: url("../fonts/be-vietnam-pro-latin-600-normal.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Be Vietnam Pro";
-  font-weight: 600;
-  src: url("../fonts/be-vietnam-pro-vietnamese-600-normal.woff2") format("woff2");
-  unicode-range:
-    U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303, U+309, U+323, U+1EA0-1EF9;
-}
-@font-face {
-  font-family: "Be Vietnam Pro";
-  font-weight: 800;
-  src: url("../fonts/be-vietnam-pro-latin-800-normal.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Be Vietnam Pro";
-  font-weight: 800;
-  src: url("../fonts/be-vietnam-pro-vietnamese-800-normal.woff2") format("woff2");
+  font-family: "Bricolage Grotesque";
+  font-weight: 200 800;
+  src: url("../fonts/bricolage-grotesque-vietnamese-opsz-normal.woff2") format("woff2");
   unicode-range:
     U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303, U+309, U+323, U+1EA0-1EF9;
 }
 
 :root {
   color-scheme: light;
-  --desk: #f1ece0;
-  --paper: #fffefb;
-  --ink: #1b1f3b;
-  --ink-soft: #565b73;
-  --rule: #d5cdb9;
-  --accent: #2a3899;
-  --accent-tint: #e4e8fb;
+  --desk: #cfe3dc;
+  --paper: #ffffff;
+  --ink: #17332c;
+  --ink-soft: #3d5a52;
+  --rule: #8fb5a8;
+  --accent: #0b6b52;
+  --accent-tint: #d9efe6;
+  --counter: #e9f3ef;
+  --written: #ffe08a;
   --alert: #a8201a;
   --alert-tint: #fbe6e3;
   --touch: 4rem;
   --gap: 0.5rem;
-  --radius: 0.5rem;
-  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  --radius: 0.875rem;
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   line-height: 1.3;
   color: var(--ink);
@@ -88,8 +66,8 @@ body:has(.pos, .kds, .notice) {
     min-width: var(--touch);
     min-height: var(--touch);
     padding: 0.4rem 0.8rem;
-    border: 0.125rem solid var(--rule);
-    border-radius: var(--radius);
+    border: 0.125rem solid transparent;
+    border-radius: calc(var(--touch) / 2);
     background: var(--paper);
     color: inherit;
     font: inherit;
@@ -98,18 +76,16 @@ body:has(.pos, .kds, .notice) {
     touch-action: manipulation;
   }
   & button[aria-pressed="true"] {
-    border-color: var(--accent);
-    background: var(--accent-tint);
-    color: var(--accent);
+    background: var(--ink);
+    color: var(--paper);
   }
   & button:disabled {
-    border-style: dashed;
+    border: 0.125rem dashed var(--rule);
     background: transparent;
     color: var(--ink-soft);
     cursor: not-allowed;
   }
   & button.primary {
-    border-color: var(--accent);
     background: var(--accent);
     color: var(--paper);
     font-weight: 800;
@@ -153,4 +129,21 @@ body:has(.pos, .kds, .notice) {
   background: var(--alert-tint);
   color: var(--alert);
   font-weight: 600;
+}
+
+/* Thanh dưới cùng của mỗi màn hình */
+.bar {
+  background: var(--ink);
+  color: var(--desk);
+
+  & :focus-visible {
+    outline-color: var(--paper);
+  }
+  & .offline {
+    padding: 0.2rem 0.75rem;
+    border-radius: var(--radius);
+    background: var(--alert-tint);
+    color: var(--alert);
+    font-weight: 600;
+  }
 }

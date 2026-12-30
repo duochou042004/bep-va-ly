@@ -27,7 +27,7 @@ T-001 đến T-005 là lát cắt mỏng, đem ra quán dùng thử rồi mới 
 | T-002 | API tạo đơn tiền mặt, chống trùng | BH-2, BH-5, BH-7, QD-30, QD-31 | T-001 | xong |
 | T-003 | Màn hình POS: chọn món, thu tiền mặt | BH-1, BH-3, BH-5, BH-7, QD-29, QD-30 | T-002 | xong |
 | T-004 | KDS và realtime | KD-1, KD-3, QD-30 | T-002 | đang làm |
-| T-023 | Làm lại phần nhìn `/pos` và `/kds` → **chủ dự án chọn hướng, rồi duyệt** | QD-44, QD-29 | T-003 | chờ |
+| T-023 | Làm lại phần nhìn `/pos` và `/kds` → **chủ dự án chọn hướng, rồi duyệt** | QD-44, QD-45, QD-29 | T-003 | đang làm |
 | T-005 | Gọi số, tự hoàn tất → **thử tại quán** | GS-1, GS-2 | T-004, T-023 | chờ |
 | T-006 | Đăng ký thiết bị, PIN, vai trò | TK-1, TK-2, QD-32, QD-42 | T-002 | chờ |
 | T-007 | Đăng nhập quản trị hai lớp, trang thiết bị và nhân viên | TK-1, TK-2, TK-3 | T-006 | chờ |

@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import type { ActiveItem, ActiveOrder } from "../api";
 import { cardState, inProgress, justReady, waitedMinutes } from "../kds/cards";
 import * as store from "../kds/store";
+import { Drawing } from "./Drawing";
 import { Notice } from "./Notice";
 import "./Kds.css";
 
@@ -31,11 +32,11 @@ export function Kds() {
       <main className="kds" aria-busy="true">
         <h1 className="visually-hidden">Pha chế</h1>
         <div className="cards" aria-hidden="true">
-          {[1, 2, 3, 4].map((n) => (
+          {[1, 2, 3, 4, 5, 6].map((n) => (
             <span key={n} className="blank" />
           ))}
         </div>
-        <footer>
+        <footer className="bar">
           <span role="status">Đang tải đơn…</span>
         </footer>
       </main>
@@ -55,7 +56,7 @@ export function Kds() {
       ) : (
         <p className="empty">Chưa có đơn nào phải làm.</p>
       )}
-      <footer>
+      <footer className="bar">
         {view.error && (
           <p className="error" role="alert">
             {view.error}
@@ -133,6 +134,7 @@ function Item({ item }: { item: ActiveItem }) {
   return (
     <>
       <span className="quantity">{item.quantity}</span>
+      <Drawing name={item.productName} />
       <span className="what">
         <span className="name">{`${item.productName} ${item.variantName}`.trim()}</span>
         {item.modifiers.length > 0 && <span>{item.modifiers.join(", ")}</span>}
