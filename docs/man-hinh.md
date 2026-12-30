@@ -57,7 +57,7 @@ Tablet ngang, mỗi đơn một hàng, đơn cũ nhất ở trên
 
 - Hai dạng này nằm nguyên chỗ và nguyên cỡ của thẻ thường, chỉ đổi nội dung.
 - Chạm món là đánh dấu xong, chạm lần nữa là bỏ dấu. "Vừa xong" giữ ba đơn gần nhất.
-- Ở 1280×800 thấy trọn 8 đơn khi tên món nằm một dòng: đơn một, hai món, và đơn ba món tên ngắn. Tên xuống dòng (đơn ba món có tên dài như "Cà phê sữa đá M", hoặc tên 60 ký tự) thì hàng cao 100px, cả màn hình toàn đơn như vậy chỉ thấy trọn 6. Từ món thứ tư thì xuống dòng trong hàng của đơn. Ghi chú dài chỉ làm cao đơn của nó.
+- Ở 1280×800 thấy trọn 8 đơn khi mỗi món có tên tối đa hai dòng và không ghi gì thêm, hoặc tên một dòng kèm tùy chọn và ghi chú gọn trong một dòng. Nhiều chữ hơn thì hàng cao thêm: tùy chọn hai dòng còn 7 đơn, tên hai dòng kèm tùy chọn còn 6. Từ món thứ tư thì xuống dòng trong hàng của đơn, toàn đơn bốn món thì còn 5. Ghi chú dài chỉ làm cao đơn của nó.
 - Có thẻ rời đi thì các thẻ sau dồn chỗ, nên màn hình bỏ qua lần chạm trong 0,5 giây sau đó.
 - Nút "Xong đơn" chỉ có viền màu nhấn, vì mỗi thẻ có một nút.
 

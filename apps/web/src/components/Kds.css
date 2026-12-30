@@ -36,7 +36,7 @@
     }
   }
 }
-/* Mỗi đơn một hàng, cũ nhất ở trên. 1280×800 thấy trọn 8 đơn, trừ khi tên món xuống dòng */
+/* Mỗi đơn một hàng, cũ nhất ở trên. Số đơn thấy trọn ở docs/man-hinh.md, mục "KDS" */
 .cards {
   display: flex;
   flex-direction: column;
