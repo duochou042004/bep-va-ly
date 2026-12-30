@@ -1,14 +1,33 @@
 import { useEffect, useState } from "react";
 import { load, start } from "../activeOrders";
-import type { ActiveOrder, ActiveOrders } from "../api";
+import type { ActiveItem, ActiveOrder, ActiveOrders } from "../api";
 import { inProgress, justReady } from "../kds/cards";
+import { Drawing } from "./Drawing";
 import { Notice } from "./Notice";
 import "./Display.css";
 
 // Quá lâu chưa tải lại được thì số có thể đã cũ (GS-2)
 const STALE_MS = 30_000;
-// Hai số một hàng, năm hàng, để từ xa không đọc dính số này sang số kia
+// Năm số một hàng, hai hàng, để từ xa không đọc dính số này sang số kia
 const FITS = 10;
+const ROW = 5;
+// Ít đơn thì số trên kệ "Mời lấy" to hơn nữa
+const FEW = 3;
+// Mỗi đơn có chỗ cho ba hình trên kệ
+const DRAWINGS = 3;
+// Vắng khách thì kệ bày món của quán. Chỉ một kệ trống thì bày ly rỗng, để không ai tưởng là món của mình
+const READY_SHELF = ["Cà phê sữa đá", "Trà đào", "Bạc xỉu", "Matcha đá xay", "Trà vải", "Cà phê muối", "Trà tắc"];
+const MAKING_SHELF = [
+  "Latte",
+  "Croissant bơ",
+  "Trà sen vàng",
+  "Socola đá xay",
+  "Tiramisu",
+  "Trà sữa truyền thống",
+  "Cold brew",
+  "Bánh chuối",
+  "Cà phê đá xay",
+];
 
 type Loaded = { data: ActiveOrders; at: number };
 
@@ -46,8 +65,20 @@ export function Display() {
   return (
     <main className={stale ? "display stale" : "display"} aria-busy={!loaded}>
       <h1 className="visually-hidden">Gọi số</h1>
-      <Column title="Đang làm" empty="Chưa có đơn" orders={orders && inProgress(orders)} />
-      <Column title="Mời lấy" empty="Chưa có món xong" orders={orders && justReady(orders, orders.length)} />
+      <Shelf
+        title="Mời lấy"
+        empty="Chưa có món xong"
+        orders={orders && justReady(orders, orders.length)}
+        display={READY_SHELF}
+        quiet={orders?.length === 0}
+      />
+      <Shelf
+        title="Đang làm"
+        empty="Chưa có đơn"
+        orders={orders && inProgress(orders)}
+        display={MAKING_SHELF}
+        quiet={orders?.length === 0}
+      />
       <footer className="bar">
         <strong>Bếp & Ly</strong>
         <p role="status">
@@ -59,20 +90,54 @@ export function Display() {
   );
 }
 
-function Column({ title, empty, orders }: { title: string; empty: string; orders?: ActiveOrder[] }) {
-  const more = (orders?.length ?? 0) - FITS;
+type ShelfProps = { title: string; empty: string; orders?: ActiveOrder[]; display: string[]; quiet: boolean };
+
+function Shelf({ title, empty, orders, display, quiet }: ShelfProps) {
+  const count = orders?.length ?? 0;
   return (
     <section aria-label={title}>
       <header>
         <h2>{title}</h2>
-        {more > 0 && <p>và {more} số nữa</p>}
+        {count > FITS && <p>và {count - FITS} số nữa</p>}
       </header>
-      {orders?.length === 0 && <p>{empty}</p>}
-      <ul>
-        {orders?.slice(0, FITS).map((order) => (
-          <li key={order.id}>{order.callNumber}</li>
-        ))}
-      </ul>
+      {orders && count === 0 && (
+        <>
+          <p>{empty}</p>
+          <div className="glasses">
+            {display.map((name) => (
+              <Drawing key={name} name={quiet ? name : ""} />
+            ))}
+          </div>
+        </>
+      )}
+      {orders && count > 0 && (
+        <ul className={count > ROW ? "two-rows" : count <= FEW ? "few" : undefined}>
+          {orders.slice(0, FITS).map((order) => (
+            <li key={order.id}>
+              {count <= ROW && <Glasses items={order.items} />}
+              {order.callNumber}
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
+  );
+}
+
+// Món chưa pha xong thì ly nhạt, xong món nào đầy ly món đó
+function Glasses({ items }: { items: ActiveItem[] }) {
+  const all = items.flatMap((item) =>
+    Array.from({ length: item.quantity }, (_, i) => ({ ...item, id: `${item.id} ${i}` })),
+  );
+  const drawn = all.length > DRAWINGS ? all.slice(0, DRAWINGS - 1) : all;
+  return (
+    <div className="glasses" aria-hidden="true">
+      {drawn.map((item) => (
+        <span key={item.id} className={item.doneAt ? undefined : "pending"}>
+          <Drawing name={item.productName} />
+        </span>
+      ))}
+      {all.length > drawn.length && <b>+{all.length - drawn.length}</b>}
+    </div>
   );
 }

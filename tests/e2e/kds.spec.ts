@@ -178,8 +178,11 @@ test("bấm xong từng món, món cuối thì đơn rời màn hình, hoàn tá
 
 // Ở file này vì phải bấm trên KDS, và beforeEach của file này làm xong mọi đơn
 test("màn hình gọi số khớp KDS trong 2 giây, cả lúc hoàn tác (GS-1)", async ({ page, browser }) => {
+  await onlyCounterB(page);
   await openKds(page);
   const tv = await newPage(browser, "dev-display");
+  // Quá năm đơn thì TV bỏ hình món
+  await onlyCounterB(tv);
   await tv.setViewportSize({ width: 1920, height: 1080 });
   await tv.goto("/display");
   await expect(tv.getByRole("main")).toHaveAttribute("aria-busy", "false");
@@ -196,6 +199,14 @@ test("màn hình gọi số khớp KDS trong 2 giây, cả lúc hoàn tác (GS-1
   await undo(page, callNumber).click();
   await expect(making.getByText(callNumber, { exact: true })).toBeVisible(within);
   await expect(ready.getByText(callNumber, { exact: true })).toBeHidden();
+
+  // Bấm xong một món thì ly của món đó đầy
+  await page.waitForTimeout(500);
+  const { callNumber: two } = await sell(["Cà phê sữa đá", "Bạc xỉu"]);
+  const pending = making.getByRole("listitem").filter({ hasText: two }).locator(".pending");
+  await expect(pending).toHaveCount(2, within);
+  await itemIn(page, two, /Bạc xỉu/).click();
+  await expect(pending).toHaveCount(1, within);
   await tv.context().close();
 });
 

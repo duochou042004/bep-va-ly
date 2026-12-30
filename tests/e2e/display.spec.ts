@@ -4,7 +4,16 @@ import { expect, type Page, test, type WebSocketRoute } from "@playwright/test";
 const ACTIVE = "**/api/orders/active";
 const WARNING = /^Mất kết nối, số có thể đã cũ/;
 
-const order = (callNumber: string, readyAt: number | null = null) => ({
+const item = (productName: string, { quantity = 1, done = false } = {}) => ({
+  id: productName,
+  productName,
+  variantName: "M",
+  quantity,
+  note: "",
+  modifiers: [],
+  doneAt: done ? new Date().toISOString() : null,
+});
+const order = (callNumber: string, readyAt: number | null = null, items: object[] = []) => ({
   id: callNumber,
   callNumber,
   status: readyAt === null ? "in_progress" : "ready",
@@ -12,7 +21,7 @@ const order = (callNumber: string, readyAt: number | null = null) => ({
   createdAt: new Date().toISOString(),
   confirmedAt: null,
   readyAt: readyAt === null ? null : new Date(readyAt).toISOString(),
-  items: [],
+  items,
 });
 const numbers = (first: number, count: number) =>
   Array.from({ length: count }, (_, i) => `A${String(first + i).padStart(2, "0")}`);
@@ -22,6 +31,45 @@ const show = (page: Page, orders: object[]) =>
     route.fulfill({ json: { serverTime: new Date().toISOString(), warnMinutes: 5, lateMinutes: 10, orders } }),
   );
 const column = (page: Page, name: string) => page.getByRole("region", { name });
+// Hình món trên kệ, và những hình còn nhạt vì chưa pha xong
+const glasses = (page: Page, name: string) => column(page, name).locator("svg");
+const pending = (page: Page, name: string) => column(page, name).locator(".pending svg");
+// Chữ hay hình tràn khỏi kệ của nó, tràn xuống kệ dưới, hoặc đè lên tên kệ. Kem của ly đá xay vẽ vượt khung svg nên đo từng nét
+const overflowing = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll(".display section")].flatMap((section) => {
+      const outer = section.getBoundingClientRect();
+      const top = section.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+      return [...section.querySelectorAll("li, h2, p, .glasses, svg, svg *, b")]
+        .filter((e) => {
+          const box = e.getBoundingClientRect();
+          const inside = e.closest("li")?.getBoundingClientRect() ?? outer;
+          return (
+            box.bottom > outer.bottom + 1 ||
+            box.left < inside.left - 1 ||
+            box.right > inside.right + 1 ||
+            e.scrollWidth > e.clientWidth + 1 ||
+            (!e.closest("header") && box.top < top - 1)
+          );
+        })
+        .map((e) => `${e.tagName} ${e.textContent}`);
+    }),
+  );
+// Khoảng trống hẹp nhất giữa hai số cạnh nhau, tính theo phần chữ thật, so với cỡ chữ
+const narrowestGap = (page: Page) =>
+  page.evaluate(() => {
+    const boxes = [...document.querySelectorAll(".display li")].map((li) => {
+      const range = document.createRange();
+      range.selectNode(li.lastChild ?? li);
+      return { box: range.getBoundingClientRect(), size: Number.parseFloat(getComputedStyle(li).fontSize) };
+    });
+    return Math.min(
+      ...boxes.slice(1).flatMap(({ box, size }, i) => {
+        const before = boxes[i]?.box;
+        return before && Math.abs(before.top - box.top) < 1 ? [(box.left - before.right) / size] : [];
+      }),
+    );
+  });
 const shown = (page: Page, name: string) => column(page, name).getByRole("listitem").allTextContents();
 
 test.beforeEach(async ({ page }) => {
@@ -180,20 +228,59 @@ for (const [size, first] of [
     expect(await shown(page, "Mời lấy")).toEqual(ready.reverse().slice(0, 10));
     for (const name of ["Đang làm", "Mời lấy"]) await expect(column(page, name)).toContainText("và 4 số nữa");
 
-    const bad = await page.evaluate(() => {
-      const floor = document.querySelector("footer")?.getBoundingClientRect().top ?? 0;
-      return [...document.querySelectorAll(".display section :is(li, h2, p)")]
-        .filter((e) => {
-          const box = e.getBoundingClientRect();
-          return box.bottom > floor + 1 || box.right > innerWidth || e.scrollWidth > e.clientWidth + 1;
-        })
-        .map((e) => e.textContent);
-    });
-    expect(bad).toEqual([]);
+    expect(await overflowing(page)).toEqual([]);
     const px = await page
       .getByRole("listitem")
       .first()
       .evaluate((e) => Number.parseFloat(getComputedStyle(e).fontSize));
     // 160px ở 1920×1080, màn hình khác thì theo tỷ lệ
     expect(px).toBeGreaterThanOrEqual(160 * Math.min(size.width / 1920, size.height / 1080) - 0.1);
+  });
+
+test("ly đầy theo từng món pha xong, đơn nhiều món thì ghi còn mấy món (QD-45)", async ({ page }) => {
+  const latte = item("Latte", { done: true });
+  await show(page, [
+    order("A05", null, [latte, item("Trà đào")]),
+    order("A06", null, [item("Latte", { quantity: 4, done: true }), item("Tiramisu")]),
+    order("A04", Date.now(), [latte]),
+  ]);
+  await page.goto("/display");
+  await expect(page.getByText("A05")).toBeVisible();
+  await expect(glasses(page, "Đang làm")).toHaveCount(4);
+  await expect(pending(page, "Đang làm")).toHaveCount(1);
+  await expect(column(page, "Đang làm").getByText("+3")).toBeVisible();
+  await expect(glasses(page, "Mời lấy")).toHaveCount(1);
+  await expect(pending(page, "Mời lấy")).toHaveCount(0);
+});
+
+test("vắng khách thì kệ bày món của quán, một kệ trống thì chỉ bày ly rỗng", async ({ page }) => {
+  await show(page, []);
+  await page.goto("/display");
+  await expect(page.getByText("Chưa có món xong")).toBeVisible();
+  const filled = column(page, "Mời lấy").locator("svg polygon");
+  await expect(filled).not.toHaveCount(0);
+  await expect(glasses(page, "Đang làm")).not.toHaveCount(0);
+  expect(await overflowing(page)).toEqual([]);
+
+  // Khách đang chờ không được tưởng ly bày trên kệ là món của mình
+  await page.unroute(ACTIVE);
+  await show(page, [order("A05", null, [item("Latte")])]);
+  await page.reload();
+  await expect(page.getByText("A05")).toBeVisible();
+  await expect(glasses(page, "Mời lấy")).not.toHaveCount(0);
+  await expect(filled).toHaveCount(0);
+});
+
+for (const count of [1, 3, 4, 5, 6])
+  test(`mỗi kệ ${count} đơn nhiều món, số ba chữ số: không tràn, không đè nhau`, async ({ page }) => {
+    const items = [item("Matcha đá xay", { quantity: 12 }), item("Croissant bơ")];
+    const orders = numbers(100, count).map((n) => order(n, null, items));
+    const ready = numbers(200, count).map((n, i) => order(n, Date.now() + i, items));
+    await show(page, [...orders, ...ready]);
+    await page.goto("/display");
+    await expect(page.getByText("A100")).toBeVisible();
+    await expect(page.getByRole("listitem")).toHaveCount(count * 2);
+    expect(await overflowing(page)).toEqual([]);
+    // Giữa hai chữ số trong một số gần như không có khoảng trống, nên từng này là đủ tách hai số
+    if (count > 1) expect(await narrowestGap(page)).toBeGreaterThan(0.15);
   });

@@ -1,20 +1,30 @@
 /* Số cao 160px ở 1920×1080, xem docs/man-hinh.md. 1rem là 16px ở cỡ đó */
 .display {
+  --line: solid;
   display: grid;
-  grid-template: minmax(0, 1fr) 4.5rem / 1fr 1fr;
+  grid-template: minmax(0, 1fr) 27.25rem 4.5rem / minmax(0, 1fr);
   height: 100dvh;
 
   & section {
-    min-width: 0;
-    padding: 0.5rem 1.5rem 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 0;
   }
-  & section:last-of-type {
-    background: var(--paper);
+  & section:first-of-type {
+    /* TV có thể cắt mất viền màn hình */
+    padding-top: 0.75rem;
+    background: var(--accent);
+    color: var(--paper);
   }
   & header {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
+  }
+  & header,
+  & section > p {
+    padding: 0 2.5rem;
   }
   & h2 {
     font-size: 4.5rem;
@@ -22,50 +32,120 @@
     line-height: 1.15;
   }
   & section p {
-    color: var(--ink-soft);
     font-size: 3rem;
+    line-height: 1.15;
   }
-  & ul {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-  /* Mỗi hàng số đứng trên một thanh kệ */
-  & li {
+
+  /* Hình món đứng trên thanh kệ, số gọi treo dưới kệ */
+  & .glasses {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 0.25rem;
+    height: var(--glass);
     padding-top: 0.5rem;
-    border-bottom: 0.625rem solid var(--rule);
-    font-size: 10rem;
+    border-bottom: 0.875rem var(--line) var(--rule);
+
+    & svg {
+      display: block;
+      height: var(--glass);
+    }
+    & b {
+      align-self: center;
+      font-size: 3rem;
+      line-height: 1;
+    }
+  }
+  & section > .glasses {
+    justify-content: space-evenly;
+    margin: auto 0 1.5rem;
+  }
+  & section:first-of-type > .glasses {
+    --glass: 22rem;
+  }
+  & section:last-of-type > .glasses {
+    --glass: 12.5rem;
+  }
+
+  & ul {
+    --glass: 10rem;
+    --number: 10rem;
+    /* Đủ chỗ cho năm số có ba chữ số trên một hàng */
+    --tracking: -0.045em;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+  & li {
+    font-size: var(--number);
     font-weight: 800;
+    letter-spacing: var(--tracking);
     line-height: 0.95;
     text-align: center;
   }
-  & section:first-of-type li {
+  & .two-rows {
+    flex: 1;
+    grid-template: 1fr 1fr / repeat(5, minmax(0, 1fr));
+    grid-auto-flow: row;
+    position: relative;
+
+    & li {
+      align-content: end;
+      padding-bottom: 0.625rem;
+    }
+    /* Hai thanh kệ dài hết hàng, kể cả khi hàng dưới thiếu số */
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 50%;
+      border-bottom: 0.625rem var(--line) var(--rule);
+    }
+    &::after {
+      bottom: 0;
+    }
+  }
+  & .few {
+    --tracking: 0;
+  }
+  & section:first-of-type .few {
+    --glass: 13.5rem;
+    --number: 14rem;
+  }
+  & section:last-of-type li {
     color: var(--ink-soft);
     font-weight: 600;
   }
-  & section:last-of-type :is(h2, li) {
-    color: var(--accent);
+
+  /* Món chưa xong: ly còn nhạt. Bánh không có lớp nước để làm nhạt nên mờ cả hình */
+  & .pending:has(polygon) :is(polygon, rect),
+  & .pending:not(:has(polygon)) {
+    opacity: 0.25;
   }
+
   & footer {
-    grid-column: 1 / -1;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 1.5rem;
+    padding: 0 2.5rem;
     font-size: 2.75rem;
     font-weight: 600;
   }
 
-  /* Số cũ không được trông như số mới (GS-2): bỏ nền trắng và màu nhấn, viền đứt như nút bị khóa */
+  /* Số cũ không được trông như số mới (GS-2): bỏ nền màu nhấn, ly mất màu, kệ viền đứt như nút bị khóa */
   &.stale {
-    & section:last-of-type {
+    --line: dashed;
+
+    & section:first-of-type {
       background: none;
     }
-    & section:is(:first-of-type, :last-of-type) :is(h2, li) {
+    & section:is(:first-of-type, :last-of-type) :is(h2, p, li) {
       color: var(--ink-soft);
       font-weight: 400;
     }
-    & section:is(:first-of-type, :last-of-type) li {
-      border-bottom-style: dashed;
+    & svg {
+      opacity: 0.4;
+      filter: grayscale(1);
     }
     & footer {
       background: var(--alert);

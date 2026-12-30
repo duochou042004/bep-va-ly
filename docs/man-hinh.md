@@ -63,17 +63,24 @@ Tablet ngang, mỗi đơn một hàng, đơn cũ nhất ở trên
 
 ## Màn hình gọi số
 
-TV
+TV, hai kệ chạy hết chiều ngang (QD-46)
 ```
-┌ Đang làm ────────┬ Mời lấy ────────────┐
-│   A05     A07    │   A06      A04      │
-│   A08            │                     │
-└ Bếp & Ly ────────┴─────────────────────┘
+┌ Mời lấy (nền màu nhấn) ─────────────────┐
+│    [ly][ly]       [ly]       [ly][bánh] │
+│ ═══════════════════════════════════════ │
+│      A12          A10          A09      │
+├ Đang làm ───────────────────────────────┤
+│   [ly][nhạt]   [nhạt]   [ly][nhạt] +2   │
+│ ═══════════════════════════════════════ │
+│      A11         A13         A14        │
+└ Bếp & Ly ───────────────────────────────┘
 ```
 
 - "Đang làm" cũ nhất đứng đầu. "Mời lấy" vừa xong đứng đầu.
-- Mỗi cột hiện 10 số, hai số một hàng để từ xa không đọc dính nhau. Nhiều hơn thì ghi "và 3 số nữa" cạnh tên cột.
-- **Mất kết nối** (GS-2): thanh dưới thành đỏ và nhắc khách nghe nhân viên gọi. Số vẫn hiện nhưng mất nền trắng và màu nhấn, chữ mảnh, kệ viền đứt.
+- Món của đơn đứng trên kệ, số treo dưới kệ. Món chưa pha xong thì ly nhạt, KDS đánh dấu xong món nào thì ly món đó đầy. Đơn quá ba món thì vẽ hai món rồi ghi "+3".
+- Mỗi kệ năm số một hàng. Từ đơn thứ sáu thì thành hai hàng và bỏ hình món. Quá 10 số thì ghi "và 3 số nữa" cạnh tên kệ. Kệ "Mời lấy" có tối đa ba đơn thì số to 224px.
+- Vắng khách thì hai kệ bày món của quán. Chỉ một kệ trống thì kệ đó bày ly rỗng, để khách đang chờ không tưởng là món của mình.
+- **Mất kết nối** (GS-2): thanh dưới thành đỏ và nhắc khách nghe nhân viên gọi. Số vẫn hiện nhưng kệ "Mời lấy" mất nền màu nhấn, ly mất màu, chữ mảnh, kệ viền đứt.
 - Cỡ chữ theo tỷ lệ màn hình, 160px là ở 1920×1080.
 
 ## Chuẩn giao diện
@@ -98,13 +105,13 @@ Hướng "Kệ ly", chủ dự án chọn ngày 30/12/2026 trên bản phác (QD
 | `--desk`, `--counter`, `--paper` | Nền sau kệ, bảng tùy chọn, và giấy trắng của đơn hay nút |
 | `--rule` | Thanh kệ, vạch ngăn, viền đứt của nút bị khóa |
 | `--ink`, `--ink-soft` | Chữ chính và chữ phụ. `--ink` cũng là nền đặc của thứ đang chọn (danh mục, tùy chọn), số đơn trên KDS và thanh dưới |
-| `--accent` | Màu nhấn duy nhất. Nền đặc chỉ cho **một** việc chính trên màn hình (Thu tiền, Đủ tiền, Gửi lại) |
+| `--accent` | Màu nhấn duy nhất. Nền đặc chỉ cho **một** việc chính trên màn hình (Thu tiền, Đủ tiền, Gửi lại, kệ "Mời lấy" trên TV) |
 | `--accent-tint` | Dòng đơn đang chọn, món đã pha xong |
 | `--written` | Ghi chú của khách trên KDS |
 | `--alert`, `--alert-tint` | Chỉ khi nhân viên phải làm gì đó: chưa chọn, mất mạng, kiểm phiếu, đơn chưa lưu |
 | `--touch`, `--gap` | Ô chạm và khoảng cách nhỏ nhất |
 
-- **Hình món** ở `apps/web/src/components/Drawing.tsx`, tìm theo tên món. Món chưa có hình ra ly trơn, vẫn bán bình thường. Hình chỉ để nhìn nhanh, tên món luôn đi kèm.
+- **Hình món** ở `apps/web/src/components/Drawing.tsx`, tìm theo tên món. Món chưa có hình ra ly trơn, vẫn bán bình thường. Hình chỉ để nhìn nhanh, tên món luôn đi kèm. Riêng TV chỉ có hình và số, vì khách nhận món theo số.
 - **Ba độ đậm:** 400 để đọc, 600 cho nút, 800 cho tên món, số tiền, số gọi và việc chính.
 - **Bị khóa** thì viền đứt, nền trong. Nút thu tiền bị khóa luôn ghi lý do ngay trong nút. Món tạm hết thì ly mờ và ghi "Tạm hết".
 - Kích thước tính theo `rem`, cỡ gốc lớn dần theo màn hình POS. Không có hiệu ứng chuyển động, đổ bóng hay chuyển màu.
