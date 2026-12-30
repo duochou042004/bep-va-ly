@@ -18,9 +18,9 @@ CHECK BEFORE CHANGING ANYTHING
 - If reality differs from the handoff, trust reality, tell me what differs, and stop if work could be lost.
 
 NEXT TASK
-1. Redesign the look of the TV screen (/display). I rejected it: two columns of text look bare and half-baked. Draw 2-3 clearly different directions in the approved "Kệ ly" style, send me pictures, and let me choose before you change code. Limits are in docs/tac-vu.md. Merge before the trial.
-2. The T-005 trial at the cafe, Sunday morning, 3 January 2027: help me set up the three screens and sell 10 sample orders with no real money. docs/tac-vu.md lists what to note.
-Done when: I approved the TV look, it is merged, the trial results are in docs/bang-chung/T-005.md, and T-005 is "xong". Then agree the next task with me. Don't start T-006 on your own.
+The T-005 trial at the cafe, Sunday morning, 3 January 2027: help me set up the three screens and sell 10 sample orders with no real money. docs/tac-vu.md lists what to note.
+The new TV look (two shelves, QD-46) is merged. If I have not commented on the real page yet, ask me.
+Done when: the trial results are in docs/bang-chung/T-005.md, and T-005 is "xong". Then agree the next task with me. Don't start T-006 on your own.
 
 UNFINISHED / RISKS
 - NM-1 to NM-8, T-001 to T-004 and T-023 are done. No unfinished branch.
@@ -45,6 +45,6 @@ DO NOT
 - Spend money or create cloud resources without asking me.
 
 ASK ME
-Which TV direction, the trial results, and what docs/quy-trinh.md lists under "Khi nào phải dừng để hỏi". Decide everything else yourself.
+The trial results, and what docs/quy-trinh.md lists under "Khi nào phải dừng để hỏi". Decide everything else yourself.
 
 Give me a short report of your checks, then start.

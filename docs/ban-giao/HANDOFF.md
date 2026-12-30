@@ -1,25 +1,25 @@
 # Bản bàn giao
 
 ## Mục tiêu hiện tại
-Làm lại phần nhìn trang TV, rồi dùng thử tại quán **sáng Chủ nhật 03/01/2027**, rồi đóng T-005.
+Dùng thử tại quán **sáng Chủ nhật 03/01/2027**, rồi đóng T-005.
 
 ## Trạng thái tác vụ
-NM-1 đến NM-8, T-001 đến T-004 và T-023 xong. T-005 `đang làm`: phần máy đã merge, còn làm lại phần nhìn trang TV và buổi thử. NM-9 `chặn` cho tới khi chủ dự án đồng ý trả gói 5 USD/tháng. Danh sách ở [backlog](../backlog.md), chi tiết T-005 ở [tac-vu.md](../tac-vu.md).
+NM-1 đến NM-8, T-001 đến T-004 và T-023 xong. T-005 `đang làm`: phần máy và phần nhìn trang TV đã merge, còn buổi thử. NM-9 `chặn` cho tới khi chủ dự án đồng ý trả gói 5 USD/tháng. Danh sách ở [backlog](../backlog.md), chi tiết T-005 ở [tac-vu.md](../tac-vu.md).
 
 ## Nhánh và commit
 - Nhánh: `develop`
 - Việc dở: không có
-- Commit công việc: `ab09e2f`
+- Commit công việc: `afeff4d`
 
 ## Chưa commit, chưa push, chưa merge
 Không có. `main` mới chỉ có commit khởi tạo, chưa phát hành bản nào.
 
 ## Quyết định mới
-- Không có mã quyết định mới. Chủ dự án không duyệt phần nhìn trang TV, chi tiết ở [tac-vu.md](../tac-vu.md). Chủ dự án hẹn buổi thử sáng Chủ nhật 03/01/2027.
+- QD-46: trang TV là hai kệ. Chủ dự án đã nhận ảnh trang thật, chưa nhận xét. Chủ dự án hẹn buổi thử sáng Chủ nhật 03/01/2027.
 
 ## Kết quả kiểm tra
-- T-005, phần máy: agent `danh-gia` ĐẠT ở vòng 2, xem [bằng chứng](../bang-chung/T-005.md).
-- `pnpm check` mã thoát 0 tại máy ở `f35217b`, sau đó chỉ đổi `docs/`. CI của PR 30 xanh.
+- T-005, phần máy và phần nhìn: agent `danh-gia` ĐẠT ở vòng 2, xem [bằng chứng](../bang-chung/T-005.md).
+- `pnpm check` mã thoát 0 tại máy ở `afeff4d`, sau đó chỉ đổi `docs/`.
 
 ## Rủi ro và điều chưa kiểm chứng
 - **`0001_schema.sql` và `Schema.cs` đã chạy trên database dev, không sửa nữa.** Đổi bảng hay quyền thì thêm migration mới.
@@ -49,7 +49,6 @@ Không có. `main` mới chỉ có commit khởi tạo, chưa phát hành bản 
 - Mở `/kds` trên máy bán hàng vẫn thấy đơn, tới khi bấm "Xong đơn" mới báo không phải máy pha chế.
 
 ## Bước tiếp theo
-1. Làm lại phần nhìn `/display`: gửi hai, ba hướng cho chủ dự án chọn, sửa, đánh giá, merge trước Chủ nhật.
-2. Sáng Chủ nhật 03/01/2027: giúp chủ dự án chạy buổi thử theo `README.md`, mục "Dùng thử tại quán", và [tac-vu.md](../tac-vu.md).
-3. Ghi kết quả vào [bằng chứng T-005](../bang-chung/T-005.md), đổi T-005 thành `xong`, xóa mục T-005 trong `tac-vu.md`.
-4. Theo kết quả buổi thử mà quyết việc kế tiếp. Theo backlog là T-006.
+1. Sáng Chủ nhật 03/01/2027: giúp chủ dự án chạy buổi thử theo `README.md`, mục "Dùng thử tại quán", và [tac-vu.md](../tac-vu.md).
+2. Ghi kết quả vào [bằng chứng T-005](../bang-chung/T-005.md), đổi T-005 thành `xong`, xóa mục T-005 trong `tac-vu.md`.
+3. Theo kết quả buổi thử mà quyết việc kế tiếp. Theo backlog là T-006.

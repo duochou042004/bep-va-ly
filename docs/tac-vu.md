@@ -19,6 +19,6 @@
 - **Cách chạy ở quán:** `README.md`, mục "Dùng thử tại quán".
 - Tới khi có HTTPS, `/kds` và `/display` không được dùng `crypto.randomUUID` hay service worker, vì tablet và TV mở qua HTTP.
 
-**Phần nhìn trang TV:** đã làm lại theo hướng chủ dự án chọn, xem [man-hinh.md](man-hinh.md), "Màn hình gọi số".
+**Phần nhìn trang TV:** đã làm lại (QD-46), xem [man-hinh.md](man-hinh.md), "Màn hình gọi số".
 
-**Buổi thử:** chủ dự án hẹn **sáng Chủ nhật 03/01/2027**. Chủ dự án bán 10 đơn mẫu, một người pha, một người nhìn TV. Ghi lại số chạm mỗi đơn, chỗ bấm nhầm, chữ đọc được từ xa không, năm số ba chữ số một hàng có dính nhau không, thời gian đơn lên KDS. Ghi kết quả vào [bằng chứng T-005](bang-chung/T-005.md), rồi mới đổi T-005 thành `xong`.
+**Buổi thử:** chủ dự án hẹn **sáng Chủ nhật 03/01/2027**. Chủ dự án bán 10 đơn mẫu, một người pha, một người nhìn TV. Ghi lại số chạm mỗi đơn, chỗ bấm nhầm, chữ đọc được từ xa không, năm số ba chữ số một hàng có dính nhau không, TV có cắt mất mép màn hình không, thời gian đơn lên KDS. Ghi kết quả vào [bằng chứng T-005](bang-chung/T-005.md), rồi mới đổi T-005 thành `xong`.

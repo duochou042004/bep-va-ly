@@ -63,7 +63,7 @@ Tablet ngang, mỗi đơn một hàng, đơn cũ nhất ở trên
 
 ## Màn hình gọi số
 
-TV, hai kệ chạy hết chiều ngang, chủ dự án chọn trên ba bản phác ngày 30/12/2026
+TV, hai kệ chạy hết chiều ngang (QD-46)
 ```
 ┌ Mời lấy (nền màu nhấn) ─────────────────┐
 │    [ly][ly]       [ly]       [ly][bánh] │
