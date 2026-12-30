@@ -176,6 +176,29 @@ test("bấm xong từng món, món cuối thì đơn rời màn hình, hoàn tá
   await other.context().close();
 });
 
+// Ở file này vì phải bấm trên KDS, và beforeEach của file này làm xong mọi đơn
+test("màn hình gọi số khớp KDS trong 2 giây, cả lúc hoàn tác (GS-1)", async ({ page, browser }) => {
+  await openKds(page);
+  const tv = await newPage(browser, "dev-display");
+  await tv.setViewportSize({ width: 1920, height: 1080 });
+  await tv.goto("/display");
+  await expect(tv.getByRole("main")).toHaveAttribute("aria-busy", "false");
+  const making = tv.getByRole("region", { name: "Đang làm" });
+  const ready = tv.getByRole("region", { name: "Mời lấy" });
+  const within = { timeout: 2000 };
+
+  const { callNumber } = await sell(["Cà phê đen"]);
+  await expect(making.getByText(callNumber, { exact: true })).toBeVisible(within);
+  await finish(page, callNumber).click();
+  await expect(ready.getByText(callNumber, { exact: true })).toBeVisible(within);
+  await expect(making.getByText(callNumber, { exact: true })).toBeHidden();
+  await page.waitForTimeout(500);
+  await undo(page, callNumber).click();
+  await expect(making.getByText(callNumber, { exact: true })).toBeVisible(within);
+  await expect(ready.getByText(callNumber, { exact: true })).toBeHidden();
+  await tv.context().close();
+});
+
 test("chạm đúp Xong đơn không làm xong luôn đơn dồn vào chỗ đó", async ({ page }) => {
   await onlyCounterB(page);
   const [first, second] = [await sell(["Cà phê đen"]), await sell(["Bạc xỉu"])];

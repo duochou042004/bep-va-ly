@@ -4,6 +4,8 @@ using System.Net.WebSockets;
 using System.Text;
 using BepVaLy.Api.Catalog;
 using BepVaLy.Api.Orders;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace BepVaLy.Api.Tests;
@@ -206,6 +208,68 @@ public class KitchenTests(ApiFixture api)
             Assert.Equal(status, problem.GetProperty("order").GetProperty("status").GetString());
         }
         Assert.Equal(before, await ApiFixture.ExecuteAsync(api.Database, $"{Rows}'{order.Id}'"));
+    }
+
+    // GS-1
+    [Fact]
+    public async Task ReadyOrderCompletesAfterTheMinutesOfItsStore()
+    {
+        var shop = await Shop.OpenAsync(api);
+        var neighbour = await Shop.OpenAsync(api);
+        var due = await SellAsync(shop, callNumber: "A01");
+        var early = await SellAsync(shop, callNumber: "A02");
+        var brewing = await SellAsync(shop, callNumber: "A03");
+        var theirs = await SellAsync(neighbour);
+        foreach (var (kds, id) in new[] { (shop.Kds, due.Id), (shop.Kds, early.Id), (neighbour.Kds, theirs.Id) })
+            await OkAsync(await PutAsync(kds, $"{id}/ready", new { ready = true }));
+        using var ours = await ConnectAsync(shop.Display);
+        using var next = await ConnectAsync(neighbour.Display);
+        // Quán này 3 phút, quán bên giữ mặc định 10 phút
+        await ApiFixture.ExecuteAsync(api.Database, $"""
+            update stores set auto_complete_minutes = 3 where id = '{shop.StoreId}';
+            update orders set ready_at = now() - interval '2 minutes 30 seconds' where id = '{early.Id}';
+            update orders set ready_at = now() - interval '9 minutes 30 seconds' where id = '{theirs.Id}';
+            update orders set ready_at = now() - interval '3 minutes' where id = '{due.Id}'
+            """);
+
+        await AutoComplete.RunOnceAsync(
+            api.Services.GetRequiredService<IServiceScopeFactory>(), api.Services.GetRequiredService<IHubContext<StoreHub>>(), Ct);
+
+        await ours.AssertChangedAsync();
+        Assert.Equal([early.Id, brewing.Id], (await ActiveAsync(shop.Display)).Orders.Select(o => o.Id));
+        Assert.Equal("ready", (await FindAsync(neighbour, theirs.Id)).Status);
+        Assert.Equal(true, await ApiFixture.ExecuteAsync(api.Database,
+            $"select status = 'completed' and completed_at > now() - interval '1 minute' and payment_status = 'paid' from orders where id = '{due.Id}'"));
+        await ours.AssertQuietAsync();
+        await next.AssertQuietAsync();
+        await OrderTests.AssertErrorAsync(
+            await PutAsync(shop.Kds, $"{due.Id}/ready", new { ready = false }), HttpStatusCode.Conflict, "INVALID_TRANSITION");
+    }
+
+    // GS-1: khởi động lại thì chạy ngay một lượt, rồi lặp lại mỗi 30 giây. Máy chủ riêng, vì máy chủ chung cũng tự chạy
+    [Fact]
+    public async Task OverdueOrdersCompleteAtStartupAndEveryHalfMinute()
+    {
+        await using var restarted = new ApiFixture();
+        Assert.Equal(0, await ApiFixture.RunApiAsync("migrate", restarted.Database));
+        await ApiFixture.ExecuteAsync(restarted.Database, TenantB.Sql);
+        const string Overdue = "update orders set status = 'ready', ready_at = now() - interval '1 hour' where status = 'in_progress' and store_id";
+        await ApiFixture.ExecuteAsync(restarted.Database, $"{Overdue} = '{TenantB.StoreId}'");
+
+        restarted.CreateClient().Dispose();
+
+        async Task WaitForCompletedAsync(long count, int seconds)
+        {
+            var deadline = DateTime.UtcNow.AddSeconds(seconds);
+            while (!count.Equals(await ApiFixture.ExecuteAsync(restarted.Database, "select count(*) from orders where status = 'completed'")))
+            {
+                Assert.True(DateTime.UtcNow < deadline, $"Quá {seconds} giây chưa đủ {count} đơn hoàn tất");
+                await Task.Delay(100, Ct);
+            }
+        }
+        await WaitForCompletedAsync(1, 10);
+        await ApiFixture.ExecuteAsync(restarted.Database, $"{Overdue} <> '{TenantB.StoreId}'");
+        await WaitForCompletedAsync(2, 35);
     }
 
     // CH-1, và chỉ KDS được bấm xong

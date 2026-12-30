@@ -20,7 +20,7 @@ Khách order tại quầy, người pha thấy đơn ngay, TV gọi số mời l
 </div>
 
 > [!NOTE]
-> Mới có **màn hình bán hàng thu tiền mặt** và **màn hình pha chế**, chạy trên máy dev với dữ liệu mẫu. Phần dưới mô tả thứ sẽ làm trong giai đoạn 1. Về sau thêm kiosk và web đặt trước.
+> Mới có **màn hình bán hàng thu tiền mặt**, **màn hình pha chế** và **màn hình gọi số**, chạy trên máy dev với dữ liệu mẫu. Phần dưới mô tả thứ sẽ làm trong giai đoạn 1. Về sau thêm kiosk và web đặt trước.
 
 ## Một đơn đi như thế nào
 
@@ -74,11 +74,29 @@ pnpm dev
 
 Mở http://127.0.0.1:4321/api/dev/devices/dev-pos-a để nhận máy bán hàng mẫu, mong đợi hai dòng "Đã nối, <giờ>" và "Đã nối". `pnpm dev` tự tạo bảng và nạp menu mẫu. Bán thử ở http://127.0.0.1:4321/pos.
 
-Xem đơn vừa bán ở màn hình pha chế: trong cửa sổ ẩn danh, mở http://127.0.0.1:4321/api/dev/devices/dev-kds rồi http://127.0.0.1:4321/kds. Phải tách cửa sổ vì mỗi trình duyệt chỉ nhớ một máy.
+Xem đơn vừa bán ở màn hình pha chế: trong cửa sổ ẩn danh, mở http://127.0.0.1:4321/api/dev/devices/dev-kds rồi http://127.0.0.1:4321/kds. Màn hình gọi số cũng vậy, với `dev-display` rồi `/display`. Phải tách cửa sổ vì mỗi trình duyệt chỉ nhớ một máy.
 
 Sửa code là trang tự cập nhật. Dừng bằng Ctrl+C, dòng "Failed" lúc dừng là bình thường. PostgreSQL vẫn chạy nền, tắt bằng `docker compose stop`.
 
-**4. Chạy mọi kiểm tra:**
+**4. Dùng thử tại quán** (chỉ dữ liệu mẫu, **không nhận tiền thật** vì chưa có đăng nhập):
+
+```bash
+WEB_HOST=0.0.0.0 pnpm dev
+```
+
+Lệnh này mở trang web cho mọi máy cùng mạng, nên dùng Wi-Fi riêng của quán, không dùng Wi-Fi cho khách, và thử xong thì tắt. API và database vẫn chỉ mở trên laptop. Xem IP của laptop bằng `ip -4 addr` (Linux) hoặc `ipconfig getifaddr en0` (macOS).
+
+| Máy | Mở lần lượt |
+|---|---|
+| Laptop, bán hàng | `http://127.0.0.1:4321/api/dev/devices/dev-pos-a`, rồi `http://127.0.0.1:4321/pos`. Phải là `127.0.0.1`: mở qua IP thì trình duyệt tắt `crypto.randomUUID`, không bán được |
+| Tablet, pha chế | `http://<IP laptop>:4321/api/dev/devices/dev-kds`, rồi `http://<IP laptop>:4321/kds` |
+| TV, gọi số | `http://<IP laptop>:4321/api/dev/devices/dev-display`, rồi `http://<IP laptop>:4321/display`, để toàn màn hình |
+
+- Tablet và TV cần Chrome hoặc Edge bản mới. Trình duyệt có sẵn trong TV thường cũ, nên cắm một laptop khác vào TV.
+- Còn đơn cũ thì bấm "Xong đơn" hết trên `/kds` từ trước 10 phút, để TV trống lúc bắt đầu.
+- Tablet không mở được trang: kiểm tra tường lửa của laptop, và Wi-Fi có chặn các máy thấy nhau không.
+
+**5. Chạy mọi kiểm tra:**
 
 ```bash
 pnpm check

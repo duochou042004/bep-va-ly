@@ -65,10 +65,16 @@ Tablet ngang, mỗi đơn một hàng, đơn cũ nhất ở trên
 
 TV
 ```
-┌──── ĐANG LÀM ────┬────── MỜI LẤY ──────┐
-│  A05  A07  A08   │   A04      A06      │
-└──────────────────┴─────────────────────┘
+┌ Đang làm ────────┬ Mời lấy ────────────┐
+│   A05     A07    │   A06      A04      │
+│   A08            │                     │
+└ Bếp & Ly ────────┴─────────────────────┘
 ```
+
+- "Đang làm" cũ nhất đứng đầu. "Mời lấy" vừa xong đứng đầu.
+- Mỗi cột hiện 10 số, hai số một hàng để từ xa không đọc dính nhau. Nhiều hơn thì ghi "và 3 số nữa" cạnh tên cột.
+- **Mất kết nối** (GS-2): thanh dưới thành đỏ và nhắc khách nghe nhân viên gọi. Số vẫn hiện nhưng mất nền trắng và màu nhấn, chữ mảnh, kệ viền đứt.
+- Cỡ chữ theo tỷ lệ màn hình, 160px là ở 1920×1080.
 
 ## Chuẩn giao diện
 

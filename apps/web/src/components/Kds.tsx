@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { load, serverNow } from "../activeOrders";
 import type { ActiveItem, ActiveOrder } from "../api";
 import { cardState, inProgress, justReady, waitedMinutes } from "../kds/cards";
 import * as store from "../kds/store";
@@ -23,7 +24,7 @@ export function Kds() {
     return <Notice title="Máy này không phải máy pha chế">Mở trang này trên máy ở quầy pha.</Notice>;
   if (view.phase === "no-answer")
     return (
-      <Notice title="Chưa tải được đơn" action="Thử lại" onAction={store.load}>
+      <Notice title="Chưa tải được đơn" action="Thử lại" onAction={load}>
         Không liên lạc được với máy chủ. Trang tự thử lại sau mỗi 5 giây.
       </Notice>
     );
@@ -82,7 +83,7 @@ export function Kds() {
 }
 
 function Card({ order, view }: { order: ActiveOrder; view: store.View }) {
-  const now = store.serverNow();
+  const now = serverNow();
   const state = cardState(order, now, view.noTicket);
   // Thẻ sáng nhờ "Không có phiếu" lúc mất mạng thì pha được, còn bấm xong phải chờ server ghi nhận
   const locked = !view.online || !order.confirmedAt || view.busy.includes(order.id);

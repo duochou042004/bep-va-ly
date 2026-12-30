@@ -1,10 +1,8 @@
-import { HubConnectionBuilder } from "@microsoft/signalr";
-import { type ActiveOrders, confirmOrder, getActiveOrders, setItemDone, setOrderReady } from "../api";
-import { failureOf, NO_ANSWER_MS } from "../failure";
+import { load, start as startOrders } from "../activeOrders";
+import { type ActiveOrders, confirmOrder, setItemDone, setOrderReady } from "../api";
+import { type Failure, failureOf, NO_ANSWER_MS } from "../failure";
 import { cardsMoved } from "./cards";
 
-const POLL_MS = 15_000;
-const OFFLINE_RETRY_MS = 5000;
 const NO_TICKET_KEY = "bvl-kds-no-ticket";
 // Thẻ vừa xong biến mất, thẻ sau dồn vào đúng chỗ đó: chạm đúp sẽ bấm nhầm đơn khác
 const DOUBLE_TAP_MS = 500;
@@ -32,46 +30,21 @@ export const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
-// Giờ server, đi tiếp theo đồng hồ đếm của trình duyệt nên tablet sai giờ hay chỉnh giờ đều không ảnh hưởng
-let clock = { server: 0, at: 0 };
-export const serverNow = () => clock.server + performance.now() - clock.at;
-
 let tapsIgnoredUntil = 0;
-let timer: ReturnType<typeof setTimeout> | undefined;
 
-async function fetchOnce() {
-  const { data, error, response } = await getActiveOrders({ signal: AbortSignal.timeout(NO_ANSWER_MS) });
-  clearTimeout(timer);
-  timer = setTimeout(() => void load(), data?.serverTime ? POLL_MS : OFFLINE_RETRY_MS);
-  if (data?.serverTime) {
-    clock = { server: Date.parse(data.serverTime), at: performance.now() };
-    if (view.data && cardsMoved(view.data.orders, data.orders)) tapsIgnoredUntil = performance.now() + DOUBLE_TAP_MS;
-    // Máy không phải KDS vẫn đọc được đơn, nên tải được không xóa lời báo đó
-    set({ data, online: true, phase: view.phase === "not-kds" ? "not-kds" : "ready" });
-    // Server đã ghi nhận, hoặc đơn đã rời KDS
-    const waiting = new Set(data.orders.filter((o) => !o.confirmedAt).map((o) => o.id));
-    if (view.noTicket.some((id) => !waiting.has(id))) keepNoTicket(view.noTicket.filter((id) => waiting.has(id)));
-    void sendNoTicket();
-  } else if (failureOf(error, response)) set({ phase: "not-registered" });
-  else set({ online: false, phase: view.data ? view.phase : "no-answer" });
+function loaded(data: ActiveOrders) {
+  if (view.data && cardsMoved(view.data.orders, data.orders)) tapsIgnoredUntil = performance.now() + DOUBLE_TAP_MS;
+  // Máy không phải KDS vẫn đọc được đơn, nên tải được không xóa lời báo đó
+  set({ data, online: true, phase: view.phase === "not-kds" ? "not-kds" : "ready" });
+  // Server đã ghi nhận, hoặc đơn đã rời KDS
+  const waiting = new Set(data.orders.filter((o) => !o.confirmedAt).map((o) => o.id));
+  if (view.noTicket.some((id) => !waiting.has(id))) keepNoTicket(view.noTicket.filter((id) => waiting.has(id)));
+  void sendNoTicket();
 }
 
-// Gọi lúc đang tải thì gộp thành một lần tải thêm
-let again = false;
-let running: Promise<void> | null = null;
-export function load(): Promise<void> {
-  again = true;
-  running ??= (async () => {
-    try {
-      while (again) {
-        again = false;
-        await fetchOnce();
-      }
-    } finally {
-      running = null;
-    }
-  })();
-  return running;
+function failed(failure: Failure | null) {
+  if (failure) set({ phase: "not-registered" });
+  else set({ online: false, phase: view.data ? view.phase : "no-answer" });
 }
 
 function keepNoTicket(noTicket: string[]) {
@@ -121,32 +94,10 @@ export const markItem = (id: string, itemId: string, done: boolean) =>
 export const markOrder = (id: string, ready: boolean) =>
   act(id, (signal) => setOrderReady({ path: { id }, body: { ready }, signal }));
 
-// Hub chỉ để biết sớm. Nối không được thì vẫn đúng nhờ hỏi lại mỗi 15 giây (QD-08)
-function listen() {
-  const connection = new HubConnectionBuilder()
-    .withUrl("/hubs/store")
-    .withAutomaticReconnect({ nextRetryDelayInMilliseconds: () => OFFLINE_RETRY_MS })
-    .build();
-  connection.on("changed", ({ topic }: { topic: string }) => {
-    if (topic === "orders") void load();
-  });
-  // Mất tin lúc đứt, và cũng để biết sớm là đang mất mạng
-  connection.onreconnecting(() => void load());
-  connection.onreconnected(() => void load());
-  const connect = () =>
-    connection.start().then(load, () => {
-      setTimeout(connect, OFFLINE_RETRY_MS);
-    });
-  void connect();
-}
-
 let started = false;
 export function start() {
   if (started) return;
   started = true;
   set({ noTicket: JSON.parse(localStorage.getItem(NO_TICKET_KEY) ?? "[]") });
-  window.addEventListener("online", () => void load());
-  window.addEventListener("offline", () => void load());
-  void load();
-  listen();
+  startOrders({ loaded, failed });
 }
