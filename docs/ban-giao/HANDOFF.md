@@ -15,7 +15,7 @@ NM-1 đến NM-8, T-001 đến T-004 và T-023 xong. T-005 `đang làm`: phần 
 Không có. `main` mới chỉ có commit khởi tạo, chưa phát hành bản nào.
 
 ## Quyết định mới
-- QD-46: trang TV là hai kệ. Chủ dự án đã nhận ảnh trang thật, chưa nhận xét. Chủ dự án hẹn buổi thử sáng Chủ nhật 03/01/2027.
+- QD-46: trang TV là hai kệ. Chủ dự án đã duyệt ảnh trang thật. Chủ dự án hẹn buổi thử sáng Chủ nhật 03/01/2027.
 
 ## Kết quả kiểm tra
 - T-005, phần máy và phần nhìn: agent `danh-gia` ĐẠT ở vòng 2, xem [bằng chứng](../bang-chung/T-005.md).

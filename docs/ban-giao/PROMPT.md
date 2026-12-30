@@ -19,7 +19,7 @@ CHECK BEFORE CHANGING ANYTHING
 
 NEXT TASK
 The T-005 trial at the cafe, Sunday morning, 3 January 2027: help me set up the three screens and sell 10 sample orders with no real money. docs/tac-vu.md lists what to note.
-The new TV look (two shelves, QD-46) is merged. If I have not commented on the real page yet, ask me.
+The new TV look (two shelves, QD-46) is merged and I approved it.
 Done when: the trial results are in docs/bang-chung/T-005.md, and T-005 is "xong". Then agree the next task with me. Don't start T-006 on your own.
 
 UNFINISHED / RISKS
