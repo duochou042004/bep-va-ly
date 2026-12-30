@@ -1,4 +1,4 @@
-You are continuing the Bếp & Ly project: a point-of-sale system for one small cafe, not open yet. The previous session handed off, and you have no conversation history. It may be the same machine or a new one. Work in the root of your clone of https://github.com/duochou042004/bep-va-ly (GitHub is the working repo, GitLab is only a synced copy).
+You are continuing the Bếp & Ly project: a point-of-sale system for one small cafe, not open yet. The previous session handed off, and you have no conversation history. Work in the root of your clone of https://github.com/duochou042004/bep-va-ly (GitHub is the working repo, GitLab is only a synced copy).
 
 Talk to me in English. Write docs and UI in Vietnamese, and code names in English.
 
@@ -6,7 +6,8 @@ READ IN ORDER
 1. CLAUDE.md
 2. docs/ban-giao/HANDOFF.md
 3. In docs/tac-vu.md: the shared rules at the top and the T-005 section
-4. docs/man-hinh.md, all of it
+4. README.md, the section "Dùng thử tại quán"
+5. docs/bang-chung/T-005.md
 Open other documents only when you need them; CLAUDE.md lists what is where.
 
 CHECK BEFORE CHANGING ANYTHING
@@ -17,14 +18,16 @@ CHECK BEFORE CHANGING ANYTHING
 - If reality differs from the handoff, trust reality, tell me what differs, and stop if work could be lost.
 
 NEXT TASK
-T-005: the TV call screen (/display) and auto-complete of ready orders, in the approved look (decision QD-45). Send me screenshots of the TV screen. The trial at the cafe needs me: finish and merge the software, then stop and arrange it with me.
-Done when: the T-005 software is merged and the trial is arranged. Mark T-005 "xong" only after the trial.
+The T-005 trial at the cafe, Sunday morning, 3 January 2027. The software (TV screen /display, auto-complete of ready orders) is merged. Help me set up the three screens, sell 10 sample orders with no real money, and note: taps per order, mis-taps, time for an order to reach the KDS, and whether the TV numbers are readable from a distance.
+Done when: the results are in docs/bang-chung/T-005.md, T-005 is "xong", and its section in docs/tac-vu.md is removed. Then agree the next task with me; the backlog says T-006.
+If it is before the trial, ask me what I want. Don't start T-006 on your own.
 
 UNFINISHED / RISKS
-- NM-1 to NM-8, T-001 to T-004 and T-023 are done and merged. There is no unfinished branch. I approved the new look; docs/bang-chung/T-023.md lists small changes made after that. Show me those on the real screens.
-- Item drawings live in the web code, found by item name. A new or renamed item shows a plain glass and still sells.
+- NM-1 to NM-8, T-001 to T-004 and T-023 are done. No unfinished branch. I got screenshots of the TV and the small T-023 changes but have not commented on them yet.
+- Before the trial: finish all old orders on /kds, then wait over 10 minutes so the TV starts empty.
+- WEB_HOST=0.0.0.0 opens the site to the whole network with no login. Private Wi-Fi only, stop it right after.
+- A TV's built-in browser may be too old. Plug a laptop into the TV.
 - Screenshots never go into Git (QD-43). Send them to me in chat.
-- When the API changes, commit the regenerated apps/web/openapi.json.
 - 0001_schema.sql and Schema.cs have already run. Never edit them; use a new migration.
 - Money rules: whole đồng, the server recalculates prices, paid orders are never deleted or edited.
 - When testing, break the code on purpose and see the test fail. No test may rely on rows another test left.
@@ -42,6 +45,6 @@ DO NOT
 - Spend money or create cloud resources without asking me.
 
 ASK ME
-The trial date, and what docs/quy-trinh.md lists under "Khi nào phải dừng để hỏi". Decide everything else yourself.
+The trial results, and what docs/quy-trinh.md lists under "Khi nào phải dừng để hỏi". Decide everything else yourself.
 
 Give me a short report of your checks, then start.
