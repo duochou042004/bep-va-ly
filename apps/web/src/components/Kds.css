@@ -36,7 +36,7 @@
     }
   }
 }
-/* Mỗi đơn một hàng, cũ nhất ở trên. 1280×800 thấy trọn 8 đơn một món */
+/* Mỗi đơn một hàng, cũ nhất ở trên. 1280×800 thấy trọn 8 đơn, trừ khi tên món xuống dòng */
 .cards {
   display: flex;
   flex-direction: column;
@@ -72,6 +72,10 @@
       width: min-content;
       font-size: 1.0625rem;
       line-height: 1.15;
+    }
+    /* Từ A100 thì số phút nằm một dòng dưới số gọi, để hàng không cao thêm */
+    &.long span {
+      width: auto;
     }
   }
   & h2 {
@@ -126,6 +130,10 @@
     color: var(--ink);
     font-weight: 400;
     text-align: left;
+  }
+  /* Thẻ cắt phần thừa ra ngoài, nên viền focus vẽ vào trong */
+  & .items button:focus-visible {
+    outline-offset: -0.2rem;
   }
   & .items svg {
     width: 100%;

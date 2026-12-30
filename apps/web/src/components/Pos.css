@@ -15,7 +15,7 @@
 .categories {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem var(--gap);
+  gap: var(--gap);
   padding: 0 1rem;
 
   & button,
@@ -294,9 +294,11 @@
   }
   & .step {
     padding: 0;
-    color: var(--accent);
     font-size: 1.5rem;
     font-weight: 800;
+  }
+  & .step:not(:disabled) {
+    color: var(--accent);
   }
   & .quantity {
     font-size: 1.1875rem;

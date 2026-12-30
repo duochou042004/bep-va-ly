@@ -88,7 +88,7 @@ function Card({ order, view }: { order: ActiveOrder; view: store.View }) {
   const locked = !view.online || !order.confirmedAt || view.busy.includes(order.id);
   return (
     <li className={`card ${state}`} aria-label={`Đơn ${order.callNumber}`}>
-      <header>
+      <header className={order.callNumber.length > 3 ? "long" : ""}>
         <h2>{order.callNumber}</h2>
         <span>{waitedMinutes(order, now)} phút</span>
       </header>

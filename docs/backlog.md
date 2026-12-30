@@ -19,7 +19,7 @@ Làm theo thứ tự từ trên xuống, trừ khi cột "Cần trước" chưa 
 
 ## Giai đoạn 1 của brief
 
-T-001 đến T-005 là lát cắt mỏng, đem ra quán dùng thử rồi mới làm tiếp. Tiêu chí nghiệm thu của mỗi tác vụ là tiêu chí của các yêu cầu nó nhắc tới trong [đặc tả](dac-ta.md). Chi tiết T-023 và T-005 ở [tac-vu.md](tac-vu.md).
+T-001 đến T-005 là lát cắt mỏng, đem ra quán dùng thử rồi mới làm tiếp. Tiêu chí nghiệm thu của mỗi tác vụ là tiêu chí của các yêu cầu nó nhắc tới trong [đặc tả](dac-ta.md). Chi tiết T-005 ở [tac-vu.md](tac-vu.md).
 
 | Mã | Việc | Yêu cầu | Cần trước | Trạng thái |
 |---|---|---|---|---|

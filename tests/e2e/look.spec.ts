@@ -133,13 +133,16 @@ test("/kds: chữ đủ tương phản, ô chạm đủ rộng và cách nhau �
   expect(await crowded(page)).toEqual([]);
 });
 
-test("/kds: 1280×800 thấy trọn 8 đơn", async ({ page }) => {
-  const orders = Array.from({ length: 8 }, (_, i) => order(`A0${i + 1}`, ["Cà phê sữa đá"]));
-  await openKds(page, orders);
-  for (const { callNumber } of orders)
-    await expect(page.getByRole("listitem", { name: `Đơn ${callNumber}`, exact: true })).toBeInViewport({ ratio: 1 });
-  expect(await crowded(page)).toEqual([]);
-  const footer = await page.locator("footer").boundingBox();
-  const last = await page.getByRole("listitem", { name: "Đơn A08" }).boundingBox();
-  expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThanOrEqual(footer?.y ?? 0);
-});
+for (const first of [1, 100])
+  test(`/kds: 1280×800 thấy trọn 8 đơn hai món, số gọi từ ${first}`, async ({ page }) => {
+    const orders = Array.from({ length: 8 }, (_, i) =>
+      order(`A${String(first + i).padStart(2, "0")}`, ["Cà phê sữa đá", "Cà phê đá xay"]),
+    );
+    await openKds(page, orders);
+    for (const { callNumber } of orders)
+      await expect(page.getByRole("listitem", { name: `Đơn ${callNumber}`, exact: true })).toBeInViewport({ ratio: 1 });
+    expect(await crowded(page)).toEqual([]);
+    const footer = await page.locator("footer").boundingBox();
+    const last = await page.getByRole("listitem", { name: `Đơn ${orders[7]?.callNumber}` }).boundingBox();
+    expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThanOrEqual(footer?.y ?? 0);
+  });
