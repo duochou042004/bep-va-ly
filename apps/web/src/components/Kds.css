@@ -113,10 +113,15 @@
     clip-path: inset(0 0 0 0.25rem);
   }
   & .items li {
+    position: relative;
     display: grid;
-    box-shadow:
-      -0.25rem 0 var(--paper),
-      -0.3125rem 0 var(--rule);
+  }
+  & .items li::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 -0.3125rem;
+    width: 0.0625rem;
+    background: var(--rule);
   }
   & .items button {
     display: grid;
