@@ -3,7 +3,9 @@ import type { MenuProduct, PosState } from "../api";
 import { type Cart, changeOf, formatMoney, type LineView, MAX_QUANTITY, tenderSuggestions, totalOf } from "../pos/cart";
 import * as store from "../pos/store";
 import { Drawing } from "./Drawing";
+import { Login } from "./Login";
 import { Notice } from "./Notice";
+import { Pair } from "./Pair";
 import "./Pos.css";
 
 export function Pos() {
@@ -11,6 +13,7 @@ export function Pos() {
   useEffect(() => void store.start(), []);
 
   if (view.phase !== "ready" || !view.server) return <Unavailable view={view} />;
+  if (!view.server.currentStaff) return <Login view={view} server={view.server} />;
   if (view.server.menu.categories.length === 0)
     return (
       <Notice title="Chưa có món nào đang bán" action="Tải lại menu" onAction={store.refresh}>
@@ -33,7 +36,10 @@ export function Pos() {
         <span className={view.online ? "" : "offline"} role="status">
           {view.online ? "Có mạng" : "Mất mạng, đang thử nối lại"}
         </span>
-        <span>{server.currentStaff ? `Ca của ${server.currentStaff.name}` : "Chưa đăng nhập"}</span>
+        <span>Ca của {view.server.currentStaff.name}</span>
+        <button type="button" disabled={!view.online || view.saving !== "done"} onClick={store.logout}>
+          {view.online ? "Đổi người" : "Mất mạng, chưa đổi người được"}
+        </button>
       </footer>
     </main>
   );
@@ -41,9 +47,18 @@ export function Pos() {
 
 function Unavailable({ view }: { view: store.View }) {
   if (view.phase === "not-registered")
-    return <Notice title="Máy này chưa được đăng ký">Nhờ chủ quán đăng ký máy, rồi tải lại trang.</Notice>;
+    return (
+      <Pair title="Máy này chưa được đăng ký">
+        Xin chủ quán mã ghép rồi nhập ở đây.
+        {view.last && ` Đơn ${view.last.request.callNumber} đã thu tiền còn giữ trên máy này, đừng thu lại.`}
+      </Pair>
+    );
   if (view.phase === "not-pos")
-    return <Notice title="Máy này không phải máy bán hàng">Mở trang này trên máy ở quầy.</Notice>;
+    return (
+      <Pair title="Máy này không phải máy bán hàng">
+        Mở trang này trên máy ở quầy, hoặc ghép lại máy này bằng mã mới.
+      </Pair>
+    );
   if (view.phase === "no-storage")
     return <Notice title="Trình duyệt không cho lưu dữ liệu">Tắt chế độ ẩn danh, rồi tải lại trang.</Notice>;
   if (view.phase === "no-answer")

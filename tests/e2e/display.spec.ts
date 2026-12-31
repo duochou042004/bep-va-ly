@@ -1,4 +1,5 @@
 import { expect, type Page, test, type WebSocketRoute } from "@playwright/test";
+import { useDevice } from "./devices.ts";
 
 // Đơn giả, để không tranh đơn với các file chạy cùng lúc. Đơn thật trên TV nằm ở kds.spec.ts
 const ACTIVE = "**/api/orders/active";
@@ -74,7 +75,7 @@ const shown = (page: Page, name: string) => column(page, name).getByRole("listit
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
-  await page.goto("/api/dev/devices/dev-display");
+  await useDevice(page.context(), "dev-display");
 });
 test.afterEach(({ page }) => page.unrouteAll({ behavior: "ignoreErrors" }));
 

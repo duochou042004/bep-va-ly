@@ -1,6 +1,7 @@
 using System.Reflection;
 using BepVaLy.Api.Data;
 using BepVaLy.Api.Identity;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -40,7 +41,7 @@ public class DatabaseTests(ApiFixture api)
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var read = GetType().GetMethod(nameof(ReadAsync), BindingFlags.NonPublic | BindingFlags.Static)!;
 
-        foreach (var entity in db.Model.GetEntityTypes())
+        foreach (var entity in db.Model.GetEntityTypes().Where(e => e.ClrType != typeof(DataProtectionKey)))
         {
             var rows = await (Task<List<ITenantOwned>>)read.MakeGenericMethod(entity.ClrType).Invoke(null, [db])!;
             Assert.NotEmpty(rows);

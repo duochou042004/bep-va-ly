@@ -11,6 +11,9 @@ public class Device : ITenantOwned
     public required string Name { get; init; }
     public required string Kind { get; init; }
     public string? CallLetter { get; init; }
+    public byte[]? PairingCodeHash { get; init; }
+    public DateTimeOffset? PairingExpiresAt { get; init; }
     public byte[]? TokenHash { get; init; }
+    public DateTimeOffset? RegisteredAt { get; init; }
     public DateTimeOffset? RevokedAt { get; init; }
 }

@@ -72,25 +72,33 @@ Khi `gh` và `glab` hỏi, chọn HTTPS và đồng ý cho Git dùng đăng nh�
 pnpm dev
 ```
 
-Mở http://127.0.0.1:4321/api/dev/devices/dev-pos-a để nhận máy bán hàng mẫu, mong đợi hai dòng "Đã nối, <giờ>" và "Đã nối". `pnpm dev` tự tạo bảng và nạp menu mẫu. Bán thử ở http://127.0.0.1:4321/pos.
+`pnpm dev` tự tạo bảng và nạp dữ liệu mẫu. Trình duyệt mới là máy lạ, nên phải ghép một lần. Mở cửa sổ lệnh thứ hai để lấy mã ghép:
 
-Xem đơn vừa bán ở màn hình pha chế: trong cửa sổ ẩn danh, mở http://127.0.0.1:4321/api/dev/devices/dev-kds rồi http://127.0.0.1:4321/kds. Màn hình gọi số cũng vậy, với `dev-display` rồi `/display`. Phải tách cửa sổ vì mỗi trình duyệt chỉ nhớ một máy.
+```bash
+pnpm pair "Quầy A"
+```
+
+Mở http://127.0.0.1:4321/pos, nhập mã, chọn người rồi gõ PIN: Lan là `222222`, Chủ là `111111`. PIN này chỉ có trong dữ liệu mẫu.
+
+Xem đơn vừa bán ở màn hình pha chế: trong cửa sổ ẩn danh, mở http://127.0.0.1:4321/kds rồi nhập mã của `pnpm pair "Pha chế"`. Màn hình gọi số cũng vậy, với `/display` và `pnpm pair "Gọi số"`. Phải tách cửa sổ vì mỗi trình duyệt chỉ nhớ một máy. Ghép lại một máy thì trình duyệt cũ của máy đó mất đăng ký.
 
 Sửa code là trang tự cập nhật. Dừng bằng Ctrl+C, dòng "Failed" lúc dừng là bình thường. PostgreSQL vẫn chạy nền, tắt bằng `docker compose stop`.
 
-**4. Dùng thử tại quán** (chỉ dữ liệu mẫu, **không nhận tiền thật** vì chưa có đăng nhập):
+**4. Dùng thử tại quán** (chỉ dữ liệu mẫu, **không nhận tiền thật**):
 
 ```bash
 WEB_HOST=0.0.0.0 pnpm dev
 ```
 
-Lệnh này mở trang web cho mọi máy cùng mạng, nên dùng Wi-Fi riêng của quán, không dùng Wi-Fi cho khách, và thử xong thì tắt. API và database vẫn chỉ mở trên laptop. Xem IP của laptop bằng `ip -4 addr` (Linux) hoặc `ipconfig getifaddr en0` (macOS).
+Lệnh này mở trang web cho mọi máy cùng mạng, không mã hóa đường truyền, và mã máy mẫu cùng PIN mẫu thì ai đọc repo cũng biết. Nên dùng Wi-Fi riêng của quán, không dùng Wi-Fi cho khách, và thử xong thì tắt. API và database vẫn chỉ mở trên laptop. Xem IP của laptop bằng `ip -4 addr` (Linux) hoặc `ipconfig getifaddr en0` (macOS).
 
-| Máy | Mở lần lượt |
-|---|---|
-| Laptop, bán hàng | `http://127.0.0.1:4321/api/dev/devices/dev-pos-a`, rồi `http://127.0.0.1:4321/pos`. Phải là `127.0.0.1`: mở qua IP thì trình duyệt tắt `crypto.randomUUID`, không bán được |
-| Tablet, pha chế | `http://<IP laptop>:4321/api/dev/devices/dev-kds`, rồi `http://<IP laptop>:4321/kds` |
-| TV, gọi số | `http://<IP laptop>:4321/api/dev/devices/dev-display`, rồi `http://<IP laptop>:4321/display`, để toàn màn hình |
+Lấy mã ghép cho từng máy, mỗi mã dùng một lần trong 10 phút. Lần sau mở lại không phải ghép nữa.
+
+| Máy | Lấy mã | Mở rồi nhập mã |
+|---|---|---|
+| Laptop, bán hàng | `pnpm pair "Quầy A"` | `http://127.0.0.1:4321/pos`, rồi đăng nhập bằng PIN. Phải là `127.0.0.1`: mở qua IP thì trình duyệt tắt `crypto.randomUUID`, không bán được |
+| Tablet, pha chế | `pnpm pair "Pha chế"` | `http://<IP laptop>:4321/kds` |
+| TV, gọi số | `pnpm pair "Gọi số"` | `http://<IP laptop>:4321/display`, để toàn màn hình |
 
 - Tablet và TV cần Chrome hoặc Edge bản mới. Trình duyệt có sẵn trong TV thường cũ, nên cắm một laptop khác vào TV.
 - Còn đơn cũ thì bấm "Xong đơn" hết trên `/kds` từ trước 10 phút, để TV trống lúc bắt đầu.

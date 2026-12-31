@@ -1,5 +1,15 @@
-import { confirmOrder, createOrder, getPosState, type MenuProduct, type OrderRequest, type PosState } from "../api";
+import {
+  confirmOrder,
+  createOrder,
+  logout as endSession,
+  getPosState,
+  loginWithPin,
+  type MenuProduct,
+  type OrderRequest,
+  type PosState,
+} from "../api";
 import { failureOf, NO_ANSWER_MS } from "../failure";
+import { formatTime } from "../formatTime";
 import {
   addLine,
   businessDateAt,
@@ -74,8 +84,7 @@ export function payBlocker(current: View, lines: LineView[]): string | null {
   const bad = lines.find((l) => l.problem);
   if (bad) return `${bad.item.productName}: ${bad.problem?.toLocaleLowerCase("vi")}`;
   if (!current.online) return "Mất mạng, chưa thu tiền được";
-  if (!current.server?.currentStaff) return "Chưa có ai đăng nhập";
-  if (!current.server.shift) return "Chưa mở ca";
+  if (!current.server?.shift) return "Chưa mở ca";
   return lines.length === 0 ? "Chưa có món" : null;
 }
 
@@ -87,6 +96,7 @@ const MESSAGES: Record<string, string> = {
   VALIDATION_FAILED: "Món hoặc ghi chú có chỗ không hợp lệ. Xem lại rồi thu lại.",
   SHIFT_CLOSED: "Ca đã đóng. Mở ca mới rồi thu lại.",
   SESSION_REQUIRED: "Hết phiên đăng nhập. Đăng nhập rồi thu lại.",
+  FORBIDDEN: "Người đăng nhập đã đổi. Thu lại bằng tên người đang đăng nhập.",
   DEVICE_NOT_REGISTERED: "Máy này không còn được đăng ký.",
 };
 
@@ -275,6 +285,15 @@ async function send(entry: OutboxEntry, wasUnsure = false): Promise<void> {
     return send(renumbered, wasUnsure);
   }
 
+  // Hết phiên hay mất đăng ký thì server chưa xem tới đơn, nên vẫn chưa rõ đã lưu chưa. Đăng nhập lại rồi tự gửi
+  if (wasUnsure && response?.status === 401) {
+    round++;
+    resumed = false;
+    set({ saving: "unsure" });
+    await refresh();
+    return;
+  }
+
   // Lỗi rõ ràng: đơn chưa được lưu, đưa lại giỏ để sửa
   round++;
   const { total, payment } = entry.request;
@@ -308,6 +327,37 @@ function lostConnection() {
   retry = setTimeout(() => void refresh(), OFFLINE_RETRY_MS);
 }
 
+// Trả lời báo lỗi, null là đã vào
+export async function login(staffId: string, pin: string): Promise<string | null> {
+  const { error, response } = await loginWithPin({
+    body: { staffId, pin },
+    signal: AbortSignal.timeout(NO_ANSWER_MS),
+  });
+  if (response?.ok) {
+    await refresh();
+    return null;
+  }
+  const failure = failureOf(error, response);
+  if (failure?.code === "LOGIN_FAILED") return `Sai PIN, còn ${failure.attemptsLeft} lần thử.`;
+  if (failure?.code === "LOGIN_LOCKED" && failure.lockedUntil && view.server)
+    return `Sai quá nhiều lần. Thử lại sau ${formatTime(failure.lockedUntil, view.server.store.timezone)}.`;
+  // Máy vừa bị thu hồi, hoặc danh sách người vừa đổi
+  if (failure) {
+    await refresh();
+    return "Không đăng nhập được. Chạm lại tên rồi thử lại.";
+  }
+  return "Không liên lạc được với máy chủ. Thử lại.";
+}
+
+// Giỏ đang bán giữ nguyên cho người kế tiếp
+export const logout = () =>
+  run(async () => {
+    if (view.saving !== "done") return;
+    const { response } = await endSession({ signal: AbortSignal.timeout(NO_ANSWER_MS) });
+    if (response?.ok) set({ paying: false });
+    await refresh();
+  });
+
 let resumed = false;
 export async function refresh() {
   const { data, error, response } = await getPosState({ signal: AbortSignal.timeout(NO_ANSWER_MS) });
@@ -315,8 +365,8 @@ export async function refresh() {
     clearTimeout(retry);
     clockOffset = Date.parse(data.serverTime) - Date.now();
     set({ server: data, online: true, phase: "ready" });
-    // Trang vừa mở mà có đơn gửi dở: gửi lại đúng đơn đó
-    if (!resumed) {
+    // Trang vừa mở hoặc vừa đăng nhập lại mà có đơn gửi dở: gửi lại đúng đơn đó
+    if (!resumed && data.currentStaff) {
       resumed = true;
       resend();
     }

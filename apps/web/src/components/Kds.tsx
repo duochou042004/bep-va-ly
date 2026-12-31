@@ -5,6 +5,7 @@ import { cardState, inProgress, justReady, waitedMinutes } from "../kds/cards";
 import * as store from "../kds/store";
 import { Drawing } from "./Drawing";
 import { Notice } from "./Notice";
+import { Pair } from "./Pair";
 import "./Kds.css";
 
 const UNDO_COUNT = 3;
@@ -19,9 +20,13 @@ export function Kds() {
   }, []);
 
   if (view.phase === "not-registered")
-    return <Notice title="Máy này chưa được đăng ký">Nhờ chủ quán đăng ký máy, rồi tải lại trang.</Notice>;
+    return <Pair title="Máy này chưa được đăng ký">Xin chủ quán mã ghép rồi nhập ở đây.</Pair>;
   if (view.phase === "not-kds")
-    return <Notice title="Máy này không phải máy pha chế">Mở trang này trên máy ở quầy pha.</Notice>;
+    return (
+      <Pair title="Máy này không phải máy pha chế">
+        Mở trang này trên máy ở quầy pha, hoặc ghép lại máy này bằng mã mới.
+      </Pair>
+    );
   if (view.phase === "no-answer")
     return (
       <Notice title="Chưa tải được đơn" action="Thử lại" onAction={load}>

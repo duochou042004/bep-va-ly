@@ -24,6 +24,72 @@
         }
       }
     },
+    "/api/devices/pair": {
+      "post": {
+        "tags": [
+          "Pairing"
+        ],
+        "operationId": "pairDevice",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PairRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PairedDevice"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/session/pin": {
+      "post": {
+        "tags": [
+          "StaffSession"
+        ],
+        "operationId": "loginWithPin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PinRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/session/logout": {
+      "post": {
+        "tags": [
+          "StaffSession"
+        ],
+        "operationId": "logout",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/menu": {
       "get": {
         "tags": [
@@ -776,6 +842,32 @@
           }
         }
       },
+      "PairedDevice": {
+        "required": [
+          "name",
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          }
+        }
+      },
+      "PairRequest": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        }
+      },
       "PaymentRequest": {
         "required": [
           "id",
@@ -834,6 +926,22 @@
               "integer"
             ],
             "format": "int64"
+          }
+        }
+      },
+      "PinRequest": {
+        "required": [
+          "staffId",
+          "pin"
+        ],
+        "type": "object",
+        "properties": {
+          "staffId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pin": {
+            "type": "string"
           }
         }
       },
@@ -1006,6 +1114,12 @@
   "tags": [
     {
       "name": "BepVaLy.Api"
+    },
+    {
+      "name": "Pairing"
+    },
+    {
+      "name": "StaffSession"
     },
     {
       "name": "OrderEndpoints"

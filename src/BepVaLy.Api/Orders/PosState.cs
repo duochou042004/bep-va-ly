@@ -21,7 +21,7 @@ public static class PosStateEndpoints
         app.MapGet("/api/pos/state", ReadAsync).RequireDevice().WithName("getPosState").Produces<PosState>();
 
     private static async Task<IResult> ReadAsync(
-        AppDbContext db, CurrentDevice current, TimeProvider clock, IHostEnvironment environment, CancellationToken ct)
+        AppDbContext db, CurrentDevice current, TimeProvider clock, HttpContext http, CancellationToken ct)
     {
         var device = current.Device!;
         if (device.Kind != "pos")
@@ -32,14 +32,14 @@ public static class PosStateEndpoints
         var businessDate = store.BusinessDateAt(now);
         var staff = await StaffDirectory.ActiveAsync(db, ct);
         var shift = await ShiftLedger.OpenAsync(db, ct);
-        var staffId = DeviceAuth.CurrentStaffId(current, environment);
+        var currentStaff = await StaffSession.CurrentAsync(http);
         return Results.Ok(new PosState(
             now,
             businessDate,
             new(device.Id, device.Name, device.CallLetter!),
             new(store.Name, store.Address, store.Timezone, store.DayCutoff.ToString(@"hh\:mm", CultureInfo.InvariantCulture)),
             [.. staff.Select(s => new PosStaff(s.Id, s.Name))],
-            staff.Where(s => s.Id == staffId).Select(s => new PosCurrentStaff(s.Id, s.Name, s.Role)).SingleOrDefault(),
+            currentStaff is null ? null : new(currentStaff.Id, currentStaff.Name, currentStaff.Role),
             shift is null ? null : new(shift.Id, shift.OpenedAt, shift.Version),
             await OrderEndpoints.LastCallNumberAsync(db, device.CallLetter!, businessDate, ct),
             await MenuEndpoints.ReadAsync(db, ct)));

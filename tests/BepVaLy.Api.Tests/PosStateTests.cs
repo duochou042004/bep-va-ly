@@ -3,7 +3,6 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using BepVaLy.Api.Catalog;
 using BepVaLy.Api.Orders;
-using Microsoft.AspNetCore.Hosting;
 using Xunit;
 
 namespace BepVaLy.Api.Tests;
@@ -30,7 +29,7 @@ public class PosStateTests(ApiFixture api)
         var shop = await Shop.OpenAsync(api);
         await ApiFixture.ExecuteAsync(api.Database, $"update shifts set version = 12 where id = '{shop.ShiftId}'");
 
-        var state = (await GetAsync(shop.Pos))!;
+        var state = (await shop.PosClient(api).GetFromJsonAsync<PosState>("/api/pos/state", Ct))!;
 
         Assert.Equal(DateTimeOffset.UtcNow, state.ServerTime, TimeSpan.FromMinutes(1));
         Assert.Equal(DateOnly.FromDateTime(state.ServerTime.UtcDateTime.AddHours(7 - 4)), state.BusinessDate);
@@ -70,7 +69,7 @@ public class PosStateTests(ApiFixture api)
         Assert.Null((await GetAsync(shop.Pos))!.Shift);
     }
 
-    // CH-1. Người mặc định của QD-42 chỉ thuộc tenant mẫu
+    // CH-1
     [Fact]
     public async Task OtherTenantSeesOnlyItsOwn()
     {
@@ -81,17 +80,6 @@ public class PosStateTests(ApiFixture api)
         Assert.Null(state.CurrentStaff);
         Assert.Equal(TenantB.ShiftId, state.Shift!.Id);
         Assert.All(state.Menu.Categories, c => Assert.StartsWith("B: ", c.Name, StringComparison.Ordinal));
-    }
-
-    [Fact]
-    public async Task NobodyIsLoggedInOutsideDevelopment()
-    {
-        var shop = await Shop.OpenAsync(api);
-        await using var production = api.WithWebHostBuilder(builder => builder.UseEnvironment("Production"));
-        var client = production.CreateClient();
-        client.DefaultRequestHeaders.Add("Cookie", $"bvl_device={shop.Pos}");
-
-        Assert.Null((await client.GetFromJsonAsync<PosState>("/api/pos/state", Ct))!.CurrentStaff);
     }
 
     [Fact]

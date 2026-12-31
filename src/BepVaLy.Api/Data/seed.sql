@@ -1,7 +1,7 @@
 -- "Bộ nền" trong docs/du-lieu-api.md. Chỉ cho máy dev và test. Chạy lại không đổi gì.
 begin;
 
--- Id cố định: 1-9 quán và người, 1xx size, 2xx tùy chọn, 3xx danh mục, 4xx món, 5xx nhóm tùy chọn
+-- Id cố định: 1-10 quán, người và máy, 1xx size, 2xx tùy chọn, 3xx danh mục, 4xx món, 5xx nhóm tùy chọn
 create function pg_temp.id(n integer) returns uuid language sql immutable
   as $$ select ('0198c000-0000-7000-8000-' || lpad(n::text, 12, '0'))::uuid $$;
 
@@ -11,10 +11,10 @@ insert into stores (id, tenant_id, name, bank_bin, bank_account_number, bank_acc
 values (pg_temp.id(4), pg_temp.id(3), 'Bếp & Ly', '000000', '0000000000', 'TAI KHOAN GIA')
 on conflict do nothing;
 
-insert into staff (id, tenant_id, name, role, pin_hash) values                 -- "!" không khớp PIN nào, T-006 đặt PIN mẫu
-  (pg_temp.id(1), pg_temp.id(3), 'Chủ', 'owner', '!'),
-  (pg_temp.id(2), pg_temp.id(3), 'Lan', 'staff', '!')
-on conflict do nothing;
+insert into staff (id, tenant_id, name, role, pin_hash) values                 -- PIN mẫu ở README.md
+  (pg_temp.id(1), pg_temp.id(3), 'Chủ', 'owner', 'AQAAAAIAAYagAAAAEBLbNACBxt6afv6u5DINcErln05oog53Igyle+jXZczoLfHJg5s/Jl+aVmJ7eHnmWQ=='),
+  (pg_temp.id(2), pg_temp.id(3), 'Lan', 'staff', 'AQAAAAIAAYagAAAAEB1rn10ucVJLAgbytELdGwsju9IEKD1TQuj0VWqi+TQyP8LyrTgqtCb9GDR9GPQVFg==')
+on conflict (id) do update set pin_hash = excluded.pin_hash where staff.pin_hash = '!'; -- database dev nạp trước T-006
 
 insert into devices (id, tenant_id, store_id, name, kind, call_letter, token_hash, registered_at)
 select pg_temp.id(n), pg_temp.id(3), pg_temp.id(4), name, kind, call_letter, sha256(convert_to(token, 'UTF8')), now()
@@ -24,6 +24,10 @@ from (values
   (7, 'Pha chế', 'kds', null, 'dev-kds'),
   (8, 'Gọi số', 'display', null, 'dev-display')
 ) d (n, name, kind, call_letter, token)
+on conflict do nothing;
+-- Chưa ghép, để thử ghép máy
+insert into devices (id, tenant_id, store_id, name, kind)
+values (pg_temp.id(10), pg_temp.id(3), pg_temp.id(4), 'Pha chế 2', 'kds')
 on conflict do nothing;
 
 insert into shifts (id, tenant_id, store_id, opening_cash, opened_by, opened_device_id)

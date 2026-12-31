@@ -10,6 +10,9 @@ public class Staff : ITenantOwned
     public required string Name { get; init; }
     public required string Role { get; init; }
     public bool IsActive { get; init; }
+    public required string PinHash { get; init; }
+    public short FailedPinAttempts { get; set; }
+    public DateTimeOffset? PinLockedUntil { get; set; }
 }
 
 public static class StaffDirectory

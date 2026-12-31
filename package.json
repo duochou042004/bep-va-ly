@@ -11,6 +11,7 @@
     "dev:api": "export ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://127.0.0.1:$API_PORT && pnpm db:prepare && dotnet watch run --project src/BepVaLy.Api --no-launch-profile --non-interactive",
     "dev:web": "pnpm --filter web dev",
     "db:prepare": "dotnet build src/BepVaLy.Api && dotnet run --project src/BepVaLy.Api --no-launch-profile --no-build -- migrate && dotnet run --project src/BepVaLy.Api --no-launch-profile --no-build -- seed",
+    "pair": "node scripts/with-db.mjs dotnet run --project src/BepVaLy.Api --no-launch-profile --no-build -- pair",
     "check": "node scripts/with-db.mjs pnpm run --sequential \"/^check:/\"",
     "check:docs": "node scripts/check-docs.mjs",
     "check:lint": "biome ci --error-on-warnings",

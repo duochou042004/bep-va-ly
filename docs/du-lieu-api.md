@@ -41,7 +41,7 @@ Không xóa món, size hay tùy chọn, chỉ ẩn, vì đơn cũ còn trỏ t�
 - **Phân trang** bằng con trỏ: `?cursor=&limit=` (mặc định 50, tối đa 200), trả `{ "items": [], "nextCursor": null }`.
 - **Lỗi** theo `ProblemDetails`, luôn có `code`. Dữ liệu kèm theo nằm cùng cấp với `code`.
 - Id thuộc tenant hoặc quán khác luôn cho `404 NOT_FOUND`, dù nằm trên đường dẫn, trong thân yêu cầu hay là `id` client tự tạo (CH-1).
-- **Phiên:** cookie `HttpOnly`, `Secure` (trừ môi trường `Development`, QD-42), `SameSite=Strict`. Cookie thiết bị và cookie người dùng tách riêng.
+- **Phiên:** cookie `HttpOnly`, `Secure` (trừ môi trường `Development`, QD-42), `SameSite=Strict`. Cookie thiết bị `bvl_device` (365 ngày) và cookie người bán `bvl_staff` (12 giờ) tách riêng (QD-48).
 
 | Quyền | Nghĩa |
 |---|---|
@@ -54,12 +54,12 @@ Không xóa món, size hay tùy chọn, chỉ ẩn, vì đơn cũ còn trỏ t�
 
 | Endpoint | Quyền | Việc |
 |---|---|---|
-| `POST /api/devices/pair` | Công khai | Đổi mã ghép lấy cookie thiết bị |
+| `POST /api/devices/pair` | Công khai | `{code}`. Đổi mã ghép lấy cookie thiết bị, trả `{name, kind}`. Tối đa 20 lần mỗi phút, tính chung mọi máy |
 | `GET /api/devices` | Chủ | Danh sách thiết bị |
 | `POST /api/devices` | Chủ | Tạo thiết bị, trả mã ghép 8 ký tự, hết hạn sau 10 phút |
 | `PUT /api/devices/{id}` | Chủ | `{name, printerAddress}` |
 | `POST /api/devices/{id}/revoke` | Chủ | Thu hồi. Máy còn đơn chưa đồng bộ thì phải đồng bộ trước |
-| `POST /api/session/pin` | Thiết bị | `{staffId, pin}`. Chỉ máy POS |
+| `POST /api/session/pin` | Thiết bị | `{staffId, pin}`, trả `204`. Chỉ máy POS. PIN sai định dạng thì `VALIDATION_FAILED`, không tính là một lần sai |
 | `POST /api/session/logout` | Thiết bị | Thoát người đang đăng nhập, thiết bị vẫn đăng ký |
 | `POST /api/admin/session` | Công khai | `{email, password, totpCode}` trong một lần gửi. Sai phần nào cũng trả cùng một lỗi |
 | `POST /api/admin/session/logout` | Chủ | Thoát trang quản trị |
@@ -103,7 +103,7 @@ Không xóa món, size hay tùy chọn, chỉ ẩn, vì đơn cũ còn trỏ t�
 
 **Kiểm tra sống:** `GET /api/health`, công khai, trả `{databaseTime}` đọc từ PostgreSQL. Không đọc được thì `500`.
 
-**Thiết bị và tài khoản chủ đầu tiên** tạo bằng lệnh trên server, vì lúc đó chưa ai đăng nhập được. Chủ mất điện thoại nhận mã xác thực thì cũng đặt lại bằng lệnh đó.
+**Thiết bị và tài khoản chủ đầu tiên** tạo bằng lệnh trên server, vì lúc đó chưa ai đăng nhập được (T-007). Máy đã có tên thì lấy mã ghép bằng lệnh `-- pair <tên máy>`, ở máy dev là `pnpm pair`. Chủ mất điện thoại nhận mã xác thực thì cũng đặt lại bằng lệnh đó.
 
 ### Menu
 
@@ -243,7 +243,7 @@ Có hai cách nhận, thứ tự xử lý ở [kien-truc.md](kien-truc.md), mụ
 | 409 | `SHIFT_CLOSED` | Ca đã đóng | `shift` |
 | 409 | `SHIFT_CHANGED` | Có khoản tiền mới từ lúc hiện số phải có | `shift` với số mới |
 | 409 | `UNSYNCED_ORDERS` | Máy đang đóng ca còn đơn chưa đồng bộ | `pendingOrders` |
-| 429 | `LOGIN_LOCKED` | Sai 5 lần | `lockedUntil` |
+| 429 | `LOGIN_LOCKED` | Sai 5 lần, khóa 5 phút theo người, trên mọi máy. Đang khóa thì PIN đúng cũng bị từ chối | `lockedUntil` |
 | 429 | `RATE_LIMITED` | Gọi quá nhiều | |
 
 **`items` trong mã lỗi** chỉ gồm các dòng có vấn đề, với tên và giá đúng theo menu. `index` là vị trí trong `items` của yêu cầu, tính từ 0. Trống khi từng giá đều đúng mà chỉ `total` sai.
@@ -330,7 +330,7 @@ Nạp bằng một lệnh, chạy lại không nhân đôi, từ chối chạy �
 
 **Bộ nền** (T-001):
 - 1 tenant, 1 quán, 2 người: Chủ và Lan (nhân viên).
-- 4 thiết bị: POS chữ `A`, POS chữ `B` (để thử hai máy), KDS, màn hình gọi số.
+- 5 thiết bị: POS chữ `A`, POS chữ `B` (để thử hai máy), KDS, màn hình gọi số, và một KDS chưa ghép.
 - Tài khoản nhận tiền là số giả.
 - 1 ca đang mở, để T-002 đến T-005 bán được trước khi có màn hình mở ca (T-008).
 

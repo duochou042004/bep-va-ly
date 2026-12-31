@@ -433,6 +433,15 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  min-height: 2.75rem;
+  gap: 1rem;
   padding: 0.25rem 1.5rem;
+
+  /* Nền tối nên chữ của nút phải sáng, cả lúc bị khóa */
+  & button {
+    border-color: var(--rule);
+    background: transparent;
+  }
+  & button:disabled {
+    color: var(--desk);
+  }
 }

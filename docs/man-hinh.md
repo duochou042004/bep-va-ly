@@ -36,6 +36,10 @@ Bố cục (ngang)
 
 Bản phác chưa vẽ: nộp/rút két, đăng nhập PIN, in phiếu.
 
+**Đăng nhập** (T-006): chạm tên, gõ PIN, đủ sáu số là vào, không có nút xác nhận. "Đổi người" ở thanh dưới, giỏ đang bán giữ nguyên cho người kế tiếp. Ô PIN không phải ô mật khẩu, để Chrome không hỏi lưu PIN vào máy dùng chung.
+
+**Ghép máy:** `/pos`, `/kds` và `/display` cùng hiện ô nhập mã khi máy chưa đăng ký hoặc mở sai màn hình. Ghép xong tự về đúng màn hình của máy.
+
 ## KDS
 
 Tablet ngang, mỗi đơn một hàng, đơn cũ nhất ở trên

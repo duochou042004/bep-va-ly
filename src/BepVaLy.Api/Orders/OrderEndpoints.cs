@@ -45,8 +45,6 @@ public static class OrderEndpoints
     private static async Task<IResult> CreateAsync(
         OrderRequest request, AppDbContext db, CurrentDevice current, TimeProvider clock, IHubContext<StoreHub> hub, CancellationToken ct)
     {
-        if (request.StaffId != current.StaffId)
-            return ApiError.Problem(StatusCodes.Status403Forbidden, "FORBIDDEN");
         // Trình đọc JSON không kiểm phần tử null trong danh sách. Mã toàn số 0 thì EF Core tự thay bằng mã khác
         if (request.Id == Guid.Empty)
             return ApiError.Invalid("id", "Thiếu mã");
@@ -78,6 +76,9 @@ public static class OrderEndpoints
         OrderRequest request, byte[] hash, AppDbContext db, CurrentDevice current, TimeProvider clock, IHubContext<StoreHub> hub,
         CancellationToken ct)
     {
+        // Sau khi tìm đơn theo id: gửi lại đơn đã lưu vẫn được dù đã đổi người đăng nhập
+        if (request.StaffId != current.StaffId)
+            return ApiError.Problem(StatusCodes.Status403Forbidden, "FORBIDDEN");
         // T-015 làm VietQR, T-010 làm giảm giá
         if (request.Payment.Method != "cash")
             return ApiError.Invalid("payment.method", "Chưa hỗ trợ");
