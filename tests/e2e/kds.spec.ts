@@ -1,4 +1,5 @@
-import { type APIRequestContext, type Browser, expect, type Page, test } from "@playwright/test";
+import { type APIRequestContext, type Browser, type BrowserContext, expect, type Page, test } from "@playwright/test";
+import { useCounter, useDevice } from "./devices.ts";
 
 // Phần test dùng. Không lấy kiểu từ apps/web/src/api, vì thư mục đó chưa có lúc CI kiểm tra kiểu
 type ActiveOrders = { orders: { id: string; status: string; confirmedAt: string | null }[] };
@@ -97,24 +98,26 @@ async function sell(names: string[], { confirm = true, note = "" } = {}) {
   return order;
 }
 
-const newPage = async (browser: Browser, device: string) => {
-  const page = await (await browser.newContext()).newPage();
-  await page.goto(`/api/dev/devices/${device}`);
-  return page;
+const newPage = async (browser: Browser, device: "dev-pos-b" | "dev-kds" | "dev-display") => {
+  const context = await browser.newContext();
+  await (device === "dev-pos-b" ? useCounter(context, device) : useDevice(context, device));
+  return context.newPage();
 };
 
-test.beforeAll(async ({ playwright, baseURL }) => {
-  pos = await playwright.request.newContext({ baseURL });
-  await pos.get("/api/dev/devices/dev-pos-b");
+let counterB: BrowserContext;
+test.beforeAll(async ({ browser, baseURL }) => {
+  counterB = await browser.newContext({ baseURL });
+  await useCounter(counterB, "dev-pos-b");
+  pos = counterB.request;
 });
-test.afterAll(() => pos.dispose());
+test.afterAll(() => counterB.close());
 // Trang còn tự tải lại lúc test vừa xong
 test.afterEach(({ page }) => page.unrouteAll({ behavior: "ignoreErrors" }));
 
 // Lượt trước để lại đơn trong bvl_e2e. Làm xong hết để thẻ của test nằm trong màn hình
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/api/dev/devices/dev-kds");
+  await useDevice(page.context(), "dev-kds");
   const { orders }: ActiveOrders = await (await page.request.get("/api/orders/active")).json();
   for (const { id } of orders.filter((o) => o.status === "in_progress")) {
     await page.request.put(`/api/orders/${id}/confirmation`);
@@ -346,7 +349,7 @@ test("đang tải, trống, lỗi, máy lạ và máy không phải KDS", async 
   await expect(page.getByRole("status")).toHaveText(/đơn đang làm$/);
 
   const { callNumber } = await sell(["Cà phê đen"]);
-  await page.goto("/api/dev/devices/dev-pos-b");
+  await useCounter(page.context(), "dev-pos-b");
   await page.goto("/kds");
   await finish(page, callNumber).click();
   const notKds = page.getByRole("heading", { name: "Máy này không phải máy pha chế" });

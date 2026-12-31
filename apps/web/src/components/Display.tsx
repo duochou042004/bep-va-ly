@@ -4,6 +4,7 @@ import type { ActiveItem, ActiveOrder, ActiveOrders } from "../api";
 import { inProgress, justReady } from "../kds/cards";
 import { Drawing } from "./Drawing";
 import { Notice } from "./Notice";
+import { Pair } from "./Pair";
 import "./Display.css";
 
 // Quá lâu chưa tải lại được thì số có thể đã cũ (GS-2)
@@ -52,7 +53,7 @@ export function Display() {
   }, []);
 
   if (problem === "not-registered")
-    return <Notice title="Máy này chưa được đăng ký">Nhờ chủ quán đăng ký máy, rồi tải lại trang.</Notice>;
+    return <Pair title="Máy này chưa được đăng ký">Xin chủ quán mã ghép rồi nhập ở đây.</Pair>;
   if (!loaded && problem)
     return (
       <Notice title="Chưa tải được số" action="Thử lại" onAction={load}>

@@ -4,6 +4,7 @@ using BepVaLy.Api.Identity;
 using BepVaLy.Api.Orders;
 using BepVaLy.Api.Payments;
 using BepVaLy.Api.Shifts;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace BepVaLy.Api.Data;
@@ -18,7 +19,7 @@ public interface IStoreOwned : ITenantOwned
     Guid StoreId { get; }
 }
 
-public class AppDbContext(DbContextOptions<AppDbContext> options, CurrentDevice current) : DbContext(options)
+public class AppDbContext(DbContextOptions<AppDbContext> options, CurrentDevice current) : DbContext(options), IDataProtectionKeyContext
 {
     public DbSet<Device> Devices => Set<Device>();
     public DbSet<Staff> Staff => Set<Staff>();
@@ -28,6 +29,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, CurrentDevice 
     public DbSet<Shift> Shifts => Set<Shift>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     private Guid TenantId => current.TenantId;
     private Guid StoreId => current.StoreId;
@@ -48,6 +50,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, CurrentDevice 
         MapStoreOwned<OrderItem>(modelBuilder, "order_items");
         MapStoreOwned<OrderItemModifier>(modelBuilder, "order_item_modifiers");
         MapStoreOwned<Payment>(modelBuilder, "payments");
+
+        modelBuilder.Entity<DataProtectionKey>().ToTable("data_protection_keys", t => t.ExcludeFromMigrations());
 
         modelBuilder.Entity<ModifierGroup>().HasMany(g => g.Modifiers).WithOne().HasForeignKey(m => m.GroupId);
         modelBuilder.Entity<ProductModifierGroup>().HasKey(l => new { l.ProductId, l.GroupId });

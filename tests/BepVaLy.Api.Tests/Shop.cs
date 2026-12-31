@@ -1,9 +1,15 @@
+using Microsoft.AspNetCore.Mvc.Testing;
+
 namespace BepVaLy.Api.Tests;
 
 // Mỗi test một quán riêng của tenant mẫu, có ca đang mở, nên số gọi và ca không đụng nhau
 public sealed record Shop(Guid StoreId, Guid ShiftId, string Pos, string Kds, string Display)
 {
     private const string Tenant = "0198c000-0000-7000-8000-000000000003", Lan = "0198c000-0000-7000-8000-000000000002";
+
+    // Lan đang đăng nhập ở quầy
+    public HttpClient PosClient(ApiFixture api, WebApplicationFactory<Program>? host = null) =>
+        api.CreateStaffClient(Pos, StoreId, Guid.Parse(Lan), host: host);
 
     public static async Task<Shop> OpenAsync(ApiFixture api)
     {

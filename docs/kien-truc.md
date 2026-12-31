@@ -102,7 +102,7 @@ sequenceDiagram
 
 - **Trước khi trả lỗi ở bước 2 đến 5, tìm lại đơn theo `id`.** Yêu cầu y hệt có thể vừa lưu xong, rồi ca đóng hay giá đổi. Báo lỗi lúc đó thì POS đưa lại giỏ và thu tiền lần hai.
 - Đơn mới có `ticketPrinted` vào thẳng "Hoàn tất". Đơn mới khác là "Đang làm".
-- Đơn có `soldOffline: false` đòi `staffId` trùng người đang đăng nhập. Đơn `soldOffline: true` chỉ cần cookie thiết bị và `staffId` thuộc tenant, vì lúc gửi lại có thể đã đổi người hoặc hết phiên.
+- Đơn **mới** có `soldOffline: false` đòi `staffId` trùng người đang đăng nhập. Kiểm sau bước 1, để người khác đăng nhập vẫn gửi lại được đơn đã lưu. Đơn `soldOffline: true` chỉ cần cookie thiết bị và `staffId` thuộc tenant, vì lúc gửi lại có thể đã đổi người hoặc hết phiên.
 - **Thứ tự khóa:** đơn trước, ca sau. Bước 5 không ngược thứ tự này, vì đơn vừa thêm chưa ai khác thấy.
 - **Hoàn tiền** cùng kiểu: khóa dòng đơn, đã hoàn thì trả khoản hoàn đang có, chưa thì tăng `version` của ca **đang mở**, thêm khoản hoàn, đổi trạng thái đơn, ghi nhật ký.
 
@@ -127,7 +127,7 @@ Mỗi đơn trong `outbox` ở một trong năm bước:
 | `confirming` | Server đã có đơn, chờ gửi xác nhận cho KDS | Gửi được → xong. Mất phản hồi, 5xx, 401, 429 → gửi lại. Lỗi rõ ràng khác → xong, vì đơn đã nằm trên server |
 | `failed` | Server báo lỗi, hiện trên POS cho người xem | Bấm gửi lại → `queued` |
 
-- **Trước T-011** chưa có phiếu offline, nên: mất phản hồi thì đơn ở lại `sending`, màn hình khóa bán và cho **Gửi lại**, mở lại trang thì tự gửi lại đúng đơn đó với `soldOffline: false`. Biết đang mất mạng thì khóa luôn nút thu tiền. Chạm món trong lúc đơn trước đang gửi thì chờ có kết quả mới vào giỏ mới, đơn đó hỏng thì bỏ những lần chạm này.
+- **Trước T-011** chưa có phiếu offline, nên: mất phản hồi thì đơn ở lại `sending`, màn hình khóa bán và cho **Gửi lại**, mở lại trang thì tự gửi lại đúng đơn đó với `soldOffline: false`. Gửi lại mà gặp 401 thì vẫn là chưa rõ: POS đòi đăng nhập hoặc ghép máy, xong thì tự gửi lại. Biết đang mất mạng thì khóa luôn nút thu tiền. Chạm món trong lúc đơn trước đang gửi thì chờ có kết quả mới vào giỏ mới, đơn đó hỏng thì bỏ những lần chạm này.
 - **Tải lại trang** (OF-1b): đơn đang `sending` gửi lại ngay với `soldOffline: true`, vì tiền đã thu nên server không được từ chối. Quá 3 giây không có phản hồi thì cũng sang `printing`. Đơn đang `printing` thì hỏi nhân viên phiếu đã ra chưa, vì máy không tự biết được.
 - **Sau khi tải lại, POS luôn hỏi "Quầy pha đã làm A07 chưa?" trước khi in phiếu dải đen**, dù đơn mới thu bao lâu, vì phiếu có thể ra sau mốc 10 giây và quầy pha đã bấm "Không có phiếu" (QD-37). Đã làm → `queued` với `ticketPrinted: true`, không in. Chưa làm thì nhân viên báo quầy pha chờ phiếu, rồi mới in.
 - **Gửi lại** lần lượt theo giờ bán, từ trang POS, khi có mạng lại và mỗi 15 giây. Đơn lỗi không chặn đơn sau.

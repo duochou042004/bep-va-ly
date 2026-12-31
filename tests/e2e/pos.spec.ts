@@ -1,4 +1,5 @@
 import { expect, type Page, type Request, type Route, test } from "@playwright/test";
+import { useCounter, useDevice } from "./devices.ts";
 
 const ORDERS = "**/api/orders";
 const LONG_NAME = "Trà sữa ô long nướng kem trứng muối, trân châu đường đen nhỏ";
@@ -40,7 +41,7 @@ const outbox = (page: Page) =>
   );
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/api/dev/devices/dev-pos-a");
+  await useCounter(page.context(), "dev-pos-a");
   await openPos(page);
 });
 
@@ -301,7 +302,7 @@ test("số gọi bị trùng thì tự lấy số mới, vẫn một đơn (BH-7
     await route.fulfill({ response, json: { ...(await response.json()), lastCallNumber: 0 } });
   });
   const sent = watchOrders(other);
-  await other.goto("/api/dev/devices/dev-pos-a");
+  await useCounter(other.context(), "dev-pos-a");
   await openPos(other);
   await tap(other, /^Cà phê sữa đá/);
   await expect(slip(other).locator("h2")).toHaveText("Đơn A01");
@@ -338,7 +339,7 @@ test("mất mạng thì khóa thu tiền có lời giải thích, có mạng l�
 });
 
 test("máy lạ và máy pha chế không vào bán hàng được", async ({ page }) => {
-  await page.goto("/api/dev/devices/dev-kds");
+  await useDevice(page.context(), "dev-kds");
   await page.goto("/pos");
   await expect(page.getByRole("heading", { name: "Máy này không phải máy bán hàng" })).toBeVisible();
   await page.context().clearCookies();

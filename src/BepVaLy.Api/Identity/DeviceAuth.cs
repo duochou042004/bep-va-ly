@@ -8,8 +8,6 @@ namespace BepVaLy.Api.Identity;
 public static class DeviceAuth
 {
     private const string CookieName = "bvl_device";
-    private static readonly Guid SampleTenantId = Guid.Parse("0198c000-0000-7000-8000-000000000003");
-    private static readonly Guid SampleStaffId = Guid.Parse("0198c000-0000-7000-8000-000000000002");
 
     // Quyền "Thiết bị" trong docs/du-lieu-api.md
     public static TBuilder RequireDevice<TBuilder>(this TBuilder builder) where TBuilder : IEndpointConventionBuilder =>
@@ -45,47 +43,34 @@ public static class DeviceAuth
 
     private static IResult NotRegistered() => ApiError.Problem(StatusCodes.Status401Unauthorized, "DEVICE_NOT_REGISTERED");
 
-    // Trước T-006 người đang đăng nhập luôn là Lan của dữ liệu mẫu (QD-42)
-    public static Guid? CurrentStaffId(CurrentDevice current, IHostEnvironment environment) =>
-        environment.IsDevelopment() && current.TenantId == SampleTenantId ? SampleStaffId : null;
-
     // Quyền "Nhân viên"
     public static TBuilder RequireStaff<TBuilder>(this TBuilder builder) where TBuilder : IEndpointConventionBuilder =>
         builder.RequireDevice().AddEndpointFilter(async (context, next) =>
         {
-            var services = context.HttpContext.RequestServices;
-            var current = services.GetRequiredService<CurrentDevice>();
+            var current = context.HttpContext.RequestServices.GetRequiredService<CurrentDevice>();
             if (current.Device!.Kind != "pos")
                 return ApiError.Problem(StatusCodes.Status403Forbidden, "FORBIDDEN");
-            if (CurrentStaffId(current, services.GetRequiredService<IHostEnvironment>()) is not { } staffId)
+            if (await StaffSession.CurrentAsync(context.HttpContext) is not { } staff)
                 return ApiError.Problem(StatusCodes.Status401Unauthorized, "SESSION_REQUIRED");
 
-            current.StaffId = staffId;
+            current.StaffId = staff.Id;
             return await next(context);
         });
 
-    // Đường tạm để nhận thiết bị mẫu trước khi có ghép máy (QD-42). T-006 bỏ
-    public static void MapDevDevices(this WebApplication app)
+    // shortcut: sau 365 ngày máy phải ghép lại, T-007 gia hạn nếu quán thấy phiền
+    public static void SetCookie(HttpResponse response, IHostEnvironment environment, string token) =>
+        response.Cookies.Append(CookieName, token, Cookie(environment, TimeSpan.FromDays(365)));
+
+    // Development không có HTTPS, mà tablet và TV phải vào được qua mạng nội bộ
+    public static CookieOptions Cookie(IHostEnvironment environment, TimeSpan? maxAge) => new()
     {
-        if (!app.Environment.IsDevelopment())
-            return;
+        HttpOnly = true,
+        SameSite = SameSiteMode.Strict,
+        Secure = !environment.IsDevelopment(),
+        MaxAge = maxAge,
+    };
 
-        app.MapGet("/api/dev/devices/{token}", async (
-            string token, AppDbContext db, HttpResponse response, CancellationToken ct) =>
-        {
-            if (await FindAsync(db, token, ct) is null)
-                return ApiError.Problem(StatusCodes.Status404NotFound, "NOT_FOUND");
-
-            response.Cookies.Append(CookieName, token, new()
-            {
-                HttpOnly = true,
-                SameSite = SameSiteMode.Strict,
-                Secure = !app.Environment.IsDevelopment(),
-                MaxAge = TimeSpan.FromDays(365),
-            });
-            return Results.Redirect("/");
-        }).ExcludeFromDescription();
-    }
+    public static byte[] Hash(string token) => SHA256.HashData(Encoding.UTF8.GetBytes(token));
 
     private static Task<Device?> FindAsync(HttpContext http) => FindAsync(
         http.RequestServices.GetRequiredService<AppDbContext>(), http.Request.Cookies[CookieName], http.RequestAborted);
@@ -95,7 +80,7 @@ public static class DeviceAuth
     {
         if (string.IsNullOrEmpty(token))
             return null;
-        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(token));
+        var hash = Hash(token);
         return await db.Devices.IgnoreQueryFilters().AsNoTracking().Include(d => d.Store)
             .SingleOrDefaultAsync(d => d.TokenHash == hash && d.RevokedAt == null, ct);
     }

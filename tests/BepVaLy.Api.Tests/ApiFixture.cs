@@ -1,7 +1,10 @@
 using System.Diagnostics;
+using BepVaLy.Api.Identity;
 using BepVaLy.Api.Tests;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Xunit;
 
@@ -54,7 +57,7 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
     // Chạy lệnh như ngoài đời: một tiến trình riêng, trả mã thoát
     public static async Task<int> RunApiAsync(string command, string database, string environment = "Development")
     {
-        var start = new ProcessStartInfo("dotnet", [typeof(Program).Assembly.Location, command]);
+        var start = new ProcessStartInfo("dotnet", [typeof(Program).Assembly.Location, .. command.Split(' ', 2)]);
         start.Environment["ConnectionStrings__Default"] = database;
         start.Environment["ASPNETCORE_ENVIRONMENT"] = environment;
         using var process = Process.Start(start)!;
@@ -66,6 +69,17 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
     {
         var client = CreateClient();
         client.DefaultRequestHeaders.Add("Cookie", $"bvl_device={token}");
+        return client;
+    }
+
+    // Máy bán hàng đã có người đăng nhập, không phải gõ PIN trong từng test
+    public HttpClient CreateStaffClient(string token, Guid deviceId, Guid staffId, TimeSpan? lifetime = null,
+        WebApplicationFactory<Program>? host = null)
+    {
+        var session = StaffSession.Issue(
+            Services.GetRequiredService<IDataProtectionProvider>(), deviceId, staffId, lifetime ?? StaffSession.Lifetime);
+        var client = (host ?? this).CreateClient();
+        client.DefaultRequestHeaders.Add("Cookie", $"bvl_device={token}; {StaffSession.CookieName}={session}");
         return client;
     }
 }

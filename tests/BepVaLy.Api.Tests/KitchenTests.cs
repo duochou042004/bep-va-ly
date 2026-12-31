@@ -23,7 +23,7 @@ public class KitchenTests(ApiFixture api)
     private async Task<ActiveOrder> SellAsync(Shop shop, int items = 1, bool confirm = true, string callNumber = "A01")
     {
         var request = OrderTests.Request(shop, callNumber, [.. Enumerable.Range(1, items).Select(n => OrderTests.Coffee(n))]);
-        var created = await api.CreateDeviceClient(shop.Pos).PostAsJsonAsync("/api/orders", request, Ct);
+        var created = await shop.PosClient(api).PostAsJsonAsync("/api/orders", request, Ct);
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         if (confirm)
             await OkAsync(await PutAsync(shop.Pos, $"{request.Id}/confirmation"));
@@ -48,7 +48,7 @@ public class KitchenTests(ApiFixture api)
         var coffee = OrderTests.Coffee();
         var tea = new CartItem(Guid.Parse("0198c000-0000-7000-8000-000000000115"), "Trà đào", "M", 39000, 3, "Ít ngọt\n🧊", [topping, .. coffee.Modifiers]);
         var first = OrderTests.Request(shop, "A07", tea, coffee);
-        await api.CreateDeviceClient(shop.Pos).PostAsJsonAsync("/api/orders", first, Ct);
+        await shop.PosClient(api).PostAsJsonAsync("/api/orders", first, Ct);
         var second = await SellAsync(shop, callNumber: "A08");
         var gone = await SellAsync(shop, callNumber: "A09");
         await ApiFixture.ExecuteAsync(api.Database, $"""
@@ -311,7 +311,7 @@ public class KitchenTests(ApiFixture api)
         using var theirs = await ConnectAsync(neighbour.Kds);
 
         var request = OrderTests.Request(shop);
-        Task<HttpResponseMessage> Sell() => api.CreateDeviceClient(shop.Pos).PostAsJsonAsync("/api/orders", request, Ct);
+        Task<HttpResponseMessage> Sell() => shop.PosClient(api).PostAsJsonAsync("/api/orders", request, Ct);
         Assert.Equal(HttpStatusCode.Created, (await Sell()).StatusCode);
         await ours.AssertChangedAsync();
         await OkAsync(await Sell());

@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { typePin, useCounter, useDevice } from "./devices.ts";
 
 // Chữ nào dưới 4,5:1 so với nền đặc gần nhất, tính cả độ mờ của các thẻ bọc ngoài
 const lowContrast = (page: Page) =>
@@ -64,7 +65,7 @@ const tap = (page: Page, name: string | RegExp) => page.getByRole("button", { na
 
 test("/pos: chữ đủ tương phản, ô chạm đủ rộng và cách nhau ở mọi bước", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto("/api/dev/devices/dev-pos-a");
+  await useCounter(page.context(), "dev-pos-a");
   await page.goto("/pos");
   await tap(page, "Trà");
   await expect(page.getByRole("button", { name: /^Trà vải/ })).toBeDisabled();
@@ -87,6 +88,41 @@ test("/pos: chữ đủ tương phản, ô chạm đủ rộng và cách nhau �
   await expect(page.locator(".bar .offline")).toBeVisible();
   await expectReadable(page);
 });
+
+for (const viewport of [
+  { width: 1366, height: 768 },
+  { width: 1920, height: 1080 },
+])
+  test(`đăng nhập và ghép máy: đủ tương phản, ô chạm đủ rộng, không tràn ở ${viewport.width}×${viewport.height}`, async ({
+    page,
+  }) => {
+    const fits = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll("main, main section")].every(
+          (e) => e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth + 1,
+        ),
+      );
+    await page.setViewportSize(viewport);
+    await page.goto("/pos");
+    await expect(page.getByRole("heading", { name: "Máy này chưa được đăng ký" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Ghép máy này" })).toBeVisible();
+    expect(await crowded(page)).toEqual([]);
+    expect(await fits()).toBe(true);
+    expect((await lowContrast(page)).bad).toEqual([]);
+
+    await useDevice(page.context(), "dev-pos-a");
+    await page.route("**/api/session/pin", (route) =>
+      route.fulfill({ status: 401, json: { code: "LOGIN_FAILED", attemptsLeft: 3 } }),
+    );
+    await page.goto("/pos");
+    await expect(page.getByText("Chạm tên trước")).toBeVisible();
+    await expectReadable(page);
+    await typePin(page, "Lan", "000000");
+    await expect(page.getByRole("status")).toHaveText("Sai PIN, còn 3 lần thử.");
+    await expectReadable(page);
+    expect(await crowded(page)).toEqual([]);
+    expect(await fits()).toBe(true);
+  });
 
 // Đơn giả, để có đủ dạng thẻ cùng lúc mà không tranh đơn với kds.spec.ts
 const order = (callNumber: string, names: string[], more = {}) => {
@@ -113,7 +149,7 @@ const order = (callNumber: string, names: string[], more = {}) => {
 };
 const openKds = async (page: Page, orders: object[]) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/api/dev/devices/dev-kds");
+  await useDevice(page.context(), "dev-kds");
   await page.route("**/api/orders/active", (route) =>
     route.fulfill({ json: { serverTime: new Date().toISOString(), warnMinutes: 5, lateMinutes: 10, orders } }),
   );
@@ -149,7 +185,7 @@ for (const first of [1, 100])
 
 test("/display: chữ đủ tương phản, cả lúc mất kết nối", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
-  await page.goto("/api/dev/devices/dev-display");
+  await useDevice(page.context(), "dev-display");
   const orders = [
     order("A05", ["Latte"]),
     order("A07", ["Latte"]),

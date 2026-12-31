@@ -42,7 +42,7 @@ public class OrderTests(ApiFixture api)
     }
 
     private Task<HttpResponseMessage> PostAsync(Shop shop, object request) =>
-        api.CreateDeviceClient(shop.Pos).PostAsJsonAsync("/api/orders", request, Ct);
+        shop.PosClient(api).PostAsJsonAsync("/api/orders", request, Ct);
 
     private static async Task<OrderResponse> ReadAsync(HttpResponseMessage response, HttpStatusCode status)
     {
@@ -144,7 +144,7 @@ public class OrderTests(ApiFixture api)
         var json = JsonSerializer.SerializeToNode(request with { SoldAt = request.SoldAt.AddMinutes(5) }, JsonSerializerOptions.Web)!.AsObject();
         var reordered = new JsonObject(json.Reverse().Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())));
 
-        var response = await api.CreateDeviceClient(shop.Pos).PostAsync("/api/orders",
+        var response = await shop.PosClient(api).PostAsync("/api/orders",
             new StringContent(reordered.ToJsonString(new() { WriteIndented = true }), Encoding.UTF8, "application/json"), Ct);
 
         Assert.Equal(first with { Status = status, PaymentStatus = paymentStatus }, await ReadAsync(response, HttpStatusCode.OK));
@@ -402,8 +402,7 @@ public class OrderTests(ApiFixture api)
         var shop = await OpenShopAsync();
         await using var host = api.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
             services.AddSingleton<TimeProvider>(new FixedClock(DateTimeOffset.Parse(now, null).ToUniversalTime()))));
-        var client = host.CreateClient();
-        client.DefaultRequestHeaders.Add("Cookie", $"bvl_device={shop.Pos}");
+        var client = shop.PosClient(api, host);
         var request = Request(shop);
 
         var order = await ReadAsync(await client.PostAsJsonAsync("/api/orders", request, Ct), HttpStatusCode.Created);
@@ -478,6 +477,21 @@ public class OrderTests(ApiFixture api)
         Assert.Equal(0L, await SqlAsync($"select count(*) from orders where confirmed_at is not null and id in ('{TenantB.OrderId}', '{theirs.Id}')"));
     }
 
+    // Mất phản hồi rồi đổi người đăng nhập: đơn đã lưu thì vẫn nhận ra, không bắt thu tiền lại (BH-7b)
+    [Fact]
+    public async Task ResendAfterStaffChangeReturnsTheSavedOrder()
+    {
+        var shop = await OpenShopAsync();
+        var request = Request(shop);
+        await ReadAsync(await PostAsync(shop, request), HttpStatusCode.Created);
+
+        var owner = api.CreateStaffClient(shop.Pos, shop.StoreId, Id(1));
+        var order = await ReadAsync(await owner.PostAsJsonAsync("/api/orders", request, Ct), HttpStatusCode.OK);
+
+        Assert.Equal(request.Id, order.Id);
+        await AssertSavedAsync(shop, 1);
+    }
+
     [Fact]
     public async Task OnlyStaffOnPosCanSell()
     {
@@ -489,11 +503,8 @@ public class OrderTests(ApiFixture api)
             await api.CreateDeviceClient(shop.Kds).PostAsJsonAsync("/api/orders", request, Ct), HttpStatusCode.Forbidden, "FORBIDDEN");
         await AssertErrorAsync(
             await api.CreateClient().PostAsJsonAsync("/api/orders", request, Ct), HttpStatusCode.Unauthorized, "DEVICE_NOT_REGISTERED");
-        // Người mặc định của QD-42 chỉ có ở Development
-        await using var production = api.WithWebHostBuilder(builder => builder.UseEnvironment("Production"));
-        var client = production.CreateClient();
-        client.DefaultRequestHeaders.Add("Cookie", $"bvl_device={shop.Pos}");
-        await AssertErrorAsync(await client.PostAsJsonAsync("/api/orders", request, Ct), HttpStatusCode.Unauthorized, "SESSION_REQUIRED");
+        await AssertErrorAsync(
+            await api.CreateDeviceClient(shop.Pos).PostAsJsonAsync("/api/orders", request, Ct), HttpStatusCode.Unauthorized, "SESSION_REQUIRED");
         await AssertSavedAsync(shop, 0);
     }
 
@@ -547,7 +558,7 @@ public class OrderTests(ApiFixture api)
     {
         var shop = await OpenShopAsync();
 
-        var response = await api.CreateDeviceClient(shop.Pos).PostAsync(
+        var response = await shop.PosClient(api).PostAsync(
             "/api/orders", new StringContent(body, Encoding.UTF8, "application/json"), Ct);
 
         var problem = await AssertErrorAsync(response, HttpStatusCode.BadRequest, "VALIDATION_FAILED");
