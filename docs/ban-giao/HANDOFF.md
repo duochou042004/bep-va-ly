@@ -1,25 +1,26 @@
 # Bản bàn giao
 
 ## Mục tiêu hiện tại
-Dùng thử tại quán **sáng Chủ nhật 03/01/2027**, rồi đóng T-005.
+Làm T-006: đăng ký thiết bị, PIN, vai trò.
 
 ## Trạng thái tác vụ
-NM-1 đến NM-8, T-001 đến T-004 và T-023 xong. T-005 `đang làm`: phần máy và phần nhìn trang TV đã merge, còn buổi thử. NM-9 `chặn` cho tới khi chủ dự án đồng ý trả gói 5 USD/tháng. Danh sách ở [backlog](../backlog.md), chi tiết T-005 ở [tac-vu.md](../tac-vu.md).
+NM-1 đến NM-8, T-001 đến T-005 và T-023 xong. T-006 `chờ`, làm kế tiếp. T-024 (thử tại quán) `chờ`, làm sau T-008. NM-9 `chặn` cho tới khi chủ dự án đồng ý trả gói 5 USD/tháng. Danh sách ở [backlog](../backlog.md), chi tiết T-024 ở [tac-vu.md](../tac-vu.md).
 
 ## Nhánh và commit
 - Nhánh: `develop`
 - Việc dở: không có
-- Commit công việc: `afeff4d`
+- Commit công việc: `37c5800`
 
 ## Chưa commit, chưa push, chưa merge
 Không có. `main` mới chỉ có commit khởi tạo, chưa phát hành bản nào.
 
 ## Quyết định mới
-- QD-46: trang TV là hai kệ. Chủ dự án đã duyệt ảnh trang thật. Chủ dự án hẹn buổi thử sáng Chủ nhật 03/01/2027.
+- QD-46: trang TV là hai kệ, chủ dự án đã duyệt ảnh trang thật.
+- QD-47: dời buổi thử tại quán sang T-024. Phải thử trên máy thật của quán trước khi nhận tiền thật.
 
 ## Kết quả kiểm tra
-- T-005, phần máy và phần nhìn: agent `danh-gia` ĐẠT ở vòng 2, xem [bằng chứng](../bang-chung/T-005.md).
-- `pnpm check` mã thoát 0 tại máy ở `afeff4d`, sau đó chỉ đổi `docs/`.
+- T-005: agent `danh-gia` ĐẠT ở vòng 2, xem [bằng chứng](../bang-chung/T-005.md).
+- `pnpm check` mã thoát 0 tại máy ở `afeff4d`, sau đó chỉ đổi `docs/` và `CLAUDE.md`. CI của PR 35 xanh.
 
 ## Rủi ro và điều chưa kiểm chứng
 - **`0001_schema.sql` và `Schema.cs` đã chạy trên database dev, không sửa nữa.** Đổi bảng hay quyền thì thêm migration mới.
@@ -43,12 +44,13 @@ Không có. `main` mới chỉ có commit khởi tạo, chưa phát hành bản 
 - **Test lúc đạt lúc hỏng chỉ lộ khi chạy lặp cả bộ**, không lộ khi chạy riêng từng test. Sau khi thu tiền hoặc khi thẻ KDS đổi chỗ, màn hình bỏ qua lần chạm trong 0,5 giây, nên test phải chờ. Test đo vị trí thẻ thì dùng `onlyCounterB`. `kds.spec.ts` bán ở quầy B, `pos.spec.ts` ở quầy A, chạy lặp phải có `--workers=1`.
 - Hình món của phần nhìn mới nằm trong code, tìm theo tên món. Món mới hay đổi tên thì ra ly trơn, vẫn bán được.
 - Sau lúc chủ dự án duyệt ảnh, T-023 có vài đổi nhỏ, liệt kê ở bằng chứng T-023. Đã gửi ảnh, trừ dấu − và + bị khóa và hàng danh mục xuống dòng. Chủ dự án chưa nhận xét riêng các chỗ này.
+- **T-006 bỏ đường dẫn `/api/dev/devices/...`**, mà test đầu cuối, `README.md` và T-024 đang dựa vào. Phải đổi cả ba. Ở `Development`, tablet và TV vẫn phải vào được qua HTTP.
+- Trang TV: chưa thử TV thật. Năm số ba chữ số một hàng khá sát nhau, và số đầu hàng cách mép khoảng 15px.
 - Đơn "Đang làm" cũ trong database dev không tự mất. Trước buổi thử phải bấm "Xong đơn" hết trên `/kds`, rồi chờ hơn 10 phút.
 - Trình duyệt có sẵn trong TV có thể quá cũ cho trang `/display`. Chưa thử, nên cắm laptop vào TV.
 - `WEB_HOST=0.0.0.0` mở trang web cho cả mạng mà chưa có đăng nhập. Chỉ bật lúc thử, tắt ngay khi xong.
 - Mở `/kds` trên máy bán hàng vẫn thấy đơn, tới khi bấm "Xong đơn" mới báo không phải máy pha chế.
 
 ## Bước tiếp theo
-1. Sáng Chủ nhật 03/01/2027: giúp chủ dự án chạy buổi thử theo `README.md`, mục "Dùng thử tại quán", và [tac-vu.md](../tac-vu.md).
-2. Ghi kết quả vào [bằng chứng T-005](../bang-chung/T-005.md), đổi T-005 thành `xong`, xóa mục T-005 trong `tac-vu.md`.
-3. Theo kết quả buổi thử mà quyết việc kế tiếp. Theo backlog là T-006.
+1. Làm T-006 theo [đặc tả](../dac-ta.md) (TK-1, TK-2), QD-32, QD-42, và các rủi ro về T-006 ở trên.
+2. Sau đó theo thứ tự trong backlog. T-024 cần hẹn ngày với chủ dự án.

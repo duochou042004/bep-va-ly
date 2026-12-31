@@ -5,9 +5,10 @@ Talk to me in English. Write docs and UI in Vietnamese, and code names in Englis
 READ IN ORDER
 1. CLAUDE.md
 2. docs/ban-giao/HANDOFF.md
-3. In docs/tac-vu.md: the shared rules at the top and the T-005 section
-4. docs/man-hinh.md, all of it, and README.md, "Dùng thử tại quán"
-5. docs/bang-chung/T-005.md
+3. docs/tac-vu.md: the shared rules at the top
+4. docs/dac-ta.md: TK-1 and TK-2. docs/quyet-dinh.md: QD-32, QD-42, QD-47
+5. docs/quy-trinh.md
+6. The device, staff, PIN and session parts of docs/du-lieu-api.md and docs/kien-truc.md
 Open other documents only when you need them; CLAUDE.md lists what is where.
 
 CHECK BEFORE CHANGING ANYTHING
@@ -18,15 +19,16 @@ CHECK BEFORE CHANGING ANYTHING
 - If reality differs from the handoff, trust reality, tell me what differs, and stop if work could be lost.
 
 NEXT TASK
-The T-005 trial at the cafe, Sunday morning, 3 January 2027: help me set up the three screens and sell 10 sample orders with no real money. docs/tac-vu.md lists what to note.
-The new TV look (two shelves, QD-46) is merged and I approved it.
-Done when: the trial results are in docs/bang-chung/T-005.md, and T-005 is "xong". Then agree the next task with me. Don't start T-006 on your own.
+T-006: device registration, PIN login, two roles (TK-1, TK-2). Backlog order; I agreed to continue development now.
+- Replace what QD-42 marks as temporary: the /api/dev/devices/... links and the fixed seller "Lan". End-to-end tests, README.md and T-024 rely on those links, so update all three.
+- The device cookie must be Secure outside Development, with a test there. In Development, tablet and TV must still work over plain HTTP.
+- New screens follow the "Phần nhìn" section of docs/man-hinh.md. Send me pictures in chat.
+Done when: TK-1 and TK-2 are met with tests, the danh-gia agent says ĐẠT, evidence is in docs/bang-chung/T-006.md, and it is merged into develop.
 
 UNFINISHED / RISKS
-- NM-1 to NM-8, T-001 to T-004 and T-023 are done. No unfinished branch.
-- Before the trial: finish all old orders on /kds, then wait over 10 minutes so the TV starts empty.
+- NM-1 to NM-8, T-001 to T-005 and T-023 are done. No unfinished branch.
+- The cafe trial moved to T-024, after T-008 (QD-47). It must happen on the real devices before the cafe takes real money.
 - WEB_HOST=0.0.0.0 opens the site to the whole network with no login. Private Wi-Fi only, stop it right after.
-- A TV's built-in browser may be too old. Plug a laptop into the TV.
 - Screenshots never go into Git (QD-43). Send them to me in chat.
 - 0001_schema.sql and Schema.cs have already run. Never edit them; use a new migration.
 - Money rules: whole đồng, the server recalculates prices, paid orders are never deleted or edited.
@@ -35,7 +37,7 @@ UNFINISHED / RISKS
 - NM-9 (real Cloudflare test) is blocked until I agree to the 5 USD/month plan. Don't create anything there.
 - PRs need two green checks, "check" and "gitleaks", and an up-to-date branch. Review any PR that edits ci.yml or the check scripts with extra care.
 - The find-skills skill is blocked by a critical security audit. Don't bypass that unless I say so.
-- macOS, Windows Chrome, real touch screens and receipt paper are untested.
+- macOS, Windows Chrome, real touch screens, a real TV and receipt paper are untested.
 - Stop dev servers by the exact process you started, never by a pgrep -f match.
 
 DO NOT
@@ -45,6 +47,6 @@ DO NOT
 - Spend money or create cloud resources without asking me.
 
 ASK ME
-The trial results, and what docs/quy-trinh.md lists under "Khi nào phải dừng để hỏi". Decide everything else yourself.
+What docs/quy-trinh.md lists under "Khi nào phải dừng để hỏi". Decide everything else yourself.
 
 Give me a short report of your checks, then start.
