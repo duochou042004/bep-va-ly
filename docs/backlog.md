@@ -19,7 +19,7 @@ Làm theo thứ tự từ trên xuống, trừ khi cột "Cần trước" chưa 
 
 ## Giai đoạn 1 của brief
 
-T-001 đến T-005 là lát cắt mỏng, đem ra quán dùng thử rồi mới làm tiếp. Tiêu chí nghiệm thu của mỗi tác vụ là tiêu chí của các yêu cầu nó nhắc tới trong [đặc tả](dac-ta.md). Chi tiết T-005 ở [tac-vu.md](tac-vu.md).
+T-001 đến T-005 là lát cắt mỏng. Buổi thử tại quán dời sang T-024 (QD-47). Tiêu chí nghiệm thu của mỗi tác vụ là tiêu chí của các yêu cầu nó nhắc tới trong [đặc tả](dac-ta.md). Chi tiết T-024 ở [tac-vu.md](tac-vu.md).
 
 | Mã | Việc | Yêu cầu | Cần trước | Trạng thái |
 |---|---|---|---|---|
@@ -28,10 +28,11 @@ T-001 đến T-005 là lát cắt mỏng, đem ra quán dùng thử rồi mới 
 | T-003 | Màn hình POS: chọn món, thu tiền mặt | BH-1, BH-3, BH-5, BH-7, QD-29, QD-30 | T-002 | xong |
 | T-004 | KDS và realtime | KD-1, KD-3, QD-30 | T-002 | xong |
 | T-023 | Làm lại phần nhìn `/pos` và `/kds` → **chủ dự án chọn hướng, rồi duyệt** | QD-44, QD-45, QD-29 | T-003 | xong |
-| T-005 | Gọi số, tự hoàn tất → **thử tại quán** | GS-1, GS-2 | T-004, T-023 | đang làm |
+| T-005 | Gọi số, tự hoàn tất | GS-1, GS-2, QD-46 | T-004, T-023 | xong |
 | T-006 | Đăng ký thiết bị, PIN, vai trò | TK-1, TK-2, QD-32, QD-42 | T-002 | chờ |
 | T-007 | Đăng nhập quản trị hai lớp, trang thiết bị và nhân viên | TK-1, TK-2, TK-3 | T-006 | chờ |
 | T-008 | Mở và đóng ca, nộp/rút két | CA-1, CA-2, CA-4 | T-006 | chờ |
+| T-024 | **Thử tại quán** với chủ dự án, bắt buộc xong trước khi nhận tiền thật | GS-1, QD-47 | T-005, T-008 | chờ |
 | T-009 | Hủy, hoàn tiền, nhật ký | HT-1, HT-2, HT-3, TK-4, CA-2 | T-008 | chờ |
 | T-010 | Giảm giá tay | BH-4 | T-009 | chờ |
 | T-011 | Hàng đợi offline và đồng bộ | OF-1, OF-2, OF-3, OF-4, CA-3, BH-7, BH-8, QD-30 | T-008, S1 | chờ |

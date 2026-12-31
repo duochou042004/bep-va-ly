@@ -37,7 +37,7 @@ Số đo và kết luận của các thử nghiệm ở [nhật ký quyết đ�
 | Mất hoặc trùng đơn offline | S1 lệch dù chỉ 1 đơn | Dừng T-011, sửa thiết kế trước |
 | Chrome siết quyền `localhost` | S3 bị hỏi lại, in hỏng sau cập nhật | Cấp quyền bằng chính sách `LoopbackNetworkAllowedForUrls` trên máy bán hàng (đã thử ở S3) |
 | Phiếu mất dấu tiếng Việt | Bản in thử sai | In dạng ảnh |
-| Giao diện khó dùng lúc đông | Quá 6 chạm, nhân viên bấm nhầm | Thử tại quán ngay sau T-005 |
+| Giao diện khó dùng lúc đông | Quá 6 chạm, nhân viên bấm nhầm | Thử tại quán ở T-024, trước khi nhận tiền thật (QD-47) |
 | Làm lan man | Tác vụ không có mã yêu cầu | `check-docs.mjs` báo lỗi |
 | Agent đánh giá dễ dãi | Lỗi lọt sau khi ĐẠT | Thỉnh thoảng cài lỗi cố ý để thử agent |
 | Hết hạn mức gói Pro | Phiên bị dừng giữa chừng | Tác vụ nhỏ, tắt kết nối thừa, commit thường xuyên |
