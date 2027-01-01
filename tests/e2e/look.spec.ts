@@ -124,6 +124,70 @@ for (const viewport of [
     expect(await fits()).toBe(true);
   });
 
+test("/admin: 390×844 đủ tương phản, ô chạm đủ rộng, tên dài không tràn ở mọi bước", async ({ page }) => {
+  const long = "Trần Nguyễn Hoàng Phương Uyên Thảo Nhi 12";
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  const check = async () => {
+    await expectReadable(page);
+    expect(await crowded(page)).toEqual([]);
+    expect(await fits()).toBe(true);
+  };
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/api/admin/session", (route) => route.fulfill({ status: 401, json: { code: "LOGIN_FAILED" } }));
+  await page.goto("/admin");
+  await page.getByLabel("Email").fill("chu@example.test");
+  await page.getByLabel("Mật khẩu").fill("x");
+  await page.getByLabel("Mã xác thực").fill("000000");
+  await tap(page, "Đăng nhập");
+  await expect(page.getByRole("alert")).toBeVisible();
+  await check();
+
+  await page.route("**/api/devices", (route) =>
+    route.fulfill({
+      json: [
+        { id: "1", name: long, kind: "pos", callLetter: "A", registeredAt: "2027-01-05T03:10:00Z" },
+        {
+          id: "2",
+          name: "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+          kind: "display",
+          callLetter: null,
+          registeredAt: null,
+        },
+      ],
+    }),
+  );
+  await page.route("**/api/devices/*/pairing-code", (route) =>
+    route.fulfill({ json: { deviceId: "2", code: "WWWWMMMM" } }),
+  );
+  await page.route("**/api/staff", (route) =>
+    route.fulfill({
+      json: [
+        { id: "1", name: "Chủ", role: "owner", isActive: true },
+        { id: "2", name: long, role: "staff", isActive: true },
+        { id: "3", name: "Mai", role: "staff", isActive: false },
+      ],
+    }),
+  );
+  await page.reload();
+  await page
+    .getByRole("button", { name: /^Lấy mã ghép/ })
+    .last()
+    .click();
+  await expect(page.getByText("WWWW-MMMM")).toBeVisible();
+  await tap(page, /^Thu hồi…/);
+  await tap(page, "Thêm máy");
+  await check();
+  await tap(page, "Nhân viên");
+  await page.getByRole("button", { name: /^Sửa/ }).last().click();
+  await check();
+  await tap(page, "Thêm nhân viên");
+  await check();
+  await page.route("**/api/staff", (route) => route.abort());
+  await page.context().setOffline(true);
+  await expect(page.getByText("Mất mạng, chưa sửa được")).toBeVisible();
+  await check();
+});
+
 // Đơn giả, để có đủ dạng thẻ cùng lúc mà không tranh đơn với kds.spec.ts
 const order = (callNumber: string, names: string[], more = {}) => {
   const now = new Date().toISOString();

@@ -57,6 +57,7 @@ Không xóa món, size hay tùy chọn, chỉ ẩn, vì đơn cũ còn trỏ t�
 | `POST /api/devices/pair` | Công khai | `{code}`. Đổi mã ghép lấy cookie thiết bị, trả `{name, kind}`. Tối đa 20 lần mỗi phút, tính chung mọi máy |
 | `GET /api/devices` | Chủ | Danh sách thiết bị |
 | `POST /api/devices` | Chủ | Tạo thiết bị, trả mã ghép 8 ký tự, hết hạn sau 10 phút |
+| `POST /api/devices/{id}/pairing-code` | Chủ | Mã ghép mới cho máy đã có, khi mã cũ hết hạn hay đổi sang máy khác |
 | `PUT /api/devices/{id}` | Chủ | `{name, printerAddress}` |
 | `POST /api/devices/{id}/revoke` | Chủ | Thu hồi. Máy còn đơn chưa đồng bộ thì phải đồng bộ trước |
 | `POST /api/session/pin` | Thiết bị | `{staffId, pin}`, trả `204`. Chỉ máy POS. PIN sai định dạng thì `VALIDATION_FAILED`, không tính là một lần sai |

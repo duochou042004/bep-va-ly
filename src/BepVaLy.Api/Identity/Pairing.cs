@@ -15,16 +15,18 @@ public static class Pairing
     public const string RateLimit = "pair";
     public static readonly TimeSpan CodeLifetime = TimeSpan.FromMinutes(10);
     // Bỏ 0, 1, I, L, O vì dễ đọc nhầm khi gõ từ màn hình khác
-    private const string Letters = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+    public const string Letters = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 
     public static void MapPairing(this WebApplication app) =>
         app.MapPost("/api/devices/pair", PairAsync).RequireRateLimiting(RateLimit)
             .WithName("pairDevice").Produces<PairedDevice>();
 
     // Lệnh "-- pair <tên máy>". Trả null khi không có đúng một máy tên đó chưa bị thu hồi
-    public static async Task<string?> NewCodeAsync(AppDbContext db, string deviceName, DateTimeOffset now)
+    public static Task<string?> NewCodeAsync(AppDbContext db, string deviceName, DateTimeOffset now) =>
+        NewCodeAsync(db.Devices.IgnoreQueryFilters().Where(d => d.Name == deviceName && d.RevokedAt == null), now);
+
+    public static async Task<string?> NewCodeAsync(IQueryable<Device> devices, DateTimeOffset now)
     {
-        var devices = db.Devices.IgnoreQueryFilters().Where(d => d.Name == deviceName && d.RevokedAt == null);
         if (await devices.CountAsync() != 1)
             return null;
 
@@ -37,7 +39,8 @@ public static class Pairing
     }
 
     private static async Task<IResult> PairAsync(
-        PairRequest request, AppDbContext db, TimeProvider clock, HttpResponse response, IHostEnvironment environment, CancellationToken ct)
+        PairRequest request, AppDbContext db, TimeProvider clock, StoreConnections connections,
+        HttpResponse response, IHostEnvironment environment, CancellationToken ct)
     {
         var codeHash = Hash(request.Code.Trim().ToUpperInvariant());
         var token = RandomNumberGenerator.GetHexString(64);
@@ -56,8 +59,9 @@ public static class Pairing
             return ApiError.Problem(StatusCodes.Status400BadRequest, "PAIRING_CODE_INVALID");
 
         DeviceAuth.SetCookie(response, environment, token);
-        return Results.Ok(await db.Devices.IgnoreQueryFilters().Where(d => d.TokenHash == tokenHash)
-            .Select(d => new PairedDevice(d.Name, d.Kind)).SingleAsync(ct));
+        var device = await db.Devices.IgnoreQueryFilters().AsNoTracking().SingleAsync(d => d.TokenHash == tokenHash, ct);
+        connections.Disconnect(device.Id);
+        return Results.Ok(new PairedDevice(device.Name, device.Kind));
     }
 
     private static byte[] Hash(string code) => SHA256.HashData(Encoding.UTF8.GetBytes(code));
