@@ -20,7 +20,7 @@ Khách order tại quầy, người pha thấy đơn ngay, TV gọi số mời l
 </div>
 
 > [!NOTE]
-> Mới có **màn hình bán hàng thu tiền mặt**, **màn hình pha chế** và **màn hình gọi số**, chạy trên máy dev với dữ liệu mẫu. Phần dưới mô tả thứ sẽ làm trong giai đoạn 1. Về sau thêm kiosk và web đặt trước.
+> Mới có **màn hình bán hàng thu tiền mặt**, **màn hình pha chế**, **màn hình gọi số** và **trang quản trị** thiết bị, nhân viên, chạy trên máy dev với dữ liệu mẫu. Phần dưới mô tả thứ sẽ làm trong giai đoạn 1. Về sau thêm kiosk và web đặt trước.
 
 ## Một đơn đi như thế nào
 
@@ -82,6 +82,12 @@ Mở http://127.0.0.1:4321/pos, nhập mã, chọn người rồi gõ PIN: Lan l
 
 Xem đơn vừa bán ở màn hình pha chế: trong cửa sổ ẩn danh, mở http://127.0.0.1:4321/kds rồi nhập mã của `pnpm pair "Pha chế"`. Màn hình gọi số cũng vậy, với `/display` và `pnpm pair "Gọi số"`. Phải tách cửa sổ vì mỗi trình duyệt chỉ nhớ một máy. Ghép lại một máy thì trình duyệt cũ của máy đó mất đăng ký.
 
+Vào trang quản trị: lấy mật khẩu và khóa xác thực bằng lệnh dưới, thêm khóa vào ứng dụng xác thực trên điện thoại (Google Authenticator, 1Password…), rồi mở http://127.0.0.1:4321/admin. Chạy lại lệnh với cùng email là đổi cả hai.
+
+```bash
+pnpm owner chu@example.test
+```
+
 Sửa code là trang tự cập nhật. Dừng bằng Ctrl+C, dòng "Failed" lúc dừng là bình thường. PostgreSQL vẫn chạy nền, tắt bằng `docker compose stop`.
 
 **4. Dùng thử tại quán** (chỉ dữ liệu mẫu, **không nhận tiền thật**):
@@ -90,7 +96,7 @@ Sửa code là trang tự cập nhật. Dừng bằng Ctrl+C, dòng "Failed" lú
 WEB_HOST=0.0.0.0 pnpm dev
 ```
 
-Lệnh này mở trang web cho mọi máy cùng mạng, không mã hóa đường truyền, và mã máy mẫu cùng PIN mẫu thì ai đọc repo cũng biết. Nên dùng Wi-Fi riêng của quán, không dùng Wi-Fi cho khách, và thử xong thì tắt. API và database vẫn chỉ mở trên laptop. Xem IP của laptop bằng `ip -4 addr` (Linux) hoặc `ipconfig getifaddr en0` (macOS).
+Lệnh này mở trang web cho mọi máy cùng mạng, không mã hóa đường truyền, và mã máy mẫu cùng PIN mẫu thì ai đọc repo cũng biết. Nên dùng Wi-Fi riêng của quán, không dùng Wi-Fi cho khách, và thử xong thì tắt. Đừng đăng nhập `/admin` từ máy khác lúc này, vì mật khẩu đi qua Wi-Fi không mã hóa. API và database vẫn chỉ mở trên laptop. Xem IP của laptop bằng `ip -4 addr` (Linux) hoặc `ipconfig getifaddr en0` (macOS).
 
 Lấy mã ghép cho từng máy, mỗi mã dùng một lần trong 10 phút. Lần sau mở lại không phải ghép nữa.
 

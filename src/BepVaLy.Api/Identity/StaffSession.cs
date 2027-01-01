@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using System.Security.Cryptography;
 using BepVaLy.Api.Data;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
@@ -17,7 +16,7 @@ public static class StaffSession
     public static readonly TimeSpan Lifetime = TimeSpan.FromHours(12);
     private const int MaxAttempts = 5;
     private static readonly TimeSpan LockTime = TimeSpan.FromMinutes(5);
-    private static readonly PasswordHasher<Staff> Hasher = new();
+    public static readonly PasswordHasher<Staff> Hasher = new();
 
     public static void MapStaffSession(this WebApplication app)
     {
@@ -30,27 +29,20 @@ public static class StaffSession
     public static string HashPin(string pin) => Hasher.HashPassword(null!, pin);
 
     // Cookie chỉ mở được trên đúng thiết bị đã đăng nhập
-    public static string Issue(IDataProtectionProvider protection, Guid deviceId, Guid staffId, TimeSpan lifetime) =>
-        Protector(protection, deviceId).Protect(staffId.ToString(), lifetime);
+    public static string Issue(IDataProtectionProvider protection, Guid deviceId, Guid staffId, string pinHash, TimeSpan lifetime) =>
+        SessionCookie.Issue(Protector(protection, deviceId), staffId, pinHash, lifetime);
 
-    // Người đang đăng nhập, null khi chưa có, hết phiên hoặc đã nghỉ. Gọi sau RequireDevice
+    // Người đang đăng nhập, null khi chưa có, hết phiên, đã đổi PIN hoặc đã nghỉ. Gọi sau RequireDevice
     public static async Task<Staff?> CurrentAsync(HttpContext http)
     {
-        if (http.Request.Cookies[CookieName] is not { } cookie)
-            return null;
         var services = http.RequestServices;
         var device = services.GetRequiredService<CurrentDevice>().Device!;
-        Guid staffId;
-        try
-        {
-            staffId = Guid.Parse(Protector(services.GetRequiredService<IDataProtectionProvider>(), device.Id).Unprotect(cookie));
-        }
-        catch (CryptographicException)
-        {
+        var protector = Protector(services.GetRequiredService<IDataProtectionProvider>(), device.Id);
+        if (SessionCookie.Read(protector, http.Request.Cookies[CookieName]) is not var (staffId, stamp))
             return null;
-        }
-        return await services.GetRequiredService<AppDbContext>().Staff.AsNoTracking()
+        var staff = await services.GetRequiredService<AppDbContext>().Staff.AsNoTracking()
             .SingleOrDefaultAsync(s => s.Id == staffId && s.IsActive, http.RequestAborted);
+        return staff is not null && SessionCookie.Stamp(staff.PinHash) == stamp ? staff : null;
     }
 
     private static async Task<IResult> LoginAsync(
@@ -90,7 +82,7 @@ public static class StaffSession
             return ApiError.Problem(StatusCodes.Status401Unauthorized, "LOGIN_FAILED",
                 ("attemptsLeft", MaxAttempts - staff.FailedPinAttempts));
 
-        response.Cookies.Append(CookieName, Issue(protection, device.Id, staff.Id, Lifetime), DeviceAuth.Cookie(environment, Lifetime));
+        response.Cookies.Append(CookieName, Issue(protection, device.Id, staff.Id, staff.PinHash, Lifetime), DeviceAuth.Cookie(environment, Lifetime));
         return Results.NoContent();
     }
 

@@ -1,0 +1,140 @@
+/* Điện thoại của chủ, 390×844. Danh sách là các ngăn của một kệ, không phải lưới thẻ */
+main.admin {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem;
+}
+.admin {
+  & h1 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  & section > h2 {
+    margin: 1.25rem 0 0.5rem;
+  }
+  & nav,
+  & .actions,
+  & fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap);
+  }
+  & header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  & nav {
+    margin: 1rem 0;
+  }
+  & nav button,
+  & fieldset button,
+  & .actions button {
+    flex: 1;
+  }
+  & ul {
+    border-radius: var(--radius);
+    background: var(--paper);
+  }
+  & li {
+    padding: 1rem;
+
+    & + li {
+      border-top: 0.25rem solid var(--rule);
+    }
+    & :is(h2, h3) {
+      font-size: 1.25rem;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+    & > p {
+      margin: 0.15rem 0 0.75rem;
+      color: var(--ink-soft);
+    }
+  }
+  & form {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding: 1rem;
+    border-radius: var(--radius);
+    background: var(--counter);
+
+    & p {
+      margin-top: -0.5rem;
+      color: var(--ink-soft);
+    }
+    & .error {
+      margin: 0;
+      color: var(--alert);
+    }
+  }
+  & li form {
+    margin: 0;
+  }
+  & label,
+  & legend {
+    padding: 0;
+    font-weight: 600;
+  }
+  & legend {
+    margin-bottom: 0.25rem;
+  }
+  & fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  & input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--touch);
+    margin-top: 0.25rem;
+    padding: 0.4rem 0.75rem;
+    border: 0.125rem solid var(--ink-soft);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1.125rem;
+  }
+  & .digits {
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+  }
+  & .wide {
+    width: 100%;
+    margin-top: 1rem;
+  }
+  & .danger {
+    background: var(--alert);
+    color: var(--paper);
+  }
+  & .confirm .error {
+    margin: 0 0 0.75rem;
+  }
+  & .code {
+    margin-bottom: 0.75rem;
+    padding: 0.75rem;
+    border-radius: var(--radius);
+    background: var(--accent-tint);
+    overflow-wrap: anywhere;
+
+    & strong {
+      font-size: 2.25rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+  }
+  /* Nền nút ngược với nền ngăn chứa nó */
+  & li button:not(.primary, .danger, :disabled) {
+    background: var(--counter);
+  }
+  & form button:not(.primary, :disabled, [aria-pressed="true"]) {
+    background: var(--paper);
+  }
+}

@@ -54,18 +54,18 @@ body {
 }
 
 /* Cỡ chữ gốc lớn dần theo màn hình, mọi kích thước khác tính theo rem. 1366px là 16px */
-html:has(.pos, .kds, .notice) {
+html:has(.pos, .kds, .admin, .notice) {
   font-size: clamp(16px, 0.6vw + 7.8px, 22px);
 }
 /* TV: 1rem là 16px ở 1920×1080, co giãn theo cả hai chiều để số luôn nằm trọn màn hình */
 html:has(.display) {
   font-size: min(100vw / 120, 100vh / 67.5);
 }
-body:has(.pos, .kds, .display, .notice) {
+body:has(.pos, .kds, .display, .admin, .notice) {
   margin: 0;
 }
 
-:where(.pos, .kds, .display, .notice) {
+:where(.pos, .kds, .display, .admin, .notice) {
   & button {
     min-width: var(--touch);
     min-height: var(--touch);

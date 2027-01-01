@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import type { BrowserContext, Page } from "@playwright/test";
 
 // Người và PIN của dữ liệu mẫu (src/BepVaLy.Api/Data/seed.sql)
@@ -23,3 +24,13 @@ export async function typePin(page: Page, name: string, pin: string) {
   await page.getByRole("button", { name, exact: true }).click();
   for (const digit of pin) await page.getByRole("button", { name: digit, exact: true }).click();
 }
+
+// Đúng lệnh trong README.md, trên database bvl_e2e
+export const runCommand = (...args: string[]) =>
+  execFileSync("dotnet", ["run", "--project", "src/BepVaLy.Api", "--no-launch-profile", "--no-build", "--", ...args], {
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      ConnectionStrings__Default: process.env.ConnectionStrings__Default?.replace("Database=bvl;", "Database=bvl_e2e;"),
+    },
+  });

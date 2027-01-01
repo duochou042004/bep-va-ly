@@ -96,7 +96,7 @@ const MESSAGES: Record<string, string> = {
   VALIDATION_FAILED: "Món hoặc ghi chú có chỗ không hợp lệ. Xem lại rồi thu lại.",
   SHIFT_CLOSED: "Ca đã đóng. Mở ca mới rồi thu lại.",
   SESSION_REQUIRED: "Hết phiên đăng nhập. Đăng nhập rồi thu lại.",
-  FORBIDDEN: "Người đăng nhập đã đổi. Thu lại bằng tên người đang đăng nhập.",
+  FORBIDDEN: "Người đăng nhập đã đổi. Bấm Thu tiền lần nữa để lưu đơn bằng tên người đang đăng nhập.",
   DEVICE_NOT_REGISTERED: "Máy này không còn được đăng ký.",
 };
 

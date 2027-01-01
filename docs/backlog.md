@@ -30,7 +30,7 @@ T-001 đến T-005 là lát cắt mỏng. Buổi thử tại quán dời sang T-
 | T-023 | Làm lại phần nhìn `/pos` và `/kds` → **chủ dự án chọn hướng, rồi duyệt** | QD-44, QD-45, QD-29 | T-003 | xong |
 | T-005 | Gọi số, tự hoàn tất | GS-1, GS-2, QD-46 | T-004, T-023 | xong |
 | T-006 | Đăng ký thiết bị, PIN, vai trò | TK-1, TK-2, QD-32, QD-42 | T-002 | xong |
-| T-007 | Đăng nhập quản trị hai lớp, trang thiết bị và nhân viên | TK-1, TK-2, TK-3 | T-006 | chờ |
+| T-007 | Đăng nhập quản trị hai lớp, trang thiết bị và nhân viên | TK-1, TK-2, TK-3 | T-006 | xong |
 | T-008 | Mở và đóng ca, nộp/rút két | CA-1, CA-2, CA-4 | T-006 | chờ |
 | T-024 | **Thử tại quán** với chủ dự án, bắt buộc xong trước khi nhận tiền thật | GS-1, QD-47 | T-005, T-008 | chờ |
 | T-009 | Hủy, hoàn tiền, nhật ký | HT-1, HT-2, HT-3, TK-4, CA-2 | T-008 | chờ |
@@ -46,4 +46,4 @@ T-001 đến T-005 là lát cắt mỏng. Buổi thử tại quán dời sang T-
 | T-019 | Báo cáo doanh thu | BC-1 | T-009 | chờ |
 | T-020 | Món bán chạy, theo giờ, mốc 1 tỷ | BC-2, BC-3 | T-019 | chờ |
 | T-021 | Sao lưu và thử khôi phục | CH-2 | NM-9 | chờ |
-| T-022 | Dựng pipeline deploy và quay lui, xong trước khi quán bán thật | QD-36 | T-001, NM-9 | chờ |
+| T-022 | Dựng pipeline deploy và quay lui, mã hóa khóa của cookie (QD-49), xong trước khi quán bán thật | QD-36, QD-49 | T-001, NM-9 | chờ |

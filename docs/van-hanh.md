@@ -5,6 +5,9 @@
 | Nguy cơ | Cách chặn |
 |---|---|
 | Dò PIN | PIN chỉ chạy trên thiết bị đã đăng ký, khóa tạm, lưu dạng băm |
+| Dò mật khẩu quản trị | Mật khẩu ngẫu nhiên và mã xác thực dùng một lần, khóa tạm, giới hạn số lần gọi, mọi kiểu sai trả cùng một lỗi |
+| Cookie quản trị bị chép ra | "Thoát" chỉ xóa cookie trong trình duyệt, bản chép vẫn dùng được tới hết 12 giờ (QD-49). Nghi ngờ thì chạy lại lệnh `owner`: mọi phiên hết hiệu lực ngay |
+| Lộ bản sao database | **Chưa chặn:** khóa mã hóa cookie và khóa xác thực nằm cùng database, ai có bản sao là giả được phiên của chủ. Phải xong ở T-022 (QD-49) |
 | Giả thông báo tiền vào | Giai đoạn 1 chưa có webhook. Giai đoạn 2 kiểm tra xác thực và chống trùng theo mã giao dịch |
 | Sửa giá từ client | Server tính lại, đơn offline lệch giá bị đánh dấu |
 | Lộ dữ liệu giữa quán | Bộ lọc + khóa ngoại kép + test CH-1 |

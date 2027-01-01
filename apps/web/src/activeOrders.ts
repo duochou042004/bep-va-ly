@@ -70,6 +70,12 @@ function listen() {
       handlers.hubLost?.();
       setTimeout(connect, RETRY_MS);
     });
+  // Server chủ động ngắt khi máy bị thu hồi hay thay máy. Thư viện không tự nối lại trong trường hợp này
+  connection.onclose(() => {
+    handlers.hubLost?.();
+    void load();
+    setTimeout(connect, RETRY_MS);
+  });
   void connect();
 }
 

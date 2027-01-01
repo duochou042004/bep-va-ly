@@ -41,7 +41,7 @@ Không xóa món, size hay tùy chọn, chỉ ẩn, vì đơn cũ còn trỏ t�
 - **Phân trang** bằng con trỏ: `?cursor=&limit=` (mặc định 50, tối đa 200), trả `{ "items": [], "nextCursor": null }`.
 - **Lỗi** theo `ProblemDetails`, luôn có `code`. Dữ liệu kèm theo nằm cùng cấp với `code`.
 - Id thuộc tenant hoặc quán khác luôn cho `404 NOT_FOUND`, dù nằm trên đường dẫn, trong thân yêu cầu hay là `id` client tự tạo (CH-1).
-- **Phiên:** cookie `HttpOnly`, `Secure` (trừ môi trường `Development`, QD-42), `SameSite=Strict`. Cookie thiết bị `bvl_device` (365 ngày) và cookie người bán `bvl_staff` (12 giờ) tách riêng (QD-48).
+- **Phiên:** cookie `HttpOnly`, `Secure` (trừ môi trường `Development`, QD-42), `SameSite=Strict`. Ba cookie tách riêng: thiết bị `bvl_device` (365 ngày), người bán `bvl_staff` (12 giờ, QD-48), quản trị `bvl_admin` (12 giờ, QD-49).
 
 | Quyền | Nghĩa |
 |---|---|
@@ -55,17 +55,18 @@ Không xóa món, size hay tùy chọn, chỉ ẩn, vì đơn cũ còn trỏ t�
 | Endpoint | Quyền | Việc |
 |---|---|---|
 | `POST /api/devices/pair` | Công khai | `{code}`. Đổi mã ghép lấy cookie thiết bị, trả `{name, kind}`. Tối đa 20 lần mỗi phút, tính chung mọi máy |
-| `GET /api/devices` | Chủ | Danh sách thiết bị |
-| `POST /api/devices` | Chủ | Tạo thiết bị, trả mã ghép 8 ký tự, hết hạn sau 10 phút |
-| `PUT /api/devices/{id}` | Chủ | `{name, printerAddress}` |
-| `POST /api/devices/{id}/revoke` | Chủ | Thu hồi. Máy còn đơn chưa đồng bộ thì phải đồng bộ trước |
+| `GET /api/devices` | Chủ | Thiết bị chưa thu hồi: `{id, name, kind, callLetter, registeredAt}` |
+| `POST /api/devices` | Chủ | `{name, kind}`. Trả `{deviceId, code}`, mã ghép 8 ký tự, hết hạn sau 10 phút. Máy bán hàng tự nhận chữ cái đầu tiên còn trống |
+| `POST /api/devices/{id}/pairing-code` | Chủ | Mã ghép mới cho máy đã có, khi mã cũ hết hạn hay đổi sang máy khác. Trả như trên |
+| `PUT /api/devices/{id}` | Chủ | `{name, printerAddress}`. Làm ở T-017 |
+| `POST /api/devices/{id}/revoke` | Chủ | Thu hồi, ngắt luôn kết nối realtime của máy đó, trả `204`. Máy còn đơn chưa đồng bộ thì phải đồng bộ trước |
 | `POST /api/session/pin` | Thiết bị | `{staffId, pin}`, trả `204`. Chỉ máy POS. PIN sai định dạng thì `VALIDATION_FAILED`, không tính là một lần sai |
 | `POST /api/session/logout` | Thiết bị | Thoát người đang đăng nhập, thiết bị vẫn đăng ký |
-| `POST /api/admin/session` | Công khai | `{email, password, totpCode}` trong một lần gửi. Sai phần nào cũng trả cùng một lỗi |
+| `POST /api/admin/session` | Công khai | `{email, password, totpCode}` trong một lần gửi, trả `204`. Sai phần nào cũng trả cùng một `LOGIN_FAILED`, kể cả khi đang khóa 5 phút vì sai 5 lần. Mỗi mã xác thực dùng một lần. Tối đa 20 lần mỗi phút, tính chung mọi máy |
 | `POST /api/admin/session/logout` | Chủ | Thoát trang quản trị |
-| `GET /api/staff` | Chủ | Danh sách nhân viên |
-| `POST /api/staff` | Chủ | Thêm nhân viên |
-| `PUT /api/staff/{id}` | Chủ | Đổi tên, PIN, cho nghỉ |
+| `GET /api/staff` | Chủ | Mọi người, kể cả đã nghỉ: `{id, name, role, isActive}` |
+| `POST /api/staff` | Chủ | `{name, pin}`. Thêm nhân viên, không thêm được chủ |
+| `PUT /api/staff/{id}` | Chủ | `{name, pin, isActive}`, `pin` là `null` thì giữ PIN cũ. Đổi PIN hay cho nghỉ thì phiên bán hàng của người đó hết hiệu lực. Không cho chủ nghỉ được |
 | `GET /api/store` | Chủ | Cấu hình quán và mốc doanh thu năm |
 | `PUT /api/store` | Chủ | Sửa cấu hình trên |
 | `GET /api/pos/state` | Thiết bị | Chỉ máy POS, máy khác nhận `FORBIDDEN`. Mọi thứ POS cần giữ để chạy offline: thiết bị, quán, danh sách tên nhân viên, người đang đăng nhập, menu đang bán và tạm hết, ca đang mở, số gọi lớn nhất đã dùng hôm nay theo chữ cái của máy, giờ server |
@@ -103,7 +104,7 @@ Không xóa món, size hay tùy chọn, chỉ ẩn, vì đơn cũ còn trỏ t�
 
 **Kiểm tra sống:** `GET /api/health`, công khai, trả `{databaseTime}` đọc từ PostgreSQL. Không đọc được thì `500`.
 
-**Thiết bị và tài khoản chủ đầu tiên** tạo bằng lệnh trên server, vì lúc đó chưa ai đăng nhập được (T-007). Máy đã có tên thì lấy mã ghép bằng lệnh `-- pair <tên máy>`, ở máy dev là `pnpm pair`. Chủ mất điện thoại nhận mã xác thực thì cũng đặt lại bằng lệnh đó.
+**Thiết bị và tài khoản chủ đầu tiên** tạo bằng lệnh `-- owner <email>` trên server, vì lúc đó chưa ai đăng nhập được. Lệnh in ra một lần: mật khẩu, khóa cho ứng dụng xác thực, PIN của chủ và mã ghép máy bán hàng. Máy đã có tên thì lấy mã ghép bằng lệnh `-- pair <tên máy>`, ở máy dev là `pnpm pair`. Chủ mất điện thoại hay quên mật khẩu thì chạy lại `-- owner` với đúng email cũ: cấp mật khẩu và khóa mới, trang quản trị đang mở ở đâu cũng bị thoát. Email khác thì lệnh từ chối.
 
 ### Menu
 
@@ -227,7 +228,7 @@ Có hai cách nhận, thứ tự xử lý ở [kien-truc.md](kien-truc.md), mụ
 | 400 | `VALIDATION_FAILED` | Thiếu hoặc sai trường. Gồm lý do trống, số đếm trống hoặc âm, lệch tiền mà không ghi chú, cách hoàn không hợp lệ | `errors` theo trường |
 | 400 | `PAIRING_CODE_INVALID` | Mã ghép sai, hết hạn hoặc đã dùng | |
 | 401 | `DEVICE_NOT_REGISTERED` | Thiết bị lạ hoặc đã thu hồi. Kiểm tra trước PIN | |
-| 401 | `SESSION_REQUIRED` | Chưa đăng nhập hoặc phiên hết hạn | |
+| 401 | `SESSION_REQUIRED` | Chưa đăng nhập, phiên hết hạn, hoặc PIN hay mật khẩu đã đổi | |
 | 401 | `LOGIN_FAILED` | Sai PIN, hoặc sai email, mật khẩu hay mã xác thực | `attemptsLeft` (chỉ PIN) |
 | 403 | `FORBIDDEN` | Đúng người nhưng không đủ quyền | |
 | 404 | `NOT_FOUND` | Không có, hoặc của tenant hay quán khác | |
@@ -243,7 +244,7 @@ Có hai cách nhận, thứ tự xử lý ở [kien-truc.md](kien-truc.md), mụ
 | 409 | `SHIFT_CLOSED` | Ca đã đóng | `shift` |
 | 409 | `SHIFT_CHANGED` | Có khoản tiền mới từ lúc hiện số phải có | `shift` với số mới |
 | 409 | `UNSYNCED_ORDERS` | Máy đang đóng ca còn đơn chưa đồng bộ | `pendingOrders` |
-| 429 | `LOGIN_LOCKED` | Sai 5 lần, khóa 5 phút theo người, trên mọi máy. Đang khóa thì PIN đúng cũng bị từ chối | `lockedUntil` |
+| 429 | `LOGIN_LOCKED` | Sai 5 lần, khóa 5 phút theo người, trên mọi máy. Chỉ có ở PIN. Đang khóa thì PIN đúng cũng bị từ chối | `lockedUntil` |
 | 429 | `RATE_LIMITED` | Gọi quá nhiều | |
 
 **`items` trong mã lỗi** chỉ gồm các dòng có vấn đề, với tên và giá đúng theo menu. `index` là vị trí trong `items` của yêu cầu, tính từ 0. Trống khi từng giá đều đúng mà chỉ `total` sai.
@@ -275,7 +276,7 @@ Một hub `/hubs/store`, vào bằng cookie thiết bị hoặc cookie quản tr
 | `shift` | Mở, đóng ca, có khoản tiền mới | POS: `GET /api/shifts/current` |
 | `store` | Đổi cấu hình, thiết bị, nhân viên | Mọi màn hình: tải lại cấu hình của mình |
 
-Chưa có cookie thiết bị thì `401 DEVICE_NOT_REGISTERED` ngay lúc nối. Lệnh không đổi gì thì không gửi sự kiện. Hiện mới có `topic` `orders`, và chưa nhận cookie quản trị.
+Chưa có cookie thiết bị thì `401 DEVICE_NOT_REGISTERED` ngay lúc nối. Máy bị thu hồi hay bị máy khác ghép thay thì server ngắt kết nối đang mở. Lệnh không đổi gì thì không gửi sự kiện. Hiện mới có `topic` `orders`, và chưa nhận cookie quản trị.
 
 Client gộp các sự kiện cùng `topic` tới trong lúc đang tải thành một lần tải thêm.
 
@@ -313,7 +314,7 @@ Mọi yêu cầu trong [đặc tả](dac-ta.md) dùng được các bảng ở t
 | IN-1 | `orders`, `order_items`, `order_item_modifiers`, `devices` | `GET /api/orders/{id}`, `PUT /api/devices/{id}` | POS gửi nội dung cho chương trình in sau khi đơn đã được lưu |
 | IN-2 | `stores`, `orders`, `payments` | `GET /api/orders/{id}` | Tên và địa chỉ quán từ `stores` |
 | IN-3 | `audit_logs` | `POST /api/drawer-openings` | `drawer_opened`, mã do POS cấp nên gửi lại không trùng |
-| TK-1 | `devices` | `POST /api/devices`, `POST /api/devices/pair`, `GET /api/devices`, `POST /api/devices/{id}/revoke` | `token_hash`. Không có cookie thiết bị thì từ chối trước khi xét PIN |
+| TK-1 | `devices` | `POST /api/devices`, `POST /api/devices/pair`, `GET /api/devices`, `POST /api/devices/{id}/pairing-code`, `POST /api/devices/{id}/revoke` | `token_hash`. Không có cookie thiết bị thì từ chối trước khi xét PIN |
 | TK-2 | `staff` | `POST /api/session/pin`, `POST /api/session/logout`, `GET /api/staff`, `POST /api/staff`, `PUT /api/staff/{id}` | `failed_pin_attempts`, `pin_locked_until`. Cột "Quyền" của endpoint |
 | TK-3 | `staff`, `data_protection_keys` | `POST /api/admin/session`, `POST /api/admin/session/logout` | `password_hash`, `totp_secret`, `totp_last_step` |
 | TK-4 | `audit_logs` | `GET /api/audit-logs` | Ghi trong cùng transaction với việc chính. `staff_id`, `occurred_at`, `device_name` |

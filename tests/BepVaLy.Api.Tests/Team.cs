@@ -1,6 +1,8 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using BepVaLy.Api.Identity;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace BepVaLy.Api.Tests;
@@ -29,6 +31,21 @@ public sealed record Team(Guid TenantId, Guid PosId, string PosName, string Pos,
             """);
         return team;
     }
+
+    // Chủ đã vào trang quản trị, không phải gõ mật khẩu và mã xác thực trong từng test
+    public async Task<HttpClient> AdminAsync(ApiFixture api)
+    {
+        var hash = (string?)await ApiFixture.ExecuteAsync(api.Database, $"""
+            update staff set email = '{Email}', password_hash = coalesce(password_hash, '{Guid.NewGuid()}') where id = '{Owner}'
+            returning password_hash
+            """);
+        var client = api.CreateClient();
+        client.DefaultRequestHeaders.Add("Cookie", $"{AdminSession.CookieName}=" + AdminSession.Issue(
+            api.Services.GetRequiredService<IDataProtectionProvider>(), Owner, hash!, AdminSession.Lifetime));
+        return client;
+    }
+
+    public string Email => $"{Owner}@example.test";
 
     public static Task<HttpResponseMessage> LoginAsync(HttpClient client, Guid staffId, string pin) =>
         client.PostAsJsonAsync("/api/session/pin", new { staffId, pin }, Ct);

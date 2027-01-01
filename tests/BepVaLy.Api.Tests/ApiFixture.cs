@@ -1,9 +1,11 @@
 using System.Diagnostics;
+using BepVaLy.Api.Data;
 using BepVaLy.Api.Identity;
 using BepVaLy.Api.Tests;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Xunit;
@@ -76,8 +78,11 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
     public HttpClient CreateStaffClient(string token, Guid deviceId, Guid staffId, TimeSpan? lifetime = null,
         WebApplicationFactory<Program>? host = null)
     {
+        using var scope = Services.CreateScope();
+        var pinHash = scope.ServiceProvider.GetRequiredService<AppDbContext>().Staff.IgnoreQueryFilters()
+            .Where(s => s.Id == staffId).Select(s => s.PinHash).Single();
         var session = StaffSession.Issue(
-            Services.GetRequiredService<IDataProtectionProvider>(), deviceId, staffId, lifetime ?? StaffSession.Lifetime);
+            Services.GetRequiredService<IDataProtectionProvider>(), deviceId, staffId, pinHash, lifetime ?? StaffSession.Lifetime);
         var client = (host ?? this).CreateClient();
         client.DefaultRequestHeaders.Add("Cookie", $"bvl_device={token}; {StaffSession.CookieName}={session}");
         return client;

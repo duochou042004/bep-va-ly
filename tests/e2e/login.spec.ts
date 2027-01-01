@@ -1,6 +1,5 @@
-import { execFileSync } from "node:child_process";
 import { expect, type Page, test } from "@playwright/test";
-import { LAN, OWNER, typePin, useCounter, useDevice } from "./devices.ts";
+import { LAN, OWNER, runCommand, typePin, useCounter, useDevice } from "./devices.ts";
 
 const PIN = "**/api/session/pin";
 const heading = (page: Page, name: string) => page.getByRole("heading", { name });
@@ -11,22 +10,9 @@ const pay = async (page: Page) => {
   await page.getByRole("button", { name: "Đủ tiền" }).click();
 };
 
-// Đúng lệnh trong README.md, trên database bvl_e2e. Máy này không test nào khác dùng
+// Máy này không test nào khác dùng
 const newCode = (device: string) => {
-  const output = execFileSync(
-    "dotnet",
-    ["run", "--project", "src/BepVaLy.Api", "--no-launch-profile", "--no-build", "--", "pair", device],
-    {
-      encoding: "utf8",
-      env: {
-        ...process.env,
-        ConnectionStrings__Default: process.env.ConnectionStrings__Default?.replace(
-          "Database=bvl;",
-          "Database=bvl_e2e;",
-        ),
-      },
-    },
-  );
+  const output = runCommand("pair", device);
   const code = /: ([A-Z0-9]{8}) /.exec(output)?.[1];
   if (!code) throw new Error(`Không thấy mã ghép: ${output}`);
   return code;
@@ -110,6 +96,19 @@ test("hết phiên lúc thu tiền: đăng nhập lại, giỏ còn nguyên, thu
   await expect(page.locator(".slip")).toContainText("Đã lưu");
 });
 
+test("người khác đăng nhập ở cửa sổ khác: báo đúng việc phải làm, bấm lại là lưu được", async ({ page }) => {
+  await useCounter(page.context(), "dev-pos-b");
+  await page.goto("/pos");
+  await product(page).click();
+  await page.context().request.post("/api/session/pin", { data: { staffId: OWNER.id, pin: OWNER.pin } });
+  await pay(page);
+
+  await expect(page.getByRole("alert")).toContainText("Bấm Thu tiền lần nữa để lưu đơn bằng tên người đang đăng nhập");
+  await seller(page, OWNER.name);
+  await pay(page);
+  await expect(page.locator(".slip")).toContainText("Đã lưu");
+});
+
 for (const next of [LAN, OWNER])
   test(`mất phản hồi rồi hết phiên: ${next.name} đăng nhập là tự gửi lại, vẫn một đơn, không đòi thu lại (BH-7b)`, async ({
     page,
@@ -122,6 +121,8 @@ for (const next of [LAN, OWNER])
     await page.route("**/api/orders", async (route) => {
       ids.push(route.request().postDataJSON().id);
       const response = await route.fetch();
+      // kds.spec.ts cũng bán ở quầy này nên có thể trùng số gọi. Máy tự đổi số rồi gửi lại
+      if (response.status() === 409) return route.fulfill({ response });
       expect(response.status()).toBe(201);
       await route.abort();
     });

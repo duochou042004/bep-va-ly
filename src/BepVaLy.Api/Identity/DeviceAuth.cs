@@ -41,6 +41,10 @@ public static class DeviceAuth
     // Hub chạy trong scope riêng, không thấy CurrentDevice của yêu cầu mở kết nối
     public static Device ConnectedDevice(HttpContext http) => (Device)http.Items[typeof(Device)]!;
 
+    // Máy có thể bị thu hồi hay thay máy ngay lúc đang nối vào hub
+    public static Task<bool> IsCurrentAsync(AppDbContext db, Device device, CancellationToken ct) => db.Devices.IgnoreQueryFilters()
+        .AnyAsync(d => d.Id == device.Id && d.TokenHash == device.TokenHash && d.RevokedAt == null, ct);
+
     private static IResult NotRegistered() => ApiError.Problem(StatusCodes.Status401Unauthorized, "DEVICE_NOT_REGISTERED");
 
     // Quyền "Nhân viên"
@@ -57,7 +61,7 @@ public static class DeviceAuth
             return await next(context);
         });
 
-    // shortcut: sau 365 ngày máy phải ghép lại, T-007 gia hạn nếu quán thấy phiền
+    // shortcut: sau 365 ngày máy phải ghép lại, gia hạn mỗi lần dùng nếu quán thấy phiền
     public static void SetCookie(HttpResponse response, IHostEnvironment environment, string token) =>
         response.Cookies.Append(CookieName, token, Cookie(environment, TimeSpan.FromDays(365)));
 
