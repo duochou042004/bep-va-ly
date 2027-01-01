@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace BepVaLy.Api.Identity;
 
 public record AdminLoginRequest(
-    [Required, StringLength(254)] string Email,
+    [Required, StringLength(254), RegularExpression(@"[^\0]*")] string Email,
     [Required, StringLength(200)] string Password,
     [Required, RegularExpression("[0-9]{6}")] string TotpCode);
 

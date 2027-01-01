@@ -56,7 +56,7 @@ public class AdminPagesTests(ApiFixture api)
         Assert.Equal("Máy 2", (await pos.GetFromJsonAsync<PosState>("/api/pos/state", Ct))!.Device.Name);
         Assert.NotNull((await DevicesAsync(admin)).Single(d => d.Name == "Máy 2").RegisteredAt);
 
-        foreach (var body in new[] { new { name = " ", kind = "pos" }, new { name = new string('a', 41), kind = "pos" }, new { name = "x", kind = "bếp" } })
+        foreach (var body in new[] { new { name = " ", kind = "pos" }, new { name = new string('a', 41), kind = "pos" }, new { name = "x", kind = "bếp" }, new { name = "x\0", kind = "pos" } })
             await AssertErrorAsync(await admin.PostAsJsonAsync("/api/devices", body, Ct), HttpStatusCode.BadRequest, "VALIDATION_FAILED");
     }
 
@@ -159,7 +159,7 @@ public class AdminPagesTests(ApiFixture api)
 
         await AssertErrorAsync(await admin.PutAsJsonAsync($"/api/staff/{team.Owner}", new { name = "Chủ", pin = (string?)null, isActive = false }, Ct),
             HttpStatusCode.BadRequest, "VALIDATION_FAILED");
-        foreach (var (name, pin) in new[] { ("", "123456"), ("Hoa", ""), ("Hoa", "12345"), ("Hoa", "12345a") })
+        foreach (var (name, pin) in new[] { ("", "123456"), ("Hoa\0", "123456"), ("Hoa", ""), ("Hoa", "12345"), ("Hoa", "12345a") })
         {
             await AssertErrorAsync(await admin.PostAsJsonAsync("/api/staff", new { name, pin }, Ct), HttpStatusCode.BadRequest, "VALIDATION_FAILED");
             await AssertErrorAsync(await admin.PutAsJsonAsync($"/api/staff/{hoa.Id}", new { name, pin, isActive = true }, Ct), HttpStatusCode.BadRequest, "VALIDATION_FAILED");

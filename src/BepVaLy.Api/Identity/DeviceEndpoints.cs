@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BepVaLy.Api.Identity;
 
-public record DeviceRequest([Required, StringLength(40)] string Name, [Required, AllowedValues("pos", "kds", "display")] string Kind);
+public record DeviceRequest([Required, StringLength(40), RegularExpression(@"[^\0]*")] string Name, [Required, AllowedValues("pos", "kds", "display")] string Kind);
 public record DeviceRow(Guid Id, string Name, string Kind, string? CallLetter, DateTimeOffset? RegisteredAt);
 public record PairingCode(Guid DeviceId, string Code);
 

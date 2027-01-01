@@ -96,7 +96,7 @@ Sửa code là trang tự cập nhật. Dừng bằng Ctrl+C, dòng "Failed" lú
 WEB_HOST=0.0.0.0 pnpm dev
 ```
 
-Lệnh này mở trang web cho mọi máy cùng mạng, không mã hóa đường truyền, và mã máy mẫu cùng PIN mẫu thì ai đọc repo cũng biết. Nên dùng Wi-Fi riêng của quán, không dùng Wi-Fi cho khách, và thử xong thì tắt. API và database vẫn chỉ mở trên laptop. Xem IP của laptop bằng `ip -4 addr` (Linux) hoặc `ipconfig getifaddr en0` (macOS).
+Lệnh này mở trang web cho mọi máy cùng mạng, không mã hóa đường truyền, và mã máy mẫu cùng PIN mẫu thì ai đọc repo cũng biết. Nên dùng Wi-Fi riêng của quán, không dùng Wi-Fi cho khách, và thử xong thì tắt. Đừng đăng nhập `/admin` từ máy khác lúc này, vì mật khẩu đi qua Wi-Fi không mã hóa. API và database vẫn chỉ mở trên laptop. Xem IP của laptop bằng `ip -4 addr` (Linux) hoặc `ipconfig getifaddr en0` (macOS).
 
 Lấy mã ghép cho từng máy, mỗi mã dùng một lần trong 10 phút. Lần sau mở lại không phải ghép nữa.
 

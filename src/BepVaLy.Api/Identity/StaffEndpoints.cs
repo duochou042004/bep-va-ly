@@ -4,9 +4,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BepVaLy.Api.Identity;
 
-public record NewStaffRequest([Required, StringLength(40)] string Name, [Required, RegularExpression("[0-9]{6}")] string Pin);
+public record NewStaffRequest([Required, StringLength(40), RegularExpression(@"[^\0]*")] string Name, [Required, RegularExpression("[0-9]{6}")] string Pin);
 // Pin null là giữ PIN cũ. RegularExpression cho qua chuỗi rỗng, nên cần cả MinLength
-public record StaffRequest([Required, StringLength(40)] string Name, [MinLength(6), RegularExpression("[0-9]{6}")] string? Pin, bool IsActive);
+public record StaffRequest([Required, StringLength(40), RegularExpression(@"[^\0]*")] string Name, [MinLength(6), RegularExpression("[0-9]{6}")] string? Pin, bool IsActive);
 public record StaffRow(Guid Id, string Name, string Role, bool IsActive);
 
 // Trang nhân viên của Chủ (TK-2). Chủ chỉ tạo được bằng lệnh trên server, xem OwnerAccount

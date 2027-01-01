@@ -103,6 +103,8 @@ public sealed class AdminSessionTests(ApiFixture api) : IAsyncDisposable
         Assert.Single(answers.Distinct());
 
         await AssertFailedAsync(await LoginAsync(client, team.Email, access.Password, ""), HttpStatusCode.BadRequest, "VALIDATION_FAILED");
+        // PostgreSQL không nhận ký tự NUL
+        await AssertFailedAsync(await LoginAsync(client, "a\0", "x", "123456"), HttpStatusCode.BadRequest, "VALIDATION_FAILED");
         await AssertFailedAsync(await LoginAsync(client, team.Email, "", "123456"), HttpStatusCode.BadRequest, "VALIDATION_FAILED");
     }
 
