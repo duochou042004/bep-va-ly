@@ -1,32 +1,35 @@
 # Bản bàn giao
 
 ## Mục tiêu hiện tại
-Làm T-007: đăng nhập quản trị hai lớp, trang thiết bị và nhân viên.
+Làm T-008: mở và đóng ca, nộp và rút két.
 
 ## Trạng thái tác vụ
-NM-1 đến NM-8, T-001 đến T-006 và T-023 xong. T-007 `chờ`, làm kế tiếp, rồi T-008. T-024 (thử tại quán) `chờ`, làm sau T-008. NM-9 `chặn` cho tới khi chủ dự án đồng ý trả gói 5 USD/tháng. Danh sách ở [backlog](../backlog.md), chi tiết T-024 ở [tac-vu.md](../tac-vu.md).
+NM-1 đến NM-8, T-001 đến T-007 và T-023 xong. T-008 `chờ`, làm kế tiếp. T-024 (thử tại quán) `chờ`, làm sau T-008. NM-9 `chặn` cho tới khi chủ dự án đồng ý trả gói 5 USD/tháng. Danh sách ở [backlog](../backlog.md), chi tiết T-024 ở [tac-vu.md](../tac-vu.md).
 
 ## Nhánh và commit
 - Nhánh: `develop`
 - Việc dở: không có
-- Commit công việc: `cb9592e`
+- Commit công việc: `24e5acc`
 
 ## Chưa commit, chưa push, chưa merge
 Không có. `main` mới chỉ có commit khởi tạo, chưa phát hành bản nào.
 
 ## Quyết định mới
-- QD-48: phiên PIN nằm trong cookie mã hóa, gắn với thiết bị, 12 giờ. PIN không mở được endpoint của Chủ. QD-42 hết hiệu lực.
+- QD-49: phiên quản trị trong cookie mã hóa, đổi PIN hay mật khẩu là phiên cũ hết hiệu lực. Mật khẩu do lệnh `owner` sinh. Việc mã hóa khóa cookie giao cho T-022.
 
 ## Kết quả kiểm tra
-- T-006: agent `danh-gia` ĐẠT ở vòng 1, xem [bằng chứng](../bang-chung/T-006.md).
-- `pnpm check` mã thoát 0 ở `beb8ef8` trên clone mới, sau đó chỉ đổi `docs/`. CI của PR 37 xanh.
+- T-007: agent `danh-gia` ĐẠT ở `3155ccd`, xem [bằng chứng](../bang-chung/T-007.md).
+- `pnpm check` mã thoát 0 ở `3155ccd` trên clone mới, sau đó chỉ đổi `docs/`. CI của PR 39 xanh.
 
 ## Rủi ro và điều chưa kiểm chứng
 - **`0001_schema.sql` và `Schema.cs` đã chạy trên database dev, không sửa nữa.** Đổi bảng hay quyền thì thêm migration mới.
-- **T-007 nhận ba việc từ T-006:** máy bị thu hồi khi đang mở phải thôi nhận tin từ hub. Đổi PIN thì phiên cũ của người đó phải hết hiệu lực, hiện vẫn còn tới 12 giờ. Sửa câu báo `FORBIDDEN` trong `apps/web/src/pos/store.ts`, vì trái với câu "Đừng thu lại từ đầu" ngay dưới.
+- **Khóa mã hóa cookie nằm không mã hóa trong database**, nên ai có bản sao database là giả được phiên của chủ. Phải xong ở T-022, trước dữ liệu thật và bản sao lưu đầu tiên (QD-49).
+- Lệnh `owner` đổi cả mật khẩu lẫn khóa xác thực mỗi lần chạy. Test đầu cuối chạy lệnh này trên `bvl_e2e`. Mã xác thực dùng một lần, nên test đăng nhập thật lần nữa phải lấy bước lớn hơn, xem `tests/e2e/admin.spec.ts`.
+- Đăng nhập quản trị giới hạn 20 lần mỗi phút cho cả máy chủ. Test đăng nhập dùng máy chủ riêng, xem `AdminSessionTests`.
+- Góp ý chưa làm từ T-007: bước kiểm lại khi máy đang nối vào hub chưa có test, và hai máy trùng tên thì `pnpm pair` từ chối cả hai.
+- `node spikes/nm-3-du-lieu/kiem-tra.mjs` báo hỏng một mục vì tưởng tên cookie (`bvl_device`...) là tên cột. Có từ trước T-007, các mục khác đạt.
+- Chủ dự án chưa nhận xét ảnh trang quản trị. Chưa thử trên điện thoại và ứng dụng xác thực thật.
 - **Endpoint của Chủ phải ghi vào bảng trong `docs/du-lieu-api.md`** với quyền đúng chữ `Chủ`, thì test `PinNeverOpensOwnerEndpoints` mới canh được.
-- **Chưa có lệnh tạo quán, thiết bị và tài khoản chủ đầu tiên.** Lệnh `pair` chỉ lấy mã cho máy đã có tên.
-- Khóa mã hóa cookie nằm không mã hóa trong `data_protection_keys`. T-007 định dùng chung khóa này cho `totp_secret`, nên ai có bản sao database là đọc được cả hai. Cần cân nhắc khi làm.
 - Giới hạn 20 lần ghép mỗi phút tính chung mọi máy. Máy phải ghép lại sau 365 ngày.
 - Test đầu cuối gắn thẳng cookie máy mẫu qua `tests/e2e/devices.ts`. Đừng thử sai PIN của Lan ở đó, vì test khác đang đăng nhập bằng Lan. `Quầy A` của database dev `bvl` đã được ghép lại, lấy mã mới bằng `pnpm pair`.
 - **`content_hash` theo đúng tên và thứ tự trường của `CartItem`, `CartModifier`, `PaymentRequest`.** Đổi là đơn cũ gửi lại thành `ORDER_CONFLICT`. `ContentHashFollowsContract` canh việc này.
@@ -35,7 +38,7 @@ Không có. `main` mới chỉ có commit khởi tạo, chưa phát hành bản 
 - Test API chạy theo thứ tự đổi theo thư mục build, nên test không được dựa vào dữ liệu test khác để lại.
 - **Skill `find-skills`** chủ dự án nhờ cài chưa cài được: công cụ `skills` chặn vì trang skills.sh báo Snyk xếp mức nghiêm trọng (critical). Không dùng `--bypass-audit` khi chủ dự án chưa đồng ý.
 - **Hook ngưỡng context** đã nhắc đúng ở 251K và chặn kết thúc lượt ở 315K. Hai điểm nhỏ còn lại ở bằng chứng NM-8.
-- Chưa thử: in giấy thật, Chrome trên Windows, mạng của quán, mọi thứ trên Cloudflare thật, macOS, màn hình cảm ứng thật, build image từ `Dockerfile` sau T-001 đến T-006.
+- Chưa thử: in giấy thật, Chrome trên Windows, mạng của quán, mọi thứ trên Cloudflare thật, macOS, màn hình cảm ứng thật, build image từ `Dockerfile` sau T-001 đến T-007.
 - **Không đi theo Git:** `.env` (tạo lại từ `.env.example`), ảnh chụp giao diện (QD-43), đăng nhập `gh` và `glab`, database dev (`pnpm dev` tự tạo bảng và nạp dữ liệu mẫu).
 - **CI:** `main` và `develop` bắt buộc check `check` và `gitleaks`. PR sửa `ci.yml` hoặc lệnh `check:*` có thể tự làm check xanh, phải xem kỹ.
 - Mục "Chưa kiểm chứng" trong [bằng chứng NM-5](../bang-chung/NM-5.md) và [NM-4](../bang-chung/NM-4.md), và bảng rủi ro trong [van-hanh.md](../van-hanh.md).
@@ -54,5 +57,5 @@ Không có. `main` mới chỉ có commit khởi tạo, chưa phát hành bản 
 - Mở `/kds` trên máy bán hàng vẫn thấy đơn, tới khi bấm "Xong đơn" mới báo không phải máy pha chế.
 
 ## Bước tiếp theo
-1. Làm T-007 theo [đặc tả](../dac-ta.md) (TK-1, TK-2, TK-3), QD-32, QD-48, và các rủi ro về T-007 ở trên.
-2. Sau đó theo thứ tự trong backlog. T-024 cần hẹn ngày với chủ dự án.
+1. Làm T-008 theo [đặc tả](../dac-ta.md) (CA-1, CA-2, CA-4), phần ca trong [du-lieu-api.md](../du-lieu-api.md). Dữ liệu mẫu có sẵn một ca đang mở.
+2. Sau đó T-024, cần hẹn ngày với chủ dự án.

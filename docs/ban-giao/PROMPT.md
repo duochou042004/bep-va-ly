@@ -6,9 +6,9 @@ READ IN ORDER
 1. CLAUDE.md
 2. docs/ban-giao/HANDOFF.md
 3. docs/tac-vu.md: the shared rules at the top
-4. docs/dac-ta.md: TK-1, TK-2, TK-3. docs/quyet-dinh.md: QD-32, QD-47, QD-48
+4. docs/dac-ta.md: CA-1, CA-2, CA-4 and "Đóng ca lệch tiền". docs/quyet-dinh.md: QD-47, QD-48, QD-49
 5. docs/quy-trinh.md
-6. The device, staff, session and owner parts of docs/du-lieu-api.md. "Chưa kiểm chứng" and the review notes in docs/bang-chung/T-006.md
+6. The shift parts of docs/du-lieu-api.md, and "Đóng ca" in docs/man-hinh.md
 Open other documents only when you need them; CLAUDE.md lists what is where.
 
 CHECK BEFORE CHANGING ANYTHING
@@ -19,16 +19,16 @@ CHECK BEFORE CHANGING ANYTHING
 - If reality differs from the handoff, trust reality, tell me what differs, and stop if work could be lost.
 
 NEXT TASK
-T-007: two-step owner login, device page, staff page (TK-1, TK-2, TK-3). Backlog order.
-- Three leftovers from T-006, details in HANDOFF.md: a revoked machine must stop getting hub messages, changing a PIN must end that person's sessions, and one confusing message on the sales screen.
-- Add the server command that creates the first owner account and device, and resets a lost authenticator.
-- A PIN never opens owner endpoints, not even the owner's PIN.
-- New screens follow "Phần nhìn" in docs/man-hinh.md, admin at 390x844. Send me pictures in chat.
-Done when: the three requirements are met with tests, the danh-gia agent says ĐẠT, evidence is in docs/bang-chung/T-007.md, and it is merged into develop.
+T-008: open and close a shift, cash in and cash out (CA-1, CA-2, CA-4). Backlog order.
+- Done on the sales screen by whoever is logged in with a PIN. The sample data already has one open shift.
+- Refunds do not exist yet (T-009), and closing with unsynced offline orders is CA-3 (T-011). Don't build those.
+- New screens follow "Phần nhìn" in docs/man-hinh.md, sales screen at 1366x768. Send me pictures in chat.
+Done when: the three requirements are met with tests, the danh-gia agent says ĐẠT, evidence is in docs/bang-chung/T-008.md, and it is merged into develop.
 
 UNFINISHED / RISKS
-- NM-1 to NM-8, T-001 to T-006 and T-023 are done. No unfinished branch.
+- NM-1 to NM-8, T-001 to T-007 and T-023 are done. No unfinished branch.
 - The cafe trial moved to T-024, after T-008 (QD-47). It must happen on the real devices before the cafe takes real money.
+- Cookie encryption keys sit unencrypted in the database. T-022 must fix that before real data or backups (QD-49).
 - WEB_HOST=0.0.0.0 opens the site to the whole network, unencrypted, and the sample PINs are public. Private Wi-Fi only, stop it right after.
 - Screenshots never go into Git (QD-43). Send them to me in chat.
 - 0001_schema.sql and Schema.cs have already run. Never edit them; use a new migration.
