@@ -20,7 +20,7 @@ Khách order tại quầy, người pha thấy đơn ngay, TV gọi số mời l
 </div>
 
 > [!NOTE]
-> Mới có **màn hình bán hàng thu tiền mặt**, **màn hình pha chế** và **màn hình gọi số**, chạy trên máy dev với dữ liệu mẫu. Phần dưới mô tả thứ sẽ làm trong giai đoạn 1. Về sau thêm kiosk và web đặt trước.
+> Mới có **màn hình bán hàng thu tiền mặt**, **màn hình pha chế**, **màn hình gọi số** và **trang quản trị** thiết bị, nhân viên, chạy trên máy dev với dữ liệu mẫu. Phần dưới mô tả thứ sẽ làm trong giai đoạn 1. Về sau thêm kiosk và web đặt trước.
 
 ## Một đơn đi như thế nào
 
@@ -81,6 +81,12 @@ pnpm pair "Quầy A"
 Mở http://127.0.0.1:4321/pos, nhập mã, chọn người rồi gõ PIN: Lan là `222222`, Chủ là `111111`. PIN này chỉ có trong dữ liệu mẫu.
 
 Xem đơn vừa bán ở màn hình pha chế: trong cửa sổ ẩn danh, mở http://127.0.0.1:4321/kds rồi nhập mã của `pnpm pair "Pha chế"`. Màn hình gọi số cũng vậy, với `/display` và `pnpm pair "Gọi số"`. Phải tách cửa sổ vì mỗi trình duyệt chỉ nhớ một máy. Ghép lại một máy thì trình duyệt cũ của máy đó mất đăng ký.
+
+Vào trang quản trị: lấy mật khẩu và khóa xác thực bằng lệnh dưới, thêm khóa vào ứng dụng xác thực trên điện thoại (Google Authenticator, 1Password…), rồi mở http://127.0.0.1:4321/admin. Chạy lại lệnh với cùng email là đổi cả hai.
+
+```bash
+pnpm owner chu@example.test
+```
 
 Sửa code là trang tự cập nhật. Dừng bằng Ctrl+C, dòng "Failed" lúc dừng là bình thường. PostgreSQL vẫn chạy nền, tắt bằng `docker compose stop`.
 

@@ -46,4 +46,4 @@ T-001 đến T-005 là lát cắt mỏng. Buổi thử tại quán dời sang T-
 | T-019 | Báo cáo doanh thu | BC-1 | T-009 | chờ |
 | T-020 | Món bán chạy, theo giờ, mốc 1 tỷ | BC-2, BC-3 | T-019 | chờ |
 | T-021 | Sao lưu và thử khôi phục | CH-2 | NM-9 | chờ |
-| T-022 | Dựng pipeline deploy và quay lui, xong trước khi quán bán thật | QD-36 | T-001, NM-9 | chờ |
+| T-022 | Dựng pipeline deploy và quay lui, mã hóa khóa của cookie (QD-49), xong trước khi quán bán thật | QD-36, QD-49 | T-001, NM-9 | chờ |

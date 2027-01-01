@@ -87,6 +87,29 @@ TV, hai kệ chạy hết chiều ngang (QD-46)
 - **Mất kết nối** (GS-2): thanh dưới thành đỏ và nhắc khách nghe nhân viên gọi. Số vẫn hiện nhưng kệ "Mời lấy" mất nền màu nhấn, ly mất màu, chữ mảnh, kệ viền đứt.
 - Cỡ chữ theo tỷ lệ màn hình, 160px là ở 1920×1080.
 
+## Quản trị
+
+Điện thoại của chủ, `/admin`, một cột (T-007)
+```
+┌ Quản trị                  [Thoát] ┐
+│ [Thiết bị]  [Nhân viên]           │
+│ Quầy A                            │
+│ Bán hàng, số gọi chữ A. Ghép ngày…│
+│ [Lấy mã ghép]  [Thu hồi…]         │
+│ ═════════════════════════════════ │
+│ Gọi số                            │
+│ ┌ K7MP-X4RD ────────────────────┐ │
+│ │ Trên máy đó, mở …/display     │ │
+│ └───────────────────────────────┘ │
+│ [           Thêm máy            ] │
+└───────────────────────────────────┘
+```
+
+- Đăng nhập một lần bằng email, mật khẩu và mã xác thực. Sai thì chỉ xóa ô mã.
+- Mã ghép hiện ngay trong ngăn của máy, và tự ẩn khi máy kia ghép xong.
+- Thu hồi không hoàn tác được nên phải bấm hai lần, kèm lời giải thích. Cho nghỉ thì hoàn tác được bằng "Cho làm lại" nên không hỏi.
+- Mất phản hồi khi lưu thì nói "chưa rõ đã lưu chưa" và tải lại danh sách, không nói là chưa lưu.
+
 ## Chuẩn giao diện
 
 | Chủ đề | Chuẩn |

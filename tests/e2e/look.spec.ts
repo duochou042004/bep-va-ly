@@ -180,6 +180,7 @@ test("/admin: 390×844 đủ tương phản, ô chạm đủ rộng, tên dài k
   await tap(page, "Nhân viên");
   await page.getByRole("button", { name: /^Sửa/ }).last().click();
   await check();
+  await tap(page, "Bỏ qua");
   await tap(page, "Thêm nhân viên");
   await check();
   await page.route("**/api/staff", (route) => route.abort());

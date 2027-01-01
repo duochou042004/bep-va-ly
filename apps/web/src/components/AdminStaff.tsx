@@ -65,9 +65,11 @@ export function AdminStaff({ staff, locked, act }: { staff: StaffRow[]; locked: 
           }}
         />
       ) : (
-        <button type="button" className="primary wide" disabled={locked} onClick={() => setOpen("new")}>
-          Thêm nhân viên
-        </button>
+        !open && (
+          <button type="button" className="primary wide" disabled={locked} onClick={() => setOpen("new")}>
+            Thêm nhân viên
+          </button>
+        )
       )}
       {resting.length > 0 && (
         <>
